@@ -3,17 +3,13 @@ import {
   Upload,
   Image as ImageIcon,
   Home,
-  Layers,
-  Sparkles,
   Check,
   RotateCcw,
   Download,
   MessageCircle,
   Instagram,
-  Move,
   Maximize2,
   Sun,
-  Palette,
   Search,
   X,
   Sliders,
@@ -53,7 +49,7 @@ import {
 } from '@/data/customFrameTemplates';
 
 type BgMode = 'room-preset' | 'custom-room' | 'solid-color';
-type ControlTab = 'design' | 'photo' | 'background' | 'frame';
+type SheetType = 'design' | 'photo' | 'background' | 'frame' | 'save' | null;
 
 interface PhotoSlotItem {
   imageSrc: string;
@@ -99,25 +95,25 @@ const IMAGE_EXT_REGEX = /\.(jpe?g|png|webp|gif|bmp|avif|heic|heif)$/i;
 function isLikelyImageFile(file: File): boolean {
   if (file.type && file.type.startsWith('image/')) return true;
   if (!file.type && file.name && IMAGE_EXT_REGEX.test(file.name)) return true;
-  if (file.type === '' && file.size > 0) return true; // Mobile document pickers often omit MIME
+  if (file.type === '' && file.size > 0) return true;
   return false;
 }
 
-/**
- * Mobile-safe image loader & downscaler:
- * - Handles huge 12MP-50MP phone camera photos smoothly without crashing browser memory
- * - Preserves browser EXIF auto-orientation via Canvas draw
- * - Falls back cleanly if canvas resize is unavailable
- */
-async function processMobileImageFile(
-  file: File,
-  maxDimension = 1600
-): Promise<{ dataUrl: string; orientation: Orientation }> {
-  if (!isLikelyImageFile(file)) {
-    throw new Error('Please choose a valid photo (JPG, PNG, WEBP).');
-  }
+function readBlobAsDataUrl(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () =>
+      typeof reader.result === 'string' ? resolve(reader.result) : reject(new Error('read-failed'));
+    reader.onerror = () => reject(new Error('read-failed'));
+    reader.readAsDataURL(blob);
+  });
+}
 
-  const objectUrl = URL.createObjectURL(file);
+async function decodeAndResizeBlob(
+  blob: Blob,
+  maxDimension: number
+): Promise<{ dataUrl: string; orientation: Orientation }> {
+  const objectUrl = URL.createObjectURL(blob);
   try {
     const img = await new Promise<HTMLImageElement>((resolve, reject) => {
       const el = new Image();
@@ -137,50 +133,57 @@ async function processMobileImageFile(
     const ctx = canvas.getContext('2d');
     if (ctx) {
       ctx.drawImage(img, 0, 0, targetW, targetH);
-      const compressed = canvas.toDataURL('image/jpeg', 0.88);
-      return { dataUrl: compressed, orientation };
+      return { dataUrl: canvas.toDataURL('image/jpeg', 0.88), orientation };
     }
 
-    // Fallback to FileReader if 2D canvas unavailable
-    const raw = await new Promise<string>((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () =>
-        typeof reader.result === 'string' ? resolve(reader.result) : reject(new Error('read-failed'));
-      reader.onerror = () => reject(new Error('read-failed'));
-      reader.readAsDataURL(file);
-    });
+    const raw = await readBlobAsDataUrl(blob);
     return { dataUrl: raw, orientation };
-  } catch (err) {
-    // Fallback attempt with FileReader in case objectURL failed on restricted webviews
-    try {
-      const dataUrl = await new Promise<string>((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () =>
-          typeof reader.result === 'string' ? resolve(reader.result) : reject(new Error('read-failed'));
-        reader.onerror = () => reject(new Error('read-failed'));
-        reader.readAsDataURL(file);
-      });
-      const probe = await new Promise<HTMLImageElement>((resolve, reject) => {
-        const el = new Image();
-        el.onload = () => resolve(el);
-        el.onerror = () => reject(new Error('unsupported-format'));
-        el.src = dataUrl;
-      });
-      const orientation: Orientation = probe.width > probe.height * 1.1 ? 'landscape' : 'portrait';
-      return { dataUrl, orientation };
-    } catch {
-      const isHeic = /\.heic|\.heif/i.test(file.name) || file.type.includes('heic') || file.type.includes('heif');
-      if (isHeic) {
-        throw new Error(
-          'iPhone HEIC photo detected — please upload a JPG/PNG photo or screenshot of the wall.'
-        );
-      }
-      throw err instanceof Error && err.message !== 'decode-failed'
-        ? err
-        : new Error('Could not open this photo. Please try a JPG or PNG image.');
-    }
   } finally {
     URL.revokeObjectURL(objectUrl);
+  }
+}
+
+async function processMobileImageFile(
+  file: File,
+  maxDimension = 1600
+): Promise<{ dataUrl: string; orientation: Orientation }> {
+  if (!isLikelyImageFile(file)) {
+    throw new Error('Please choose a valid photo (JPG, PNG, WEBP, HEIC).');
+  }
+
+  try {
+    return await decodeAndResizeBlob(file, maxDimension);
+  } catch {
+    // Fall through to HEIC conversion
+  }
+
+  try {
+    const heic2any = (await import('heic2any')).default;
+    const converted = await heic2any({
+      blob: file,
+      toType: 'image/jpeg',
+      quality: 0.9,
+    });
+    const jpegBlob = Array.isArray(converted) ? converted[0] : converted;
+    if (jpegBlob) {
+      return await decodeAndResizeBlob(jpegBlob, maxDimension);
+    }
+  } catch {
+    // Fall through to FileReader
+  }
+
+  try {
+    const dataUrl = await readBlobAsDataUrl(file);
+    const probe = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const el = new Image();
+      el.onload = () => resolve(el);
+      el.onerror = () => reject(new Error('unsupported-format'));
+      el.src = dataUrl;
+    });
+    const orientation: Orientation = probe.width > probe.height * 1.1 ? 'landscape' : 'portrait';
+    return { dataUrl, orientation };
+  } catch {
+    throw new Error('Could not open this photo. Please try a JPG or PNG image.');
   }
 }
 
@@ -275,11 +278,11 @@ export default function FramePreview() {
       };
     });
 
-  // Top-level Studio Mode
+  // Top-level Studio Mode & Modal Sheet State
   const [studioMode, setStudioMode] = useState<StudioMode>('single');
-  const [activeTab, setActiveTab] = useState<ControlTab>('photo');
+  const [activeSheet, setActiveSheet] = useState<SheetType>(null);
 
-  // Shared Single-Frame Specs
+  // Single-Frame Specs
   const [singleSize, setSingleSize] = useState<CustomFrameSize>('A4');
   const [singleOrientation, setSingleOrientation] = useState<Orientation>('portrait');
 
@@ -287,7 +290,7 @@ export default function FramePreview() {
   const [photoPool, setPhotoPool] = useState<PhotoSlotItem[]>(() => makeDefaultPhotoPool(12));
   const [activePhotoIdx, setActivePhotoIdx] = useState<number>(0);
 
-  // Mode 2: Single-Frame Multi-Photo Collage State
+  // Mode 2: Single-Frame Collage
   const [activeCollage, setActiveCollage] = useState<SingleCollageLayout>(
     SINGLE_COLLAGE_LAYOUTS[4]
   );
@@ -299,7 +302,7 @@ export default function FramePreview() {
     'Cherish Every Moment, Together Forever!'
   );
 
-  // Mode 3: Occasion Templates State
+  // Mode 3: Occasion Templates
   const [occasionCat, setOccasionCat] = useState<OccasionCategory>('birthday');
   const [activeTemplateSpec, setActiveTemplateSpec] = useState<OccasionTemplateSpec>(
     OCCASION_TEMPLATES[0]
@@ -340,7 +343,7 @@ export default function FramePreview() {
   const [activeWallSlotIdx, setActiveWallSlotIdx] = useState<number>(0);
   const [wallGapCm, setWallGapCm] = useState<number>(3);
 
-  // Catalog & Upload Helper States
+  // Catalog & Upload Helpers
   const [customImageUrl, setCustomImageUrl] = useState('');
   const [photoError, setPhotoError] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
@@ -351,7 +354,6 @@ export default function FramePreview() {
   const [selectedRoomPreset, setSelectedRoomPreset] = useState<RoomPreset>(ROOM_PRESETS[0]);
   const [bgColor, setBgColor] = useState<string>('#FAF8F5');
   const [customRoomBg, setCustomRoomBg] = useState<string>('');
-  const [roomBgName, setRoomBgName] = useState<string>('');
   const [roomBgFit, setRoomBgFit] = useState<'cover' | 'contain'>('cover');
   const [roomBrightness, setRoomBrightness] = useState<number>(100);
 
@@ -361,19 +363,16 @@ export default function FramePreview() {
   const [rotation, setRotation] = useState<number>(0);
   const [wallScale, setWallScale] = useState<number>(100);
   const [shadowStrength, setShadowStrength] = useState<number>(75);
-  const [stagePos, setStagePos] = useState<{ x: number; y: number }>({ x: 50, y: 45 });
+  const [stagePos, setStagePos] = useState<{ x: number; y: number }>({ x: 50, y: 46 });
 
-  // Processing & UI feedback states
+  // Interactive states
   const [isProcessingUpload, setIsProcessingUpload] = useState(false);
-  const [stageNotice, setStageNotice] = useState<string>('');
   const [stageError, setStageError] = useState<string>('');
   const [isDraggingPhoto, setIsDraggingPhoto] = useState(false);
   const [isDraggingRoom, setIsDraggingRoom] = useState(false);
   const [isMovingStage, setIsMovingStage] = useState(false);
-  const [showSaveSheet, setShowSaveSheet] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
 
-  const stageSectionRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const dragStartRef = useRef<{
     pointerX: number;
@@ -402,7 +401,6 @@ export default function FramePreview() {
       ? wallSlots[currentSlotIdx] || wallSlots[0]
       : photoPool[currentSlotIdx] || photoPool[0];
 
-  // Computed Pricing Breakdown across all 4 modes
   const pricingSummary = useMemo(() => {
     if (studioMode === 'gallery') {
       const a4Count = wallSlots.filter((s) => s.size === 'A4').length;
@@ -410,13 +408,11 @@ export default function FramePreview() {
       const total =
         a4Count * CUSTOM_FRAME_SIZES.A4.basePrice + a3Count * CUSTOM_FRAME_SIZES.A3.basePrice;
       return {
-        basePrice: total,
-        designFee: 0,
         totalPrice: total,
-        badge: `${activeGalleryTpl.name} (${wallSlots.length} Frames)`,
+        badge: `${activeGalleryTpl.name}`,
         breakdown: [
-          a4Count > 0 ? `${a4Count}× A4 (₹${a4Count * CUSTOM_FRAME_SIZES.A4.basePrice})` : '',
-          a3Count > 0 ? `${a3Count}× A3 (₹${a3Count * CUSTOM_FRAME_SIZES.A3.basePrice})` : '',
+          a4Count > 0 ? `${a4Count}× A4` : '',
+          a3Count > 0 ? `${a3Count}× A3` : '',
         ]
           .filter(Boolean)
           .join(' + '),
@@ -430,26 +426,16 @@ export default function FramePreview() {
         : studioMode === 'template'
         ? TEMPLATE_DESIGN_EXTRA
         : 0;
-    const total = base + designFee;
-
-    const badge =
-      studioMode === 'single'
-        ? `Single • ${singleSize}`
-        : studioMode === 'collage'
-        ? `${activeCollage.name} • ${singleSize}`
-        : `${activeTemplateSpec.name} • ${singleSize}`;
-
-    const breakdown =
-      designFee > 0
-        ? `${singleSize} ₹${base} + ₹${designFee} Design`
-        : `${singleSize} Black Frame`;
 
     return {
-      basePrice: base,
-      designFee,
-      totalPrice: total,
-      badge,
-      breakdown,
+      totalPrice: base + designFee,
+      badge:
+        studioMode === 'single'
+          ? singleSize
+          : studioMode === 'collage'
+          ? `${activeCollage.name}`
+          : `${activeTemplateSpec.name}`,
+      breakdown: designFee > 0 ? `${singleSize} + ₹${designFee} Design` : `${singleSize} Black`,
     };
   }, [studioMode, wallSlots, activeGalleryTpl, singleSize, activeCollage, activeTemplateSpec]);
 
@@ -462,14 +448,14 @@ export default function FramePreview() {
     studioMode === 'template' ? 'portrait' : singleOrientation;
   const singleDimsCm = getSlotDimensionsCm(singleSize, effectiveSingleOrientation);
 
-  // Mobile-first compact stage dimensions (fits cleanly in a 460px mobile app shell)
+  // Larger visual scale since almost the entire screen is the wall canvas!
   const stageMetrics = useMemo(() => {
     const totalW = studioMode === 'gallery' ? galleryLayout.totalW : singleDimsCm.w;
     const totalH = studioMode === 'gallery' ? galleryLayout.totalH : singleDimsCm.h;
-    const maxStageW = 280;
-    const maxStageH = 240;
+    const maxStageW = 340;
+    const maxStageH = 380;
     const fitScale = Math.min(maxStageW / totalW, maxStageH / totalH);
-    const clampedBase = Math.min(studioMode === 'gallery' ? 7.2 : 7.8, fitScale);
+    const clampedBase = Math.min(studioMode === 'gallery' ? 8.6 : 9.4, fitScale);
     const pxPerCm = clampedBase * (wallScale / 100);
     return {
       totalW,
@@ -490,17 +476,12 @@ export default function FramePreview() {
     });
   }, [rawPosters, selectedCategory, catalogSearch]);
 
-  const scrollToStage = () => {
-    stageSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  };
-
   const handleModeSwitch = (mode: StudioMode) => {
     setStudioMode(mode);
     setActivePhotoIdx(0);
     setActiveWallSlotIdx(0);
-    setStagePos({ x: 50, y: 45 });
+    setStagePos({ x: 50, y: 46 });
     setRotation(0);
-    setActiveTab(mode === 'single' ? 'photo' : 'design');
   };
 
   const handleSelectCollageLayout = (layout: SingleCollageLayout) => {
@@ -547,7 +528,6 @@ export default function FramePreview() {
     }
   };
 
-  // Mobile-safe Photo Upload Handler
   const handlePhotoFiles = async (fileList: FileList | File[]) => {
     const files = Array.from(fileList);
     if (files.length === 0) return;
@@ -614,9 +594,7 @@ export default function FramePreview() {
         });
       }
 
-      setStageNotice(`${processed.length} photo added!`);
-      setTimeout(() => setStageNotice(''), 2500);
-      scrollToStage();
+      setActiveSheet(null); // Return immediate focus to wall canvas
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Could not load uploaded photo.';
       setPhotoError(msg);
@@ -645,7 +623,7 @@ export default function FramePreview() {
   const handleApplyUrl = () => {
     const url = customImageUrl.trim();
     if (!url) {
-      setPhotoError('Please enter an image URL.');
+      setPhotoError('Enter image URL.');
       return;
     }
     try {
@@ -655,30 +633,26 @@ export default function FramePreview() {
       }
       updateCurrentSlotPhoto({
         imageSrc: url,
-        title: 'Custom Web Image',
+        title: 'Custom Image',
         source: 'url',
       });
       setPhotoError('');
-      scrollToStage();
+      setActiveSheet(null);
     } catch {
-      setPhotoError('Enter a valid http:// or https:// image URL.');
+      setPhotoError('Invalid URL.');
     }
   };
 
-  // Mobile-safe Room / Home Wall Upload Handler
   const handleRoomFile = async (file: File) => {
     setStageError('');
     setIsProcessingUpload(true);
     try {
       const result = await processMobileImageFile(file, 1600);
       setCustomRoomBg(result.dataUrl);
-      setRoomBgName(file.name ? file.name.replace(/\.[^.]+$/, '') : 'My Room Wall');
       setBgMode('custom-room');
       setWallScale(82);
-      setStagePos({ x: 50, y: 44 });
-      setStageNotice('Room wall updated! Drag frame to place.');
-      setTimeout(() => setStageNotice(''), 3000);
-      scrollToStage();
+      setStagePos({ x: 50, y: 46 });
+      setActiveSheet(null); // Show full wall immediately!
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Could not open your room wall photo.';
       setStageError(msg);
@@ -702,7 +676,6 @@ export default function FramePreview() {
     if (file) void handleRoomFile(file);
   };
 
-  // Drag frame/collage on wall stage
   const handleStagePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!stageRef.current) return;
     e.currentTarget.setPointerCapture(e.pointerId);
@@ -1161,11 +1134,9 @@ export default function FramePreview() {
       link.href = canvas.toDataURL('image/jpeg', 0.92);
       link.download = includeWall ? `wall-preview-${studioMode}.jpg` : `black-frame-${studioMode}.jpg`;
       link.click();
-      setShowSaveSheet(false);
+      setActiveSheet(null);
     } catch {
-      setStageError(
-        'Save blocked by external image CORS. Upload photos from your phone/device to save HD.'
-      );
+      setStageError('Could not export image. Upload photos from device to save HD.');
     } finally {
       setIsExporting(false);
     }
@@ -1182,26 +1153,23 @@ export default function FramePreview() {
       ``,
       `• *Mode*: ${pricingSummary.badge}`,
       `• *Details*: ${pricingSummary.breakdown}`,
-      `• *Frame Color*: ${BLACK_FRAME_STYLE.name}`,
-      `• *White Mat Border*: ${withMat ? 'Yes (Passe-Partout)' : 'No'}`,
+      `• *Frame*: ${BLACK_FRAME_STYLE.name}`,
+      `• *Mat*: ${withMat ? 'Yes' : 'No'}`,
     ];
 
     if (studioMode === 'collage' && showCollageCaption && collageCaption.trim()) {
-      lines.push(`• *Collage Caption*: "${collageCaption.trim()}"`);
+      lines.push(`• *Caption*: "${collageCaption.trim()}"`);
     }
     if (studioMode === 'template') {
-      lines.push(`• *Template Text*: ${tplTitle} | ${tplSubtitle} (${tplDate})`);
+      lines.push(`• *Text*: ${tplTitle} | ${tplSubtitle} (${tplDate})`);
       lines.push(`• *Wish*: "${tplWish}"`);
     }
     lines.push(
       `• *Photos*: ${
-        customUploadsCount > 0
-          ? `${customUploadsCount} uploaded photo(s) (will share in chat)`
-          : 'Selected from sample prints'
+        customUploadsCount > 0 ? `${customUploadsCount} uploaded (will share in chat)` : 'Sample art'
       }`
     );
-    lines.push(`• *Total Price*: ₹${pricingSummary.totalPrice} (+ Shipping Extra)`);
-    lines.push(``, `Please share shipping charges & confirm my order!`);
+    lines.push(`• *Price*: ₹${pricingSummary.totalPrice} (+ Shipping Extra)`);
 
     window.open(
       `https://wa.me/${STORE_WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join('\n'))}`,
@@ -1228,9 +1196,12 @@ export default function FramePreview() {
       <div
         key={`box-${idx}`}
         onClick={() => {
-          if (!dragStartRef.current?.moved) setActivePhotoIdx(idx);
+          if (!dragStartRef.current?.moved) {
+            setActivePhotoIdx(idx);
+            setActiveSheet('photo');
+          }
         }}
-        className="absolute cursor-pointer group"
+        className="absolute cursor-pointer"
         style={{
           left: `${bx}px`,
           top: `${by}px`,
@@ -1241,7 +1212,7 @@ export default function FramePreview() {
       >
         <div
           className={`relative w-full h-full overflow-hidden transition-all ${
-            isSelected ? 'ring-2 ring-amber-500 ring-offset-1' : ''
+            isSelected && activeSheet === 'photo' ? 'ring-2 ring-amber-500' : ''
           }`}
           style={{
             borderRadius: box.isHeart ? '0px' : studioMode === 'collage' && collageRounded ? '3px' : '1px',
@@ -1272,126 +1243,141 @@ export default function FramePreview() {
               style={{ objectFit: item.fitMode, objectPosition: 'center' }}
             />
           )}
-
-          <span
-            className={`absolute top-0.5 left-0.5 px-1 rounded text-[8px] font-bold ${
-              isSelected
-                ? 'bg-amber-500 text-neutral-950'
-                : 'bg-neutral-900/70 text-white'
-            }`}
-          >
-            #{idx + 1}
-          </span>
         </div>
       </div>
     );
   };
 
+  const openSheet = (sheet: SheetType) => {
+    setActiveSheet((prev) => (prev === sheet ? null : sheet));
+  };
+
   return (
-    <div className="min-h-screen bg-[#E9E4DB] flex justify-center">
+    <div className="h-[100dvh] bg-[#1E1D1B] flex justify-center overflow-hidden">
       {/* =====================================================================
-          MOBILE-FIRST NATIVE APP SHELL (Edge-to-edge on mobile, Phone Shell on desktop)
+          MOBILE-FIRST FULL-SCREEN VISUAL APP SHELL
           ===================================================================== */}
-      <div className="w-full max-w-[460px] min-h-screen bg-[#FAF8F5] text-neutral-900 shadow-2xl flex flex-col relative">
+      <div className="w-full max-w-[460px] h-full bg-[#FAF8F5] text-neutral-900 shadow-2xl flex flex-col relative overflow-hidden">
         {/* -------------------------------------------------------------------
-            1. COMPACT NATIVE TOP APP BAR (~54px)
+            1. ULTRA-SLIM TOP APP BAR (Minimal Text, Instant Camera/Wall Actions)
             ------------------------------------------------------------------- */}
-        <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-[#E8E2D8] px-3.5 py-2.5">
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2 min-w-0">
-              <div className="w-8 h-8 rounded-lg overflow-hidden border border-[#E8E2D8] bg-white shrink-0">
-                <img
-                  src="/wallora-emblem.png"
-                  alt="Frame Studio"
-                  className="w-full h-full object-contain p-0.5"
-                  onError={(e) => {
-                    (e.target as HTMLImageElement).src = '/wallora-logo.jpg';
-                  }}
-                />
-              </div>
-              <div className="min-w-0">
-                <h1 className="font-display text-sm font-bold text-neutral-950 truncate leading-tight">
-                  Frame Studio
-                </h1>
-                <p className="text-[10px] font-semibold text-neutral-500 truncate">
-                  Black Frame • A4 ₹150 / A3 ₹350
-                </p>
-              </div>
-            </div>
-
-            {/* Direct Camera / Upload Quick Buttons */}
-            <div className="flex items-center gap-1.5 shrink-0">
-              <label
-                htmlFor="quick-photo-upload"
-                className="cursor-pointer inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-neutral-900 active:scale-95 text-white text-[11px] font-bold shadow-xs transition-transform"
-              >
-                <Camera size={12} className="text-amber-300" />
-                <span>+ Photo</span>
-              </label>
-              <input
-                id="quick-photo-upload"
-                type="file"
-                accept="image/*"
-                multiple={maxPoolSlots > 1}
-                onChange={handlePhotoInputChange}
-                className="hidden"
-              />
-
-              <label
-                htmlFor="quick-room-upload"
-                className="cursor-pointer inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-amber-600 active:scale-95 text-white text-[11px] font-bold shadow-xs transition-transform"
-              >
-                <Home size={12} className="text-amber-100" />
-                <span>+ Wall</span>
-              </label>
-              <input
-                id="quick-room-upload"
-                type="file"
-                accept="image/*"
-                onChange={handleRoomInputChange}
-                className="hidden"
-              />
-            </div>
+        <header className="z-20 bg-white/95 backdrop-blur-md border-b border-[#E8E2D8] px-3 py-2 flex items-center justify-between gap-2 shrink-0">
+          <div className="flex items-center gap-2">
+            <img
+              src="/wallora-emblem.png"
+              alt="Logo"
+              className="w-7 h-7 rounded-lg border border-[#E8E2D8] object-contain bg-white"
+              onError={(e) => {
+                (e.target as HTMLImageElement).src = '/wallora-logo.jpg';
+              }}
+            />
+            <span className="px-2 py-0.5 rounded-full bg-neutral-100 text-neutral-900 text-[11px] font-black">
+              ₹{pricingSummary.totalPrice}
+            </span>
           </div>
 
-          {/* 4-Mode App Pill Strip */}
-          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-2 pb-0.5">
-            {(
-              [
-                { id: 'single', icon: ImageIcon, label: 'Single Photo' },
-                { id: 'collage', icon: Images, label: 'Collage (+₹50)' },
-                { id: 'template', icon: Gift, label: 'Birthday / Wish' },
-                { id: 'gallery', icon: LayoutGrid, label: '4×4 Wall' },
-              ] as const
-            ).map((m) => {
-              const Icon = m.icon;
-              const active = studioMode === m.id;
-              return (
-                <button
-                  key={m.id}
-                  type="button"
-                  onClick={() => handleModeSwitch(m.id)}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap shrink-0 transition-all ${
-                    active
-                      ? 'bg-neutral-900 text-white shadow-xs'
-                      : 'bg-[#FAF8F5] text-neutral-700 border border-[#E5DDD1]'
-                  }`}
-                >
-                  <Icon size={12} className={active ? 'text-amber-300' : 'text-neutral-500'} />
-                  <span>{m.label}</span>
-                </button>
-              );
-            })}
+          <div className="flex items-center gap-1.5">
+            <label
+              htmlFor="quick-photo-upload"
+              className="cursor-pointer inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-neutral-900 active:scale-95 text-white text-[11px] font-bold transition-transform"
+            >
+              <Camera size={12} className="text-amber-300" />
+              <span>Photo</span>
+            </label>
+            <input
+              id="quick-photo-upload"
+              type="file"
+              accept="image/*"
+              multiple={maxPoolSlots > 1}
+              onChange={handlePhotoInputChange}
+              className="hidden"
+            />
+
+            <label
+              htmlFor="quick-room-upload"
+              className="cursor-pointer inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-amber-600 active:scale-95 text-white text-[11px] font-bold transition-transform"
+            >
+              <Home size={12} className="text-amber-100" />
+              <span>Wall</span>
+            </label>
+            <input
+              id="quick-room-upload"
+              type="file"
+              accept="image/*"
+              onChange={handleRoomInputChange}
+              className="hidden"
+            />
+
+            <button
+              type="button"
+              onClick={() => {
+                setStagePos({ x: 50, y: 46 });
+                setRotation(0);
+              }}
+              aria-label="Center Frame"
+              className="p-1.5 rounded-full bg-[#FAF8F5] border border-[#E8E2D8] text-neutral-700"
+            >
+              <RotateCcw size={13} />
+            </button>
           </div>
         </header>
 
         {/* -------------------------------------------------------------------
-            2. LIVE INTERACTIVE WALL PREVIEW STAGE
+            2. FULL-FOCUS INTERACTIVE WALL CANVAS (80%+ OF SCREEN!)
             ------------------------------------------------------------------- */}
-        <div ref={stageSectionRef} className="px-3 pt-3 space-y-2">
-          {/* Visible Error / Notice Alerts right above Stage */}
+        <div
+          ref={stageRef}
+          className="relative flex-1 w-full overflow-hidden select-none"
+          style={{
+            background:
+              bgMode === 'solid-color'
+                ? bgColor
+                : bgMode === 'room-preset'
+                ? selectedRoomPreset.wallGradient
+                : '#171717',
+          }}
+        >
+          {/* Custom Uploaded Room Wall Image */}
+          {bgMode === 'custom-room' && customRoomBg && (
+            <img
+              src={customRoomBg}
+              alt="Wall"
+              onError={() => setStageError('Could not render wall image.')}
+              className={`absolute inset-0 w-full h-full pointer-events-none ${
+                roomBgFit === 'cover' ? 'object-cover' : 'object-contain'
+              }`}
+              style={{ filter: `brightness(${roomBrightness}%)` }}
+            />
+          )}
+
+          {/* Preset Room Background (Clean Gallery Wall + Subtle Spotlight & Floor Trim) */}
+          {bgMode === 'room-preset' && (
+            <>
+              <div
+                className="absolute inset-0 pointer-events-none"
+                style={{ background: selectedRoomPreset.spotlight }}
+              />
+              <div
+                className="absolute bottom-0 inset-x-0 h-5 pointer-events-none border-t border-black/10"
+                style={{ backgroundColor: selectedRoomPreset.baseboardColor }}
+              />
+            </>
+          )}
+
+          {/* Solid Color Lighting */}
+          {bgMode === 'solid-color' && (
+            <div
+              className="absolute inset-0 pointer-events-none"
+              style={{
+                background:
+                  'radial-gradient(circle at 50% 35%, rgba(255,255,255,0.28) 0%, rgba(0,0,0,0.08) 100%)',
+              }}
+            />
+          )}
+
+          {/* Error Pill (only shown if error occurs) */}
           {stageError && (
-            <div className="px-3 py-2 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold flex items-center justify-between gap-2">
+            <div className="absolute top-2.5 inset-x-3 z-30 px-3 py-2 rounded-xl bg-red-600 text-white text-xs font-semibold flex items-center justify-between gap-2 shadow-lg">
               <span>{stageError}</span>
               <button type="button" onClick={() => setStageError('')}>
                 <X size={14} />
@@ -1399,1539 +1385,1331 @@ export default function FramePreview() {
             </div>
           )}
 
-          {stageNotice && (
-            <div className="px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold flex items-center gap-1.5">
-              <Check size={14} />
-              <span>{stageNotice}</span>
+          {/* Processing Overlay */}
+          {isProcessingUpload && (
+            <div className="absolute inset-0 z-30 bg-black/50 backdrop-blur-xs flex flex-col items-center justify-center text-white gap-2">
+              <Loader2 size={28} className="animate-spin text-amber-300" />
             </div>
           )}
 
-          {/* Stage Canvas */}
+          {/* Draggable Frame / Gallery Group */}
           <div
-            ref={stageRef}
-            className="relative w-full h-[335px] rounded-2xl overflow-hidden border border-[#DCD3C4] shadow-lg select-none"
+            onPointerDown={handleStagePointerDown}
+            onPointerMove={handleStagePointerMove}
+            onPointerUp={handleStagePointerUp}
+            onPointerCancel={handleStagePointerUp}
+            className={`absolute touch-none ${
+              isMovingStage ? 'cursor-grabbing' : 'cursor-grab'
+            }`}
             style={{
-              background:
-                bgMode === 'solid-color'
-                  ? bgColor
-                  : bgMode === 'room-preset'
-                  ? selectedRoomPreset.wallGradient
-                  : '#171717',
+              left: `${stagePos.x}%`,
+              top: `${stagePos.y}%`,
+              width: `${stageMetrics.widthPx}px`,
+              height: `${stageMetrics.heightPx}px`,
+              transform: `translate(-50%, -50%) rotate(${rotation}deg)`,
+              zIndex: 10,
             }}
           >
-            {/* Custom Room Wall Image */}
-            {bgMode === 'custom-room' && customRoomBg && (
-              <img
-                src={customRoomBg}
-                alt="Your Room Wall"
-                onError={() => setStageError('Could not render this room image.')}
-                className={`absolute inset-0 w-full h-full pointer-events-none ${
-                  roomBgFit === 'cover' ? 'object-cover' : 'object-contain'
-                }`}
-                style={{ filter: `brightness(${roomBrightness}%)` }}
-              />
-            )}
+            {studioMode === 'gallery' ? (
+              galleryLayout.positioned.map((item) => {
+                const isSelected = item.index === currentSlotIdx;
+                const fx = Math.round(item.x * stageMetrics.pxPerCm);
+                const fy = Math.round(item.y * stageMetrics.pxPerCm);
+                const fw = Math.max(20, Math.round(item.w * stageMetrics.pxPerCm));
+                const fh = Math.max(20, Math.round(item.h * stageMetrics.pxPerCm));
 
-            {/* Preset Room Architecture */}
-            {bgMode === 'room-preset' && (
-              <>
-                <div
-                  className="absolute inset-0 pointer-events-none"
-                  style={{ background: selectedRoomPreset.spotlight }}
-                />
-                <div
-                  className="absolute bottom-0 inset-x-0 h-10 pointer-events-none border-t border-black/10"
-                  style={{ backgroundColor: selectedRoomPreset.baseboardColor }}
-                />
-                <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[72%] pointer-events-none">
-                  <div className="flex justify-center gap-1 px-4">
-                    <div
-                      className="h-9 flex-1 rounded-t-xl shadow-inner border-t border-white/15"
-                      style={{ backgroundColor: selectedRoomPreset.cushionColor }}
-                    />
-                    <div
-                      className="h-9 flex-1 rounded-t-xl shadow-inner border-t border-white/15"
-                      style={{ backgroundColor: selectedRoomPreset.cushionColor }}
-                    />
-                  </div>
+                return (
                   <div
-                    className="h-6 w-full rounded-t-lg shadow-xl border-t border-white/10"
-                    style={{ backgroundColor: selectedRoomPreset.sofaColor }}
-                  />
-                </div>
-              </>
-            )}
-
-            {/* Solid Paint Lighting */}
-            {bgMode === 'solid-color' && (
-              <div
-                className="absolute inset-0 pointer-events-none"
-                style={{
-                  background:
-                    'radial-gradient(circle at 50% 30%, rgba(255,255,255,0.28) 0%, rgba(0,0,0,0.08) 100%)',
-                }}
-              />
-            )}
-
-            {/* Processing Overlay */}
-            {isProcessingUpload && (
-              <div className="absolute inset-0 z-30 bg-black/55 backdrop-blur-xs flex flex-col items-center justify-center text-white gap-2">
-                <Loader2 size={26} className="animate-spin text-amber-300" />
-                <span className="text-xs font-bold">Loading photo...</span>
-              </div>
-            )}
-
-            {/* Top Stage Hints & Quick Center Button */}
-            <div className="absolute top-2.5 inset-x-2.5 z-20 flex items-center justify-between pointer-events-none">
-              <span className="px-2 py-0.5 rounded-full bg-black/60 backdrop-blur-sm text-white text-[10px] font-semibold inline-flex items-center gap-1">
-                <Move size={10} className="text-amber-300" />
-                <span>Drag on wall</span>
-              </span>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setStagePos({ x: 50, y: 45 });
-                  setRotation(0);
-                }}
-                className="pointer-events-auto px-2 py-0.5 rounded-full bg-white/85 backdrop-blur-sm text-neutral-900 text-[10px] font-bold inline-flex items-center gap-1 shadow-xs"
-              >
-                <RotateCcw size={10} />
-                <span>Center</span>
-              </button>
-            </div>
-
-            {/* Draggable Frame / Gallery Group */}
-            <div
-              onPointerDown={handleStagePointerDown}
-              onPointerMove={handleStagePointerMove}
-              onPointerUp={handleStagePointerUp}
-              onPointerCancel={handleStagePointerUp}
-              className={`absolute touch-none ${
-                isMovingStage ? 'cursor-grabbing' : 'cursor-grab'
-              }`}
-              style={{
-                left: `${stagePos.x}%`,
-                top: `${stagePos.y}%`,
-                width: `${stageMetrics.widthPx}px`,
-                height: `${stageMetrics.heightPx}px`,
-                transform: `translate(-50%, -50%) rotate(${rotation}deg)`,
-                zIndex: 10,
-              }}
-            >
-              {studioMode === 'gallery' ? (
-                galleryLayout.positioned.map((item) => {
-                  const isSelected = item.index === currentSlotIdx;
-                  const fx = Math.round(item.x * stageMetrics.pxPerCm);
-                  const fy = Math.round(item.y * stageMetrics.pxPerCm);
-                  const fw = Math.max(20, Math.round(item.w * stageMetrics.pxPerCm));
-                  const fh = Math.max(20, Math.round(item.h * stageMetrics.pxPerCm));
-
-                  return (
-                    <div
-                      key={item.slot.id}
-                      onClick={() => {
-                        if (!dragStartRef.current?.moved) setActiveWallSlotIdx(item.index);
-                      }}
-                      className={`absolute rounded-[2px] ${
-                        isSelected ? 'ring-2 ring-amber-400 ring-offset-1 z-20' : ''
-                      }`}
-                      style={{
-                        left: `${fx}px`,
-                        top: `${fy}px`,
-                        width: `${fw}px`,
-                        height: `${fh}px`,
-                        padding: `${frameBorderPx}px`,
-                        background: BLACK_FRAME_STYLE.outerBg,
-                        border: `1px solid ${BLACK_FRAME_STYLE.outerBorder}`,
-                        boxShadow: `${BLACK_FRAME_STYLE.innerBevel}, 0px ${Math.round(
-                          12 * (shadowStrength / 100 + 0.15)
-                        )}px ${Math.round(24 * (shadowStrength / 100 + 0.2))}px -4px rgba(0,0,0,${
-                          0.16 + (shadowStrength / 100) * 0.42
-                        })`,
-                      }}
-                    >
-                      <div
-                        className="relative w-full h-full overflow-hidden"
-                        style={{
-                          backgroundColor: withMat ? '#FAF7F2' : '#111111',
-                          padding: `${matBorderPx}px`,
-                        }}
-                      >
-                        <div className="relative w-full h-full overflow-hidden bg-neutral-100">
-                          <img
-                            src={item.slot.imageSrc}
-                            alt={item.slot.title}
-                            draggable={false}
-                            className="w-full h-full pointer-events-none select-none"
-                            style={{ objectFit: item.slot.fitMode, objectPosition: 'center' }}
-                          />
-                        </div>
-                      </div>
-                      <span
-                        className={`absolute -top-1.5 -left-1.5 px-1 rounded-full text-[8px] font-bold shadow pointer-events-none ${
-                          isSelected ? 'bg-amber-500 text-neutral-950' : 'bg-neutral-900 text-white'
-                        }`}
-                      >
-                        #{item.index + 1}
-                      </span>
-                    </div>
-                  );
-                })
-              ) : (
-                <div
-                  className="relative w-full h-full rounded-[2px] transition-all duration-150"
-                  style={{
-                    padding: `${frameBorderPx}px`,
-                    background: BLACK_FRAME_STYLE.outerBg,
-                    border: `1px solid ${BLACK_FRAME_STYLE.outerBorder}`,
-                    boxShadow: `${BLACK_FRAME_STYLE.innerBevel}, 0px ${Math.round(
-                      16 * (shadowStrength / 100 + 0.15)
-                    )}px ${Math.round(32 * (shadowStrength / 100 + 0.2))}px -5px rgba(0,0,0,${
-                      0.18 + (shadowStrength / 100) * 0.42
-                    })`,
-                  }}
-                >
-                  <div
-                    className="relative w-full h-full overflow-hidden"
+                    key={item.slot.id}
+                    onClick={() => {
+                      if (!dragStartRef.current?.moved) {
+                        setActiveWallSlotIdx(item.index);
+                        setActiveSheet('photo');
+                      }
+                    }}
+                    className={`absolute rounded-[2px] ${
+                      isSelected && activeSheet === 'photo' ? 'ring-2 ring-amber-400 z-20' : ''
+                    }`}
                     style={{
-                      backgroundColor: withMat ? '#FAF7F2' : '#111111',
-                      padding: `${matBorderPx}px`,
-                      boxShadow: 'inset 1px 1px 4px rgba(0,0,0,0.45)',
+                      left: `${fx}px`,
+                      top: `${fy}px`,
+                      width: `${fw}px`,
+                      height: `${fh}px`,
+                      padding: `${frameBorderPx}px`,
+                      background: BLACK_FRAME_STYLE.outerBg,
+                      border: `1px solid ${BLACK_FRAME_STYLE.outerBorder}`,
+                      boxShadow: `${BLACK_FRAME_STYLE.innerBevel}, 0px ${Math.round(
+                        12 * (shadowStrength / 100 + 0.15)
+                      )}px ${Math.round(24 * (shadowStrength / 100 + 0.2))}px -4px rgba(0,0,0,${
+                        0.18 + (shadowStrength / 100) * 0.42
+                      })`,
                     }}
                   >
                     <div
                       className="relative w-full h-full overflow-hidden"
                       style={{
-                        backgroundColor:
-                          studioMode === 'collage'
-                            ? collageInnerBg.color
-                            : studioMode === 'template'
-                            ? tplPalette.bg
-                            : '#FFFFFF',
+                        backgroundColor: withMat ? '#FAF7F2' : '#111111',
+                        padding: `${matBorderPx}px`,
                       }}
                     >
-                      {studioMode === 'single' && (
+                      <div className="relative w-full h-full overflow-hidden bg-neutral-100">
                         <img
-                          src={photoPool[0].imageSrc}
-                          alt={photoPool[0].title}
+                          src={item.slot.imageSrc}
+                          alt={item.slot.title}
                           draggable={false}
                           className="w-full h-full pointer-events-none select-none"
-                          style={{ objectFit: photoPool[0].fitMode, objectPosition: 'center' }}
+                          style={{ objectFit: item.slot.fitMode, objectPosition: 'center' }}
                         />
-                      )}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })
+            ) : (
+              <div
+                className="relative w-full h-full rounded-[2px] transition-all duration-150"
+                style={{
+                  padding: `${frameBorderPx}px`,
+                  background: BLACK_FRAME_STYLE.outerBg,
+                  border: `1px solid ${BLACK_FRAME_STYLE.outerBorder}`,
+                  boxShadow: `${BLACK_FRAME_STYLE.innerBevel}, 0px ${Math.round(
+                    18 * (shadowStrength / 100 + 0.15)
+                  )}px ${Math.round(36 * (shadowStrength / 100 + 0.2))}px -5px rgba(0,0,0,${
+                    0.2 + (shadowStrength / 100) * 0.42
+                  })`,
+                }}
+              >
+                <div
+                  className="relative w-full h-full overflow-hidden"
+                  style={{
+                    backgroundColor: withMat ? '#FAF7F2' : '#111111',
+                    padding: `${matBorderPx}px`,
+                    boxShadow: 'inset 1px 1px 4px rgba(0,0,0,0.45)',
+                  }}
+                >
+                  <div
+                    className="relative w-full h-full overflow-hidden"
+                    style={{
+                      backgroundColor:
+                        studioMode === 'collage'
+                          ? collageInnerBg.color
+                          : studioMode === 'template'
+                          ? tplPalette.bg
+                          : '#FFFFFF',
+                    }}
+                  >
+                    {studioMode === 'single' && (
+                      <img
+                        src={photoPool[0].imageSrc}
+                        alt={photoPool[0].title}
+                        draggable={false}
+                        className="w-full h-full pointer-events-none select-none"
+                        style={{ objectFit: photoPool[0].fitMode, objectPosition: 'center' }}
+                      />
+                    )}
 
-                      {studioMode === 'collage' && (
-                        <div className="relative w-full h-full">
-                          {activeCollage.boxes.map((box, idx) =>
-                            renderInteractiveBox(
-                              box,
-                              idx,
-                              innerWidthPx,
-                              showCollageCaption && collageCaption.trim()
-                                ? innerHeightPx * 0.91
-                                : innerHeightPx
-                            )
-                          )}
-                          {showCollageCaption && collageCaption.trim() && (
-                            <div
-                              className="absolute bottom-0 inset-x-0 flex items-center justify-center px-1.5 text-center pointer-events-none"
+                    {studioMode === 'collage' && (
+                      <div className="relative w-full h-full">
+                        {activeCollage.boxes.map((box, idx) =>
+                          renderInteractiveBox(
+                            box,
+                            idx,
+                            innerWidthPx,
+                            showCollageCaption && collageCaption.trim()
+                              ? innerHeightPx * 0.91
+                              : innerHeightPx
+                          )
+                        )}
+                        {showCollageCaption && collageCaption.trim() && (
+                          <div
+                            className="absolute bottom-0 inset-x-0 flex items-center justify-center px-1.5 text-center pointer-events-none"
+                            style={{
+                              height: `${Math.round(innerHeightPx * 0.09)}px`,
+                              color: collageInnerBg.text,
+                            }}
+                          >
+                            <p
+                              className="font-serif italic font-semibold truncate"
                               style={{
-                                height: `${Math.round(innerHeightPx * 0.09)}px`,
-                                color: collageInnerBg.text,
+                                fontSize: `${Math.max(8, Math.round(innerHeightPx * 0.036))}px`,
+                              }}
+                            >
+                              {collageCaption}
+                            </p>
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                    {studioMode === 'template' && (
+                      <div className="relative w-full h-full overflow-hidden">
+                        {activeTemplateSpec.boxes.map((box, idx) =>
+                          renderInteractiveBox(box, idx, innerWidthPx, innerHeightPx)
+                        )}
+
+                        {activeTemplateSpec.styleVariant === 'calendar-heart' && (
+                          <>
+                            <div
+                              className="absolute top-0 left-0 flex items-center justify-center px-1 pointer-events-none"
+                              style={{
+                                width: `${innerWidthPx * 0.56}px`,
+                                height: `${innerHeightPx * 0.12}px`,
+                              }}
+                            >
+                              <span
+                                className="font-serif italic font-bold truncate max-w-full"
+                                style={{
+                                  color: tplPalette.accent,
+                                  fontSize: `${Math.max(8, Math.round(innerWidthPx * 0.052))}px`,
+                                }}
+                              >
+                                ✿ {tplSubtitle} ✿
+                              </span>
+                            </div>
+
+                            <div
+                              className="absolute flex items-center justify-center text-center px-1 pointer-events-none"
+                              style={{
+                                left: `${innerWidthPx * 0.58}px`,
+                                top: `${innerHeightPx * 0.31}px`,
+                                width: `${innerWidthPx * 0.4}px`,
+                                height: `${innerHeightPx * 0.29}px`,
                               }}
                             >
                               <p
-                                className="font-serif italic font-semibold truncate"
-                                style={{
-                                  fontSize: `${Math.max(7, Math.round(innerHeightPx * 0.036))}px`,
-                                }}
-                              >
-                                {collageCaption}
-                              </p>
-                            </div>
-                          )}
-                        </div>
-                      )}
-
-                      {studioMode === 'template' && (
-                        <div className="relative w-full h-full overflow-hidden">
-                          {activeTemplateSpec.boxes.map((box, idx) =>
-                            renderInteractiveBox(box, idx, innerWidthPx, innerHeightPx)
-                          )}
-
-                          {activeTemplateSpec.styleVariant === 'calendar-heart' && (
-                            <>
-                              <div
-                                className="absolute top-0 left-0 flex items-center justify-center px-1 pointer-events-none"
-                                style={{
-                                  width: `${innerWidthPx * 0.56}px`,
-                                  height: `${innerHeightPx * 0.12}px`,
-                                }}
-                              >
-                                <span
-                                  className="font-serif italic font-bold truncate max-w-full"
-                                  style={{
-                                    color: tplPalette.accent,
-                                    fontSize: `${Math.max(7, Math.round(innerWidthPx * 0.052))}px`,
-                                  }}
-                                >
-                                  ✿ {tplSubtitle} ✿
-                                </span>
-                              </div>
-
-                              <div
-                                className="absolute flex items-center justify-center text-center px-1 pointer-events-none"
-                                style={{
-                                  left: `${innerWidthPx * 0.58}px`,
-                                  top: `${innerHeightPx * 0.31}px`,
-                                  width: `${innerWidthPx * 0.4}px`,
-                                  height: `${innerHeightPx * 0.29}px`,
-                                }}
-                              >
-                                <p
-                                  className="font-serif italic leading-tight line-clamp-5"
-                                  style={{
-                                    color: tplPalette.text,
-                                    fontSize: `${Math.max(5, Math.round(innerWidthPx * 0.025))}px`,
-                                  }}
-                                >
-                                  &ldquo;{tplWish}&rdquo;
-                                </p>
-                              </div>
-
-                              <div
-                                className="absolute flex flex-col items-center justify-center px-1 pointer-events-none"
-                                style={{
-                                  left: `${innerWidthPx * 0.58}px`,
-                                  top: `${innerHeightPx * 0.61}px`,
-                                  width: `${innerWidthPx * 0.4}px`,
-                                  height: `${innerHeightPx * 0.26}px`,
-                                }}
-                              >
-                                <span
-                                  className="font-bold uppercase tracking-wider mb-0.5"
-                                  style={{
-                                    color: tplPalette.accent,
-                                    fontSize: `${Math.max(5, Math.round(innerWidthPx * 0.026))}px`,
-                                  }}
-                                >
-                                  {tplDate}
-                                </span>
-                                <div className="grid grid-cols-7 gap-0 w-full text-center">
-                                  {Array.from({ length: 31 }, (_, i) => i + 1).map((day) => {
-                                    const isMarked = day === tplHighlightDay;
-                                    return (
-                                      <span
-                                        key={day}
-                                        className="flex items-center justify-center rounded-full font-bold leading-none"
-                                        style={{
-                                          fontSize: `${Math.max(4, Math.round(innerWidthPx * 0.018))}px`,
-                                          height: `${Math.max(6, Math.round(innerWidthPx * 0.03))}px`,
-                                          backgroundColor: isMarked ? tplPalette.accent : 'transparent',
-                                          color: isMarked ? '#FFFFFF' : tplPalette.text,
-                                        }}
-                                      >
-                                        {day}
-                                      </span>
-                                    );
-                                  })}
-                                </div>
-                              </div>
-
-                              <div
-                                className="absolute bottom-0 inset-x-0 flex items-center justify-center pointer-events-none"
-                                style={{ height: `${innerHeightPx * 0.11}px` }}
-                              >
-                                <span
-                                  className="font-display font-bold tracking-wider truncate px-1"
-                                  style={{
-                                    color: tplPalette.text,
-                                    fontSize: `${Math.max(7, Math.round(innerWidthPx * 0.058))}px`,
-                                  }}
-                                >
-                                  ♥ {tplTitle} ♥
-                                </span>
-                              </div>
-                            </>
-                          )}
-
-                          {activeTemplateSpec.styleVariant === 'center-wish' && (
-                            <>
-                              <div
-                                className="absolute top-0 inset-x-0 flex items-center justify-center pointer-events-none"
-                                style={{ height: `${innerHeightPx * 0.11}px` }}
-                              >
-                                <span
-                                  className="font-serif italic font-bold truncate px-2"
-                                  style={{
-                                    color: tplPalette.accent,
-                                    fontSize: `${Math.max(8, Math.round(innerWidthPx * 0.07))}px`,
-                                  }}
-                                >
-                                  {tplTitle}
-                                </span>
-                              </div>
-
-                              <div
-                                className="absolute flex flex-col items-center justify-center text-center p-1 rounded border pointer-events-none"
-                                style={{
-                                  left: `${innerWidthPx * 0.265}px`,
-                                  top: `${innerHeightPx * 0.325}px`,
-                                  width: `${innerWidthPx * 0.47}px`,
-                                  height: `${innerHeightPx * 0.4}px`,
-                                  backgroundColor: tplPalette.cardBg,
-                                  borderColor: tplPalette.accent,
-                                }}
-                              >
-                                <p
-                                  className="font-bold truncate max-w-full"
-                                  style={{
-                                    color: tplPalette.accent,
-                                    fontSize: `${Math.max(6, Math.round(innerWidthPx * 0.03))}px`,
-                                  }}
-                                >
-                                  {tplSubtitle}
-                                </p>
-                                <p
-                                  className="font-serif leading-tight mt-0.5 line-clamp-4"
-                                  style={{
-                                    color: tplPalette.text,
-                                    fontSize: `${Math.max(5, Math.round(innerWidthPx * 0.023))}px`,
-                                  }}
-                                >
-                                  {tplWish}
-                                </p>
-                                <span
-                                  className="font-bold uppercase tracking-wider mt-0.5"
-                                  style={{
-                                    color: tplPalette.accent,
-                                    fontSize: `${Math.max(4, Math.round(innerWidthPx * 0.019))}px`,
-                                  }}
-                                >
-                                  {tplDate}
-                                </span>
-                              </div>
-                            </>
-                          )}
-
-                          {activeTemplateSpec.styleVariant === 'banner-grid' && (
-                            <>
-                              <div
-                                className="absolute top-0 inset-x-0 flex flex-col items-center justify-center text-center px-1 pointer-events-none"
-                                style={{ height: `${innerHeightPx * 0.14}px` }}
-                              >
-                                <span
-                                  className="font-display font-black tracking-wide truncate max-w-full leading-none"
-                                  style={{
-                                    color: tplPalette.text,
-                                    fontSize: `${Math.max(8, Math.round(innerWidthPx * 0.058))}px`,
-                                  }}
-                                >
-                                  {tplTitle}
-                                </span>
-                                <span
-                                  className="font-bold uppercase tracking-wider mt-0.5 truncate max-w-full"
-                                  style={{
-                                    color: tplPalette.accent,
-                                    fontSize: `${Math.max(5, Math.round(innerWidthPx * 0.023))}px`,
-                                  }}
-                                >
-                                  {tplSubtitle} • {tplDate}
-                                </span>
-                              </div>
-
-                              <div
-                                className="absolute bottom-0 inset-x-0 flex items-center justify-center text-center px-1.5 pointer-events-none"
-                                style={{ height: `${innerHeightPx * 0.13}px` }}
-                              >
-                                <p
-                                  className="font-serif italic leading-tight line-clamp-2"
-                                  style={{
-                                    color: tplPalette.text,
-                                    fontSize: `${Math.max(5, Math.round(innerWidthPx * 0.024))}px`,
-                                  }}
-                                >
-                                  &ldquo;{tplWish}&rdquo;
-                                </p>
-                              </div>
-                            </>
-                          )}
-
-                          {activeTemplateSpec.styleVariant === 'editorial-couple' && (
-                            <div
-                              className="absolute bottom-0 inset-x-0 flex flex-col items-center justify-center text-center px-1 pointer-events-none"
-                              style={{ height: `${innerHeightPx * 0.16}px` }}
-                            >
-                              <span
-                                className="font-serif italic font-bold leading-none"
-                                style={{
-                                  color: tplPalette.accent,
-                                  fontSize: `${Math.max(6, Math.round(innerWidthPx * 0.042))}px`,
-                                }}
-                              >
-                                {tplSubtitle}
-                              </span>
-                              <span
-                                className="font-display font-black tracking-widest leading-tight mt-0.5"
+                                className="font-serif italic leading-tight line-clamp-5"
                                 style={{
                                   color: tplPalette.text,
-                                  fontSize: `${Math.max(6, Math.round(innerWidthPx * 0.044))}px`,
+                                  fontSize: `${Math.max(5.5, Math.round(innerWidthPx * 0.025))}px`,
+                                }}
+                              >
+                                &ldquo;{tplWish}&rdquo;
+                              </p>
+                            </div>
+
+                            <div
+                              className="absolute flex flex-col items-center justify-center px-1 pointer-events-none"
+                              style={{
+                                left: `${innerWidthPx * 0.58}px`,
+                                top: `${innerHeightPx * 0.61}px`,
+                                width: `${innerWidthPx * 0.4}px`,
+                                height: `${innerHeightPx * 0.26}px`,
+                              }}
+                            >
+                              <span
+                                className="font-bold uppercase tracking-wider mb-0.5"
+                                style={{
+                                  color: tplPalette.accent,
+                                  fontSize: `${Math.max(6, Math.round(innerWidthPx * 0.026))}px`,
+                                }}
+                              >
+                                {tplDate}
+                              </span>
+                              <div className="grid grid-cols-7 gap-0 w-full text-center">
+                                {Array.from({ length: 31 }, (_, i) => i + 1).map((day) => {
+                                  const isMarked = day === tplHighlightDay;
+                                  return (
+                                    <span
+                                      key={day}
+                                      className="flex items-center justify-center rounded-full font-bold leading-none"
+                                      style={{
+                                        fontSize: `${Math.max(5, Math.round(innerWidthPx * 0.018))}px`,
+                                        height: `${Math.max(7, Math.round(innerWidthPx * 0.03))}px`,
+                                        backgroundColor: isMarked ? tplPalette.accent : 'transparent',
+                                        color: isMarked ? '#FFFFFF' : tplPalette.text,
+                                      }}
+                                    >
+                                      {day}
+                                    </span>
+                                  );
+                                })}
+                              </div>
+                            </div>
+
+                            <div
+                              className="absolute bottom-0 inset-x-0 flex items-center justify-center pointer-events-none"
+                              style={{ height: `${innerHeightPx * 0.11}px` }}
+                            >
+                              <span
+                                className="font-display font-bold tracking-wider truncate px-1"
+                                style={{
+                                  color: tplPalette.text,
+                                  fontSize: `${Math.max(8, Math.round(innerWidthPx * 0.058))}px`,
+                                }}
+                              >
+                                ♥ {tplTitle} ♥
+                              </span>
+                            </div>
+                          </>
+                        )}
+
+                        {activeTemplateSpec.styleVariant === 'center-wish' && (
+                          <>
+                            <div
+                              className="absolute top-0 inset-x-0 flex items-center justify-center pointer-events-none"
+                              style={{ height: `${innerHeightPx * 0.11}px` }}
+                            >
+                              <span
+                                className="font-serif italic font-bold truncate px-2"
+                                style={{
+                                  color: tplPalette.accent,
+                                  fontSize: `${Math.max(9, Math.round(innerWidthPx * 0.07))}px`,
                                 }}
                               >
                                 {tplTitle}
                               </span>
-                              <span
-                                className="font-bold tracking-widest"
+                            </div>
+
+                            <div
+                              className="absolute flex flex-col items-center justify-center text-center p-1 rounded border pointer-events-none"
+                              style={{
+                                left: `${innerWidthPx * 0.265}px`,
+                                top: `${innerHeightPx * 0.325}px`,
+                                width: `${innerWidthPx * 0.47}px`,
+                                height: `${innerHeightPx * 0.4}px`,
+                                backgroundColor: tplPalette.cardBg,
+                                borderColor: tplPalette.accent,
+                              }}
+                            >
+                              <p
+                                className="font-bold truncate max-w-full"
                                 style={{
                                   color: tplPalette.accent,
-                                  fontSize: `${Math.max(5, Math.round(innerWidthPx * 0.023))}px`,
+                                  fontSize: `${Math.max(6.5, Math.round(innerWidthPx * 0.03))}px`,
+                                }}
+                              >
+                                {tplSubtitle}
+                              </p>
+                              <p
+                                className="font-serif leading-tight mt-0.5 line-clamp-4"
+                                style={{
+                                  color: tplPalette.text,
+                                  fontSize: `${Math.max(5.5, Math.round(innerWidthPx * 0.023))}px`,
+                                }}
+                              >
+                                {tplWish}
+                              </p>
+                              <span
+                                className="font-bold uppercase tracking-wider mt-0.5"
+                                style={{
+                                  color: tplPalette.accent,
+                                  fontSize: `${Math.max(5, Math.round(innerWidthPx * 0.019))}px`,
                                 }}
                               >
                                 {tplDate}
                               </span>
                             </div>
-                          )}
-                        </div>
-                      )}
+                          </>
+                        )}
 
-                      {showGlassSheen && (
-                        <div
-                          className="absolute inset-0 pointer-events-none"
-                          style={{
-                            background:
-                              'linear-gradient(125deg, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0.04) 30%, rgba(255,255,255,0) 52%, transparent 100%)',
-                          }}
-                        />
-                      )}
-                    </div>
+                        {activeTemplateSpec.styleVariant === 'banner-grid' && (
+                          <>
+                            <div
+                              className="absolute top-0 inset-x-0 flex flex-col items-center justify-center text-center px-1 pointer-events-none"
+                              style={{ height: `${innerHeightPx * 0.14}px` }}
+                            >
+                              <span
+                                className="font-display font-black tracking-wide truncate max-w-full leading-none"
+                                style={{
+                                  color: tplPalette.text,
+                                  fontSize: `${Math.max(9, Math.round(innerWidthPx * 0.058))}px`,
+                                }}
+                              >
+                                {tplTitle}
+                              </span>
+                              <span
+                                className="font-bold uppercase tracking-wider mt-0.5 truncate max-w-full"
+                                style={{
+                                  color: tplPalette.accent,
+                                  fontSize: `${Math.max(5.5, Math.round(innerWidthPx * 0.023))}px`,
+                                }}
+                              >
+                                {tplSubtitle} • {tplDate}
+                              </span>
+                            </div>
+
+                            <div
+                              className="absolute bottom-0 inset-x-0 flex items-center justify-center text-center px-1.5 pointer-events-none"
+                              style={{ height: `${innerHeightPx * 0.13}px` }}
+                            >
+                              <p
+                                className="font-serif italic leading-tight line-clamp-2"
+                                style={{
+                                  color: tplPalette.text,
+                                  fontSize: `${Math.max(5.5, Math.round(innerWidthPx * 0.024))}px`,
+                                }}
+                              >
+                                &ldquo;{tplWish}&rdquo;
+                              </p>
+                            </div>
+                          </>
+                        )}
+
+                        {activeTemplateSpec.styleVariant === 'editorial-couple' && (
+                          <div
+                            className="absolute bottom-0 inset-x-0 flex flex-col items-center justify-center text-center px-1 pointer-events-none"
+                            style={{ height: `${innerHeightPx * 0.16}px` }}
+                          >
+                            <span
+                              className="font-serif italic font-bold leading-none"
+                              style={{
+                                color: tplPalette.accent,
+                                fontSize: `${Math.max(7, Math.round(innerWidthPx * 0.042))}px`,
+                              }}
+                            >
+                              {tplSubtitle}
+                            </span>
+                            <span
+                              className="font-display font-black tracking-widest leading-tight mt-0.5"
+                              style={{
+                                color: tplPalette.text,
+                                fontSize: `${Math.max(7, Math.round(innerWidthPx * 0.044))}px`,
+                              }}
+                            >
+                              {tplTitle}
+                            </span>
+                            <span
+                              className="font-bold tracking-widest"
+                              style={{
+                                color: tplPalette.accent,
+                                fontSize: `${Math.max(5.5, Math.round(innerWidthPx * 0.023))}px`,
+                              }}
+                            >
+                              {tplDate}
+                            </span>
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                    {showGlassSheen && (
+                      <div
+                        className="absolute inset-0 pointer-events-none"
+                        style={{
+                          background:
+                            'linear-gradient(125deg, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0.04) 30%, rgba(255,255,255,0) 52%, transparent 100%)',
+                        }}
+                      />
+                    )}
                   </div>
                 </div>
-              )}
-            </div>
-
-            {/* Bottom Stage Controls Overlay (HUD + Wall Scale Slider) */}
-            <div className="absolute bottom-2.5 inset-x-2.5 z-20 flex items-center justify-between gap-2">
-              <span className="px-2 py-1 rounded-full bg-neutral-950/80 backdrop-blur-md text-white text-[9.5px] font-semibold truncate max-w-[52%]">
-                {pricingSummary.badge}
-              </span>
-
-              <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/90 backdrop-blur-md border border-neutral-200 shadow-sm shrink-0">
-                <Maximize2 size={11} className="text-neutral-700" />
-                <input
-                  type="range"
-                  min={45}
-                  max={140}
-                  value={wallScale}
-                  onChange={(e) => setWallScale(Number(e.target.value))}
-                  aria-label="Frame size on wall"
-                  className="w-16 accent-neutral-900 cursor-pointer"
-                />
-                <span className="text-[10px] font-bold text-neutral-900 w-7 text-right">
-                  {wallScale}%
-                </span>
               </div>
-            </div>
+            )}
           </div>
 
-          {/* Quick Action Strip: Black Frame Only + A4/A3 Toggle + Mat Toggle */}
-          <div className="p-2.5 rounded-2xl bg-white border border-[#E8E2D8] shadow-2xs flex items-center justify-between gap-2 flex-wrap">
-            <div className="flex items-center gap-1.5">
-              <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-neutral-900 text-white text-[10px] font-bold">
-                <span
-                  className="w-2.5 h-2.5 rounded-full border border-white/40"
-                  style={{ backgroundColor: BLACK_FRAME_STYLE.swatch }}
-                />
-                <span>Black</span>
-              </span>
-
-              <div className="inline-flex p-0.5 rounded-xl bg-[#FAF8F5] border border-neutral-200 gap-0.5">
-                {SIZE_LIST.map((sz) => {
-                  const spec = CUSTOM_FRAME_SIZES[sz];
-                  const active =
-                    studioMode === 'gallery'
-                      ? wallSlots[currentSlotIdx]?.size === sz
-                      : singleSize === sz;
-                  const priceForSz =
-                    studioMode === 'collage'
-                      ? spec.basePrice + COLLAGE_DESIGN_EXTRA
-                      : studioMode === 'template'
-                      ? spec.basePrice + TEMPLATE_DESIGN_EXTRA
-                      : spec.basePrice;
-
-                  return (
-                    <button
-                      key={sz}
-                      type="button"
-                      onClick={() => {
-                        if (studioMode === 'gallery') {
-                          setWallSlots((prev) =>
-                            prev.map((s, idx) => (idx === currentSlotIdx ? { ...s, size: sz } : s))
-                          );
-                        } else {
-                          setSingleSize(sz);
-                        }
-                      }}
-                      className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all ${
-                        active ? 'bg-neutral-900 text-white shadow-2xs' : 'text-neutral-700'
-                      }`}
-                    >
-                      {sz} ₹{priceForSz}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setWithMat(!withMat)}
-              className={`px-2.5 py-1 rounded-xl text-[11px] font-bold border ${
-                withMat
-                  ? 'bg-amber-50 border-amber-300 text-amber-950'
-                  : 'bg-neutral-50 border-neutral-200 text-neutral-700'
-              }`}
-            >
-              Mat: {withMat ? 'ON' : 'OFF'}
-            </button>
+          {/* Floating Discrete Wall Size Slider Bottom Right (Minimal Overlay) */}
+          <div className="absolute bottom-3 right-3 z-20 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/85 backdrop-blur-md border border-neutral-200/80 shadow-md">
+            <Maximize2 size={11} className="text-neutral-700" />
+            <input
+              type="range"
+              min={45}
+              max={140}
+              value={wallScale}
+              onChange={(e) => setWallScale(Number(e.target.value))}
+              aria-label="Frame size"
+              className="w-20 accent-neutral-900 cursor-pointer"
+            />
+            <span className="text-[10px] font-bold text-neutral-900 w-7 text-right">
+              {wallScale}%
+            </span>
           </div>
         </div>
 
         {/* -------------------------------------------------------------------
-            3. MOBILE APP CONTROL TABS & PANEL BODY
+            3. MINIMAL BOTTOM APP DOCK (Tool Icons + Order CTA)
             ------------------------------------------------------------------- */}
-        <div className="px-3 pt-3 pb-28 flex-1 space-y-3">
-          {/* 4 Thumb Tabs */}
-          <div className="p-1 rounded-2xl bg-white border border-[#E8E2D8] grid grid-cols-4 gap-1 shadow-2xs">
+        <footer className="z-20 bg-white border-t border-[#E8E2D8] px-3 pt-2 pb-2.5 shrink-0 space-y-2 shadow-[0_-4px_20px_rgba(0,0,0,0.06)]">
+          {/* 4 Modal Trigger Buttons */}
+          <div className="grid grid-cols-4 gap-1.5">
             {(
               [
-                {
-                  id: 'design',
-                  icon: LayoutGrid,
-                  label:
-                    studioMode === 'template'
-                      ? 'Templates'
-                      : studioMode === 'gallery'
-                      ? 'Wall Grid'
-                      : 'Layout',
-                },
+                { id: 'design', icon: LayoutGrid, label: 'Layouts' },
                 { id: 'photo', icon: ImageIcon, label: 'Photos' },
                 { id: 'background', icon: Home, label: 'Wall BG' },
-                { id: 'frame', icon: Sliders, label: 'Size/Fit' },
+                { id: 'frame', icon: Sliders, label: 'Size' },
               ] as const
-            ).map((t) => {
-              const Icon = t.icon;
-              const active = activeTab === t.id;
+            ).map((btn) => {
+              const Icon = btn.icon;
+              const active = activeSheet === btn.id;
               return (
                 <button
-                  key={t.id}
+                  key={btn.id}
                   type="button"
-                  onClick={() => setActiveTab(t.id)}
-                  className={`py-2 px-1 rounded-xl text-[11px] font-bold flex flex-col items-center justify-center gap-0.5 transition-all ${
-                    active ? 'bg-neutral-900 text-white shadow-xs' : 'text-neutral-600'
+                  onClick={() => openSheet(btn.id)}
+                  className={`py-1.5 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold transition-all ${
+                    active
+                      ? 'bg-neutral-900 text-white'
+                      : 'bg-[#FAF8F5] text-neutral-800 border border-[#EAE3D8]'
                   }`}
                 >
-                  <Icon size={14} />
-                  <span>{t.label}</span>
+                  <Icon size={15} />
+                  <span>{btn.label}</span>
                 </button>
               );
             })}
           </div>
 
-          {/* TAB 1: DESIGN / TEMPLATES / LAYOUTS */}
-          {activeTab === 'design' && (
-            <div className="p-4 rounded-2xl bg-white border border-[#E8E2D8] space-y-4">
-              {studioMode === 'single' && (
-                <div className="space-y-3">
-                  <h2 className="text-sm font-bold text-neutral-900">Single Photo Black Frame</h2>
-                  <p className="text-xs text-neutral-600">
-                    1 photo ya poster Classic Black frame mein. A4 (₹150) aur A3 (₹350) + Shipping
-                    Extra.
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => setActiveTab('photo')}
-                    className="w-full py-2.5 rounded-xl bg-neutral-900 text-white text-xs font-bold"
-                  >
-                    Upload Your Photo →
-                  </button>
-                </div>
-              )}
-
-              {studioMode === 'collage' && (
-                <>
-                  <div className="flex items-center justify-between">
-                    <h2 className="text-xs font-bold uppercase tracking-wider text-neutral-700">
-                      Collage Grids (1 Frame)
-                    </h2>
-                    <span className="text-[10px] font-bold bg-amber-100 text-amber-900 px-2 py-0.5 rounded-full">
-                      +₹{COLLAGE_DESIGN_EXTRA} Design
-                    </span>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-2">
-                    {SINGLE_COLLAGE_LAYOUTS.map((lay) => {
-                      const active = activeCollage.id === lay.id;
-                      return (
-                        <button
-                          key={lay.id}
-                          type="button"
-                          onClick={() => handleSelectCollageLayout(lay)}
-                          className={`p-2.5 rounded-xl border text-left transition-all flex items-center justify-between ${
-                            active
-                              ? 'border-neutral-900 bg-neutral-900 text-white'
-                              : 'border-neutral-200 bg-[#FAF8F5] text-neutral-800'
-                          }`}
-                        >
-                          <div className="min-w-0">
-                            <p className="text-xs font-bold truncate">{lay.name}</p>
-                            <p
-                              className={`text-[10px] ${
-                                active ? 'text-amber-300' : 'text-neutral-500'
-                              }`}
-                            >
-                              {lay.photoCount} Photos
-                            </p>
-                          </div>
-                          {active && <Check size={13} className="text-amber-300 shrink-0" />}
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  <div className="pt-3 border-t border-neutral-100 space-y-3">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-bold text-neutral-700">Sheet Color:</span>
-                      <div className="flex gap-1.5">
-                        {COLLAGE_INNER_BGS.map((bg) => (
-                          <button
-                            key={bg.name}
-                            type="button"
-                            onClick={() => setCollageInnerBg(bg)}
-                            className={`px-2 py-1 rounded-lg border text-[10px] font-bold flex items-center gap-1 ${
-                              collageInnerBg.name === bg.name
-                                ? 'border-neutral-900 bg-[#FAF8F5]'
-                                : 'border-neutral-200'
-                            }`}
-                          >
-                            <span
-                              className="w-3 h-3 rounded-full border border-black/20"
-                              style={{ backgroundColor: bg.color }}
-                            />
-                            <span>{bg.name}</span>
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-
-                    <div>
-                      <div className="flex items-center justify-between mb-1">
-                        <label className="text-xs font-bold text-neutral-700 flex items-center gap-1">
-                          <Type size={12} /> Bottom Quote
-                        </label>
-                        <button
-                          type="button"
-                          onClick={() => setShowCollageCaption(!showCollageCaption)}
-                          className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                            showCollageCaption
-                              ? 'bg-amber-100 text-amber-900'
-                              : 'bg-neutral-100 text-neutral-500'
-                          }`}
-                        >
-                          {showCollageCaption ? 'ON' : 'OFF'}
-                        </button>
-                      </div>
-                      {showCollageCaption && (
-                        <input
-                          type="text"
-                          value={collageCaption}
-                          onChange={(e) => setCollageCaption(e.target.value)}
-                          maxLength={65}
-                          className="w-full px-3 py-2 bg-[#FAF8F5] border border-neutral-300 rounded-xl text-xs"
-                        />
-                      )}
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-2">
-                      <div>
-                        <div className="flex justify-between text-[11px] font-semibold text-neutral-700 mb-1">
-                          <span>Gap</span>
-                          <span>{collageGapPx}px</span>
-                        </div>
-                        <input
-                          type="range"
-                          min={1}
-                          max={6}
-                          value={collageGapPx}
-                          onChange={(e) => setCollageGapPx(Number(e.target.value))}
-                          className="w-full accent-neutral-900"
-                        />
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => setCollageRounded(!collageRounded)}
-                        className={`py-2 rounded-xl text-xs font-bold border ${
-                          collageRounded
-                            ? 'bg-neutral-900 text-white border-neutral-900'
-                            : 'bg-[#FAF8F5] text-neutral-700 border-neutral-200'
-                        }`}
-                      >
-                        Rounded: {collageRounded ? 'ON' : 'OFF'}
-                      </button>
-                    </div>
-                  </div>
-                </>
-              )}
-
-              {studioMode === 'template' && (
-                <>
-                  <div className="flex items-center justify-between">
-                    <h2 className="text-xs font-bold uppercase tracking-wider text-neutral-700">
-                      Occasion Templates
-                    </h2>
-                    <span className="text-[10px] font-bold bg-amber-100 text-amber-900 px-2 py-0.5 rounded-full">
-                      +₹{TEMPLATE_DESIGN_EXTRA} Design
-                    </span>
-                  </div>
-
-                  <div className="grid grid-cols-3 gap-1.5">
-                    {(
-                      [
-                        { id: 'birthday', label: 'Birthday', icon: Gift },
-                        { id: 'anniversary', label: 'Anniversary', icon: Heart },
-                        { id: 'friends', label: 'Friends', icon: Users },
-                      ] as const
-                    ).map((c) => {
-                      const Icon = c.icon;
-                      const active = occasionCat === c.id;
-                      return (
-                        <button
-                          key={c.id}
-                          type="button"
-                          onClick={() => handleSelectOccasionCategory(c.id)}
-                          className={`py-2 px-2 rounded-xl border text-xs font-bold flex items-center justify-center gap-1 ${
-                            active
-                              ? 'border-neutral-900 bg-neutral-900 text-white'
-                              : 'border-neutral-200 bg-[#FAF8F5] text-neutral-800'
-                          }`}
-                        >
-                          <Icon size={13} className={active ? 'text-amber-300' : ''} />
-                          <span>{c.label}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-2">
-                    {OCCASION_TEMPLATES.filter((t) => t.category === occasionCat).map((tpl) => {
-                      const active = activeTemplateSpec.id === tpl.id;
-                      return (
-                        <button
-                          key={tpl.id}
-                          type="button"
-                          onClick={() => handleSelectOccasionTemplate(tpl)}
-                          className={`p-2.5 rounded-xl border text-left ${
-                            active
-                              ? 'border-neutral-900 bg-neutral-900 text-white'
-                              : 'border-neutral-200 bg-[#FAF8F5] text-neutral-800'
-                          }`}
-                        >
-                          <p className="text-xs font-bold truncate">{tpl.name}</p>
-                          <p className={`text-[10px] truncate ${active ? 'text-amber-300' : 'text-neutral-500'}`}>
-                            {tpl.tag}
-                          </p>
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  <div className="flex flex-wrap gap-1.5 pt-2 border-t border-neutral-100">
-                    {OCCASION_PALETTES.map((pal) => (
-                      <button
-                        key={pal.id}
-                        type="button"
-                        onClick={() => setTplPalette(pal)}
-                        className={`px-2 py-1 rounded-lg border text-[10px] font-bold flex items-center gap-1 ${
-                          tplPalette.id === pal.id ? 'border-neutral-900 bg-[#FAF8F5]' : 'border-neutral-200'
-                        }`}
-                      >
-                        <span className="w-3 h-3 rounded-full" style={{ backgroundColor: pal.accent }} />
-                        <span>{pal.name}</span>
-                      </button>
-                    ))}
-                  </div>
-
-                  <div className="space-y-2 pt-2 border-t border-neutral-100">
-                    <div className="grid grid-cols-2 gap-2">
-                      <input
-                        type="text"
-                        value={tplTitle}
-                        onChange={(e) => setTplTitle(e.target.value)}
-                        placeholder="Heading"
-                        className="px-2.5 py-2 bg-[#FAF8F5] border border-neutral-300 rounded-xl text-xs"
-                      />
-                      <input
-                        type="text"
-                        value={tplSubtitle}
-                        onChange={(e) => setTplSubtitle(e.target.value)}
-                        placeholder="Name / Subtitle"
-                        className="px-2.5 py-2 bg-[#FAF8F5] border border-neutral-300 rounded-xl text-xs"
-                      />
-                    </div>
-                    <div className="grid grid-cols-2 gap-2">
-                      <input
-                        type="text"
-                        value={tplDate}
-                        onChange={(e) => setTplDate(e.target.value)}
-                        placeholder="Date / Month"
-                        className="px-2.5 py-2 bg-[#FAF8F5] border border-neutral-300 rounded-xl text-xs"
-                      />
-                      {activeTemplateSpec.styleVariant === 'calendar-heart' && (
-                        <input
-                          type="number"
-                          min={1}
-                          max={31}
-                          value={tplHighlightDay}
-                          onChange={(e) =>
-                            setTplHighlightDay(Math.min(31, Math.max(1, Number(e.target.value) || 1)))
-                          }
-                          placeholder="Day (1-31)"
-                          className="px-2.5 py-2 bg-[#FAF8F5] border border-neutral-300 rounded-xl text-xs"
-                        />
-                      )}
-                    </div>
-                    {activeTemplateSpec.styleVariant !== 'editorial-couple' && (
-                      <textarea
-                        rows={2}
-                        value={tplWish}
-                        onChange={(e) => setTplWish(e.target.value)}
-                        placeholder="Custom birthday / anniversary wish..."
-                        className="w-full px-2.5 py-2 bg-[#FAF8F5] border border-neutral-300 rounded-xl text-xs resize-none"
-                      />
-                    )}
-                  </div>
-                </>
-              )}
-
-              {studioMode === 'gallery' && (
-                <>
-                  <div className="flex items-center justify-between">
-                    <h2 className="text-xs font-bold uppercase tracking-wider text-neutral-700">
-                      Multi-Frame Wall Combos
-                    </h2>
-                    <span className="text-[10px] font-bold bg-amber-100 text-amber-900 px-2 py-0.5 rounded-full">
-                      Up to 16 Frames
-                    </span>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-2">
-                    {GALLERY_TEMPLATES.map((tpl) => {
-                      const active = activeGalleryTpl.id === tpl.id;
-                      return (
-                        <button
-                          key={tpl.id}
-                          type="button"
-                          onClick={() => handleSelectGalleryTpl(tpl)}
-                          className={`p-2.5 rounded-xl border text-left flex items-center justify-between ${
-                            active
-                              ? 'border-neutral-900 bg-neutral-900 text-white'
-                              : 'border-neutral-200 bg-[#FAF8F5] text-neutral-800'
-                          }`}
-                        >
-                          <div className="min-w-0">
-                            <p className="text-xs font-bold truncate">{tpl.name}</p>
-                            <p className={`text-[10px] ${active ? 'text-amber-300' : 'text-neutral-500'}`}>
-                              {tpl.tag}
-                            </p>
-                          </div>
-                          {active && <Check size={13} className="text-amber-300 shrink-0" />}
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-2 pt-2 border-t border-neutral-100">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setWallSlots((prev) => prev.map((s) => ({ ...s, size: 'A4' })))
-                      }
-                      className="py-2 rounded-xl bg-[#FAF8F5] border border-neutral-300 text-xs font-bold"
-                    >
-                      Set All A4 (₹150)
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setWallSlots((prev) => prev.map((s) => ({ ...s, size: 'A3' })))
-                      }
-                      className="py-2 rounded-xl bg-[#FAF8F5] border border-neutral-300 text-xs font-bold"
-                    >
-                      Set All A3 (₹350)
-                    </button>
-                  </div>
-                </>
-              )}
-            </div>
-          )}
-
-          {/* TAB 2: PHOTOS */}
-          {activeTab === 'photo' && (
-            <div className="p-4 rounded-2xl bg-white border border-[#E8E2D8] space-y-4">
-              {maxPoolSlots > 1 && (
-                <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
-                  {Array.from({ length: maxPoolSlots }, (_, idx) => (
-                    <button
-                      key={idx}
-                      type="button"
-                      onClick={() =>
-                        studioMode === 'gallery' ? setActiveWallSlotIdx(idx) : setActivePhotoIdx(idx)
-                      }
-                      className={`px-2.5 py-1 rounded-full text-[11px] font-bold shrink-0 ${
-                        idx === currentSlotIdx
-                          ? 'bg-neutral-900 text-white'
-                          : 'bg-[#FAF8F5] border border-neutral-200 text-neutral-700'
-                      }`}
-                    >
-                      #{idx + 1}
-                    </button>
-                  ))}
-                </div>
-              )}
-
-              <label
-                htmlFor="photo-file-input"
-                onDragOver={(e) => {
-                  e.preventDefault();
-                  setIsDraggingPhoto(true);
-                }}
-                onDragLeave={() => setIsDraggingPhoto(false)}
-                onDrop={handlePhotoDrop}
-                className={`flex flex-col items-center justify-center text-center p-4 rounded-2xl border-2 border-dashed cursor-pointer transition-all ${
-                  isDraggingPhoto
-                    ? 'border-amber-600 bg-amber-50'
-                    : 'border-neutral-300 bg-[#FAF8F5]'
-                }`}
-              >
-                <div className="w-10 h-10 rounded-full bg-neutral-900 text-amber-300 flex items-center justify-center mb-2">
-                  {maxPoolSlots > 1 ? <Images size={18} /> : <Upload size={18} />}
-                </div>
-                <p className="text-xs font-bold text-neutral-900">
-                  {maxPoolSlots > 1
-                    ? `Upload Photo #${currentSlotIdx + 1} (or Multi-Select ${maxPoolSlots})`
-                    : 'Tap to Choose Your Photo'}
-                </p>
-                <p className="text-[10px] text-neutral-500 mt-0.5">
-                  Gallery ya Camera se photo select karein
-                </p>
-              </label>
-              <input
-                id="photo-file-input"
-                type="file"
-                accept="image/*"
-                multiple={maxPoolSlots > 1}
-                onChange={handlePhotoInputChange}
-                className="hidden"
-              />
-
-              <div className="flex gap-2">
-                <input
-                  type="url"
-                  value={customImageUrl}
-                  onChange={(e) => setCustomImageUrl(e.target.value)}
-                  onKeyDown={(e) => e.key === 'Enter' && handleApplyUrl()}
-                  placeholder="Or paste image URL (https://...)"
-                  className="flex-1 px-3 py-2 bg-[#FAF8F5] border border-neutral-300 rounded-xl text-xs"
-                />
-                <button
-                  type="button"
-                  onClick={handleApplyUrl}
-                  className="px-3 py-2 rounded-xl bg-neutral-900 text-white text-xs font-bold"
-                >
-                  Apply
-                </button>
-              </div>
-              {photoError && <p className="text-xs text-red-600">{photoError}</p>}
-
-              {/* Quick Catalog */}
-              <div className="pt-2 border-t border-neutral-100 space-y-2">
-                <div className="relative">
-                  <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400" />
-                  <input
-                    type="text"
-                    value={catalogSearch}
-                    onChange={(e) => setCatalogSearch(e.target.value)}
-                    placeholder="Search sample posters..."
-                    className="w-full pl-8 pr-7 py-2 bg-[#FAF8F5] border border-neutral-200 rounded-xl text-xs"
-                  />
-                  {catalogSearch && (
-                    <button
-                      type="button"
-                      onClick={() => setCatalogSearch('')}
-                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-neutral-400"
-                    >
-                      <X size={13} />
-                    </button>
-                  )}
-                </div>
-
-                <div className="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar">
-                  {availableCategories.map((cat) => (
-                    <button
-                      key={cat}
-                      type="button"
-                      onClick={() => setSelectedCategory(cat)}
-                      className={`px-2.5 py-1 rounded-full text-[10px] font-bold whitespace-nowrap ${
-                        selectedCategory === cat
-                          ? 'bg-neutral-900 text-white'
-                          : 'bg-[#FAF8F5] text-neutral-700 border border-neutral-200'
-                      }`}
-                    >
-                      {cat}
-                    </button>
-                  ))}
-                </div>
-
-                <div className="grid grid-cols-4 gap-1.5 max-h-48 overflow-y-auto">
-                  {filteredCatalog.slice(0, 36).map((poster) => {
-                    const active = activePhotoItem.imageSrc === poster.imageSrc;
-                    return (
-                      <button
-                        key={poster.id}
-                        type="button"
-                        onClick={() => {
-                          updateCurrentSlotPhoto({
-                            imageSrc: poster.imageSrc,
-                            title: poster.title,
-                            source: 'catalog',
-                          });
-                        }}
-                        className={`aspect-[3/4] rounded-lg overflow-hidden border-2 ${
-                          active ? 'border-amber-600' : 'border-transparent'
-                        }`}
-                      >
-                        <img
-                          src={poster.imageSrc}
-                          alt={poster.title}
-                          loading="lazy"
-                          className="w-full h-full object-cover"
-                        />
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* TAB 3: ROOM / WALL BACKGROUND */}
-          {activeTab === 'background' && (
-            <div className="p-4 rounded-2xl bg-white border border-[#E8E2D8] space-y-4">
-              <div className="flex items-center justify-between">
-                <h2 className="text-xs font-bold uppercase tracking-wider text-neutral-700">
-                  Apne Ghar Ki Wall Photo Daalein
-                </h2>
-                {bgMode === 'custom-room' && customRoomBg && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setCustomRoomBg('');
-                      setBgMode('room-preset');
-                      setWallScale(100);
-                    }}
-                    className="text-[11px] font-bold text-red-600"
-                  >
-                    Remove
-                  </button>
-                )}
-              </div>
-
-              <label
-                htmlFor="room-bg-file-input"
-                onDragOver={(e) => {
-                  e.preventDefault();
-                  setIsDraggingRoom(true);
-                }}
-                onDragLeave={() => setIsDraggingRoom(false)}
-                onDrop={handleRoomDrop}
-                className={`flex flex-col items-center justify-center text-center p-4 rounded-2xl border-2 border-dashed cursor-pointer transition-all ${
-                  isDraggingRoom
-                    ? 'border-amber-600 bg-amber-50'
-                    : 'border-amber-400/80 bg-amber-50/40'
-                }`}
-              >
-                <div className="w-10 h-10 rounded-full bg-amber-600 text-white flex items-center justify-center mb-2">
-                  <Home size={18} />
-                </div>
-                <p className="text-xs font-bold text-neutral-900">
-                  Tap to Upload Room / Wall Photo
-                </p>
-                <p className="text-[10px] text-neutral-600 mt-0.5">
-                  Phone se abhi photo click karke ya gallery se upload karein
-                </p>
-              </label>
-              <input
-                id="room-bg-file-input"
-                type="file"
-                accept="image/*"
-                onChange={handleRoomInputChange}
-                className="hidden"
-              />
-
-              {bgMode === 'custom-room' && customRoomBg && (
-                <div className="p-3 rounded-xl bg-[#FAF8F5] border border-[#E8E2D8] space-y-2.5">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-neutral-800 truncate max-w-[170px]">
-                      Active: {roomBgName}
-                    </span>
-                    <div className="inline-flex rounded-lg border border-neutral-300 overflow-hidden text-[10px] font-bold">
-                      <button
-                        type="button"
-                        onClick={() => setRoomBgFit('cover')}
-                        className={`px-2 py-1 ${
-                          roomBgFit === 'cover' ? 'bg-neutral-900 text-white' : 'bg-white text-neutral-700'
-                        }`}
-                      >
-                        Fill
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setRoomBgFit('contain')}
-                        className={`px-2 py-1 ${
-                          roomBgFit === 'contain' ? 'bg-neutral-900 text-white' : 'bg-white text-neutral-700'
-                        }`}
-                      >
-                        Full Wall
-                      </button>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-2 text-xs">
-                    <Sun size={13} className="text-amber-700 shrink-0" />
-                    <input
-                      type="range"
-                      min={55}
-                      max={125}
-                      value={roomBrightness}
-                      onChange={(e) => setRoomBrightness(Number(e.target.value))}
-                      className="flex-1 accent-neutral-900"
-                    />
-                    <span className="text-[10px] font-bold w-8 text-right">{roomBrightness}%</span>
-                  </div>
-                </div>
-              )}
-
-              <div className="grid grid-cols-2 gap-2 pt-2 border-t border-neutral-100">
-                {ROOM_PRESETS.map((room) => {
-                  const active = bgMode === 'room-preset' && selectedRoomPreset.id === room.id;
-                  return (
-                    <button
-                      key={room.id}
-                      type="button"
-                      onClick={() => {
-                        setSelectedRoomPreset(room);
-                        setBgMode('room-preset');
-                      }}
-                      className={`p-2 rounded-xl border text-left flex items-center gap-2 ${
-                        active ? 'border-neutral-900 bg-[#FAF8F5]' : 'border-neutral-200'
-                      }`}
-                    >
-                      <span
-                        className="w-7 h-7 rounded-md border border-black/10 shrink-0"
-                        style={{ background: room.wallGradient }}
-                      />
-                      <span className="text-[11px] font-bold text-neutral-900 truncate">
-                        {room.name}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div className="pt-2 border-t border-neutral-100">
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-xs font-bold text-neutral-600 flex items-center gap-1">
-                    <Palette size={12} /> Wall Paint
-                  </span>
-                  <input
-                    type="color"
-                    value={bgColor}
-                    onChange={(e) => {
-                      setBgColor(e.target.value);
-                      setBgMode('solid-color');
-                    }}
-                    className="w-6 h-6 rounded cursor-pointer border border-neutral-300"
-                  />
-                </div>
-                <div className="grid grid-cols-5 gap-1.5">
-                  {SOLID_WALL_COLORS.map((c) => (
-                    <button
-                      key={c.name}
-                      type="button"
-                      onClick={() => {
-                        setBgColor(c.color);
-                        setBgMode('solid-color');
-                      }}
-                      className={`h-7 rounded-lg border-2 ${
-                        bgMode === 'solid-color' && bgColor === c.color
-                          ? 'border-neutral-900 scale-105'
-                          : 'border-black/10'
-                      }`}
-                      style={{ backgroundColor: c.color }}
-                      title={c.name}
-                    />
-                  ))}
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* TAB 4: FRAME & FIT */}
-          {activeTab === 'frame' && (
-            <div className="p-4 rounded-2xl bg-white border border-[#E8E2D8] space-y-4">
-              <div className="p-2.5 rounded-xl border border-neutral-900 bg-[#FAF8F5] flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
-                  <span
-                    className="w-7 h-7 rounded-md border border-black/20"
-                    style={{ background: BLACK_FRAME_STYLE.outerBg }}
-                  />
-                  <div>
-                    <p className="text-xs font-bold text-neutral-950">Classic Black Frame</p>
-                    <p className="text-[10px] text-neutral-500">Black moulding + Acrylic front</p>
-                  </div>
-                </div>
-                <span className="px-2 py-0.5 rounded-full bg-neutral-900 text-amber-300 text-[10px] font-bold">
-                  Black Only
-                </span>
-              </div>
-
-              <div className="grid grid-cols-2 gap-2">
-                {SIZE_LIST.map((sz) => {
-                  const opt = CUSTOM_FRAME_SIZES[sz];
-                  const active =
-                    studioMode === 'gallery'
-                      ? wallSlots[currentSlotIdx]?.size === sz
-                      : singleSize === sz;
-                  const addon =
-                    studioMode === 'collage'
-                      ? COLLAGE_DESIGN_EXTRA
-                      : studioMode === 'template'
-                      ? TEMPLATE_DESIGN_EXTRA
-                      : 0;
-
-                  return (
-                    <button
-                      key={sz}
-                      type="button"
-                      onClick={() => {
-                        if (studioMode === 'gallery') {
-                          setWallSlots((prev) =>
-                            prev.map((s, idx) => (idx === currentSlotIdx ? { ...s, size: sz } : s))
-                          );
-                        } else {
-                          setSingleSize(sz);
-                        }
-                      }}
-                      className={`p-3 rounded-xl border-2 text-left ${
-                        active
-                          ? 'border-neutral-900 bg-neutral-900 text-white'
-                          : 'border-neutral-200 bg-[#FAF8F5] text-neutral-800'
-                      }`}
-                    >
-                      <div className="flex justify-between items-center">
-                        <span className="text-sm font-black">{opt.label}</span>
-                        <span className={`text-sm font-black ${active ? 'text-amber-300' : 'text-emerald-700'}`}>
-                          ₹{opt.basePrice + addon}
-                        </span>
-                      </div>
-                      <p className={`text-[10px] mt-0.5 ${active ? 'text-amber-200' : 'text-amber-800'}`}>
-                        + Shipping Extra
-                      </p>
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div className="grid grid-cols-2 gap-2">
-                {studioMode !== 'template' && (
-                  <div className="grid grid-cols-2 gap-1">
-                    {(['portrait', 'landscape'] as const).map((orient) => {
-                      const isAct =
-                        studioMode === 'gallery'
-                          ? wallSlots[currentSlotIdx]?.orientation === orient
-                          : singleOrientation === orient;
-                      return (
-                        <button
-                          key={orient}
-                          type="button"
-                          onClick={() => {
-                            if (studioMode === 'gallery') {
-                              setWallSlots((prev) =>
-                                prev.map((s, idx) =>
-                                  idx === currentSlotIdx ? { ...s, orientation: orient } : s
-                                )
-                              );
-                            } else {
-                              setSingleOrientation(orient);
-                            }
-                          }}
-                          className={`py-2 rounded-lg text-[11px] font-bold border capitalize ${
-                            isAct ? 'bg-neutral-900 text-white border-neutral-900' : 'bg-[#FAF8F5]'
-                          }`}
-                        >
-                          {orient === 'portrait' ? 'Vertical' : 'Wide'}
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
-
-                <div className="grid grid-cols-2 gap-1">
-                  <button
-                    type="button"
-                    onClick={() => updateCurrentSlotPhoto({ fitMode: 'cover' })}
-                    className={`py-2 rounded-lg text-[11px] font-bold border ${
-                      activePhotoItem.fitMode === 'cover'
-                        ? 'bg-neutral-900 text-white border-neutral-900'
-                        : 'bg-[#FAF8F5]'
-                    }`}
-                  >
-                    Fill
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => updateCurrentSlotPhoto({ fitMode: 'contain' })}
-                    className={`py-2 rounded-lg text-[11px] font-bold border ${
-                      activePhotoItem.fitMode === 'contain'
-                        ? 'bg-neutral-900 text-white border-neutral-900'
-                        : 'bg-[#FAF8F5]'
-                    }`}
-                  >
-                    Full Photo
-                  </button>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-2">
-                <button
-                  type="button"
-                  onClick={() => setWithMat(!withMat)}
-                  className={`py-2 rounded-xl text-xs font-bold border ${
-                    withMat ? 'bg-amber-100 border-amber-300 text-amber-950' : 'bg-[#FAF8F5]'
-                  }`}
-                >
-                  Mat: {withMat ? 'ON' : 'OFF'}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setShowGlassSheen(!showGlassSheen)}
-                  className={`py-2 rounded-xl text-xs font-bold border ${
-                    showGlassSheen ? 'bg-neutral-900 text-white border-neutral-900' : 'bg-[#FAF8F5]'
-                  }`}
-                >
-                  Glass: {showGlassSheen ? 'ON' : 'OFF'}
-                </button>
-              </div>
-
-              <div className="space-y-2">
-                <div className="flex justify-between text-xs font-semibold text-neutral-700">
-                  <span>Wall Shadow</span>
-                  <span>{shadowStrength}%</span>
-                </div>
-                <input
-                  type="range"
-                  min={0}
-                  max={100}
-                  value={shadowStrength}
-                  onChange={(e) => setShadowStrength(Number(e.target.value))}
-                  className="w-full accent-neutral-900"
-                />
-
-                <div className="flex justify-between text-xs font-semibold text-neutral-700">
-                  <span>Tilt</span>
-                  <span>{rotation}°</span>
-                </div>
-                <input
-                  type="range"
-                  min={-25}
-                  max={25}
-                  value={rotation}
-                  onChange={(e) => setRotation(Number(e.target.value))}
-                  className="w-full accent-neutral-900"
-                />
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* -------------------------------------------------------------------
-            4. STICKY BOTTOM APP ORDER DOCK (Thumb Zone)
-            ------------------------------------------------------------------- */}
-        <div className="sticky bottom-0 z-30 bg-white/95 backdrop-blur-md border-t border-[#E8E2D8] px-3.5 py-2.5 shadow-[0_-4px_20px_rgba(0,0,0,0.06)]">
+          {/* Slim Order & Export Row */}
           <div className="flex items-center justify-between gap-2">
-            <div className="min-w-0">
-              <div className="flex items-baseline gap-1">
-                <span className="text-lg font-black text-neutral-950 leading-none">
-                  ₹{pricingSummary.totalPrice}
-                </span>
-                <span className="text-[10px] font-bold text-amber-800">+ Shipping</span>
-              </div>
-              <p className="text-[10px] text-neutral-500 truncate">{pricingSummary.breakdown}</p>
+            <div className="flex items-center gap-1.5 min-w-0">
+              <span className="text-base font-black text-neutral-950 leading-none">
+                ₹{pricingSummary.totalPrice}
+              </span>
+              <span className="text-[10px] font-bold text-amber-800 whitespace-nowrap">
+                +Ship
+              </span>
+              <span className="text-[10px] text-neutral-400 truncate">
+                • {pricingSummary.breakdown}
+              </span>
             </div>
 
             <div className="flex items-center gap-1.5 shrink-0">
               <button
                 type="button"
-                onClick={() => setShowSaveSheet(!showSaveSheet)}
-                aria-label="Save Preview"
-                className="p-2.5 rounded-xl bg-[#FAF8F5] border border-neutral-200 text-neutral-800"
+                onClick={() => openSheet('save')}
+                aria-label="Save Image"
+                className="p-2 rounded-xl bg-[#FAF8F5] border border-neutral-200 text-neutral-800"
               >
-                <Download size={16} />
+                <Download size={15} />
               </button>
 
               <a
                 href={INSTAGRAM_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="DM Instagram"
-                className="p-2.5 rounded-xl bg-gradient-to-r from-purple-600 via-pink-600 to-amber-600 text-white"
+                aria-label="Instagram"
+                className="p-2 rounded-xl bg-gradient-to-r from-purple-600 via-pink-600 to-amber-600 text-white"
               >
-                <Instagram size={16} />
+                <Instagram size={15} />
               </a>
 
               <button
                 type="button"
                 onClick={handleWhatsAppOrder}
-                className="px-4 py-2.5 rounded-xl bg-emerald-600 active:scale-95 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition-transform"
+                className="px-3.5 py-2 rounded-xl bg-emerald-600 active:scale-95 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition-transform"
               >
-                <MessageCircle size={15} />
-                <span>Order Now</span>
+                <MessageCircle size={14} />
+                <span>Order</span>
               </button>
             </div>
           </div>
+        </footer>
 
-          {showSaveSheet && (
-            <div className="mt-2 pt-2 border-t border-neutral-100 grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                disabled={isExporting}
-                onClick={() => handleDownloadPreview(true)}
-                className="py-2 rounded-xl bg-neutral-900 text-white text-xs font-bold flex items-center justify-center gap-1.5"
-              >
-                <Download size={13} />
-                <span>Save Wall View</span>
-              </button>
-              <button
-                type="button"
-                disabled={isExporting}
-                onClick={() => handleDownloadPreview(false)}
-                className="py-2 rounded-xl bg-[#FAF8F5] border border-neutral-300 text-neutral-900 text-xs font-bold flex items-center justify-center gap-1.5"
-              >
-                <Download size={13} />
-                <span>Save Frame Only</span>
-              </button>
+        {/* ===================================================================
+            4. BOTTOM SHEET MODAL (All Options Live Here - Zero Screen Clutter!)
+            =================================================================== */}
+        {activeSheet && (
+          <div className="absolute inset-0 z-40 flex flex-col justify-end">
+            {/* Tap Backdrop to Close */}
+            <div
+              className="flex-1 bg-black/35 backdrop-blur-[1px]"
+              onClick={() => setActiveSheet(null)}
+            />
+
+            {/* Sheet Container */}
+            <div className="bg-white rounded-t-3xl border-t border-neutral-200 shadow-2xl max-h-[72dvh] flex flex-col">
+              {/* Sheet Handle & Header */}
+              <div className="px-4 pt-2.5 pb-2 border-b border-neutral-100 flex items-center justify-between shrink-0">
+                <div className="w-8 h-1 rounded-full bg-neutral-300 absolute left-1/2 -translate-x-1/2 top-1.5" />
+                <span className="text-xs font-bold uppercase tracking-wider text-neutral-900">
+                  {activeSheet === 'design' && 'Layouts & Templates'}
+                  {activeSheet === 'photo' && 'Upload / Select Photos'}
+                  {activeSheet === 'background' && 'Room & Wall Background'}
+                  {activeSheet === 'frame' && 'Frame Size & Fit'}
+                  {activeSheet === 'save' && 'Download Preview'}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setActiveSheet(null)}
+                  className="px-2.5 py-1 rounded-full bg-neutral-900 text-white text-[11px] font-bold"
+                >
+                  Done
+                </button>
+              </div>
+
+              {/* Sheet Scrollable Body */}
+              <div className="p-4 overflow-y-auto space-y-4">
+                {/* -----------------------------------------------------------
+                    SHEET 1: LAYOUTS & MODES
+                    ----------------------------------------------------------- */}
+                {activeSheet === 'design' && (
+                  <div className="space-y-4">
+                    {/* 4 Studio Modes */}
+                    <div className="grid grid-cols-2 gap-2">
+                      {(
+                        [
+                          { id: 'single', icon: ImageIcon, label: 'Single Photo', sub: '₹150 / ₹350' },
+                          { id: 'collage', icon: Images, label: 'Photo Collage', sub: '4–12 Photos (+₹50)' },
+                          { id: 'template', icon: Gift, label: 'Birthday / Wish', sub: 'Templates (+₹100)' },
+                          { id: 'gallery', icon: LayoutGrid, label: '4×4 Wall Set', sub: '3–16 Frames' },
+                        ] as const
+                      ).map((m) => {
+                        const Icon = m.icon;
+                        const active = studioMode === m.id;
+                        return (
+                          <button
+                            key={m.id}
+                            type="button"
+                            onClick={() => handleModeSwitch(m.id)}
+                            className={`p-2.5 rounded-xl border text-left flex items-center gap-2 ${
+                              active
+                                ? 'bg-neutral-900 text-white border-neutral-900'
+                                : 'bg-[#FAF8F5] text-neutral-800 border-neutral-200'
+                            }`}
+                          >
+                            <Icon size={16} className={active ? 'text-amber-300' : 'text-neutral-600'} />
+                            <div className="min-w-0">
+                              <p className="text-xs font-bold truncate">{m.label}</p>
+                              <p className={`text-[10px] ${active ? 'text-amber-300' : 'text-neutral-500'}`}>
+                                {m.sub}
+                              </p>
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {/* Sub-options for Collage */}
+                    {studioMode === 'collage' && (
+                      <div className="space-y-3 pt-2 border-t border-neutral-100">
+                        <div className="grid grid-cols-2 gap-2">
+                          {SINGLE_COLLAGE_LAYOUTS.map((lay) => {
+                            const active = activeCollage.id === lay.id;
+                            return (
+                              <button
+                                key={lay.id}
+                                type="button"
+                                onClick={() => handleSelectCollageLayout(lay)}
+                                className={`p-2.5 rounded-xl border text-left flex items-center justify-between ${
+                                  active
+                                    ? 'border-neutral-900 bg-neutral-900 text-white'
+                                    : 'border-neutral-200 bg-[#FAF8F5]'
+                                }`}
+                              >
+                                <div>
+                                  <p className="text-xs font-bold">{lay.name}</p>
+                                  <p className={`text-[10px] ${active ? 'text-amber-300' : 'text-neutral-500'}`}>
+                                    {lay.photoCount} Photos
+                                  </p>
+                                </div>
+                                {active && <Check size={13} className="text-amber-300" />}
+                              </button>
+                            );
+                          })}
+                        </div>
+
+                        <div className="flex gap-1.5 flex-wrap">
+                          {COLLAGE_INNER_BGS.map((bg) => (
+                            <button
+                              key={bg.name}
+                              type="button"
+                              onClick={() => setCollageInnerBg(bg)}
+                              className={`px-2.5 py-1 rounded-lg border text-[11px] font-bold flex items-center gap-1.5 ${
+                                collageInnerBg.name === bg.name ? 'border-neutral-900 bg-[#FAF8F5]' : 'border-neutral-200'
+                              }`}
+                            >
+                              <span
+                                className="w-3 h-3 rounded-full border border-black/20"
+                                style={{ backgroundColor: bg.color }}
+                              />
+                              <span>{bg.name}</span>
+                            </button>
+                          ))}
+                        </div>
+
+                        <div>
+                          <div className="flex items-center justify-between mb-1">
+                            <span className="text-xs font-bold flex items-center gap-1">
+                              <Type size={12} /> Caption
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => setShowCollageCaption(!showCollageCaption)}
+                              className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                                showCollageCaption ? 'bg-amber-100 text-amber-900' : 'bg-neutral-100'
+                              }`}
+                            >
+                              {showCollageCaption ? 'ON' : 'OFF'}
+                            </button>
+                          </div>
+                          {showCollageCaption && (
+                            <input
+                              type="text"
+                              value={collageCaption}
+                              onChange={(e) => setCollageCaption(e.target.value)}
+                              maxLength={65}
+                              className="w-full px-3 py-2 bg-[#FAF8F5] border border-neutral-300 rounded-xl text-xs"
+                            />
+                          )}
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-2 items-center">
+                          <div>
+                            <div className="flex justify-between text-[11px] font-semibold mb-1">
+                              <span>Gap</span>
+                              <span>{collageGapPx}px</span>
+                            </div>
+                            <input
+                              type="range"
+                              min={1}
+                              max={6}
+                              value={collageGapPx}
+                              onChange={(e) => setCollageGapPx(Number(e.target.value))}
+                              className="w-full accent-neutral-900"
+                            />
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => setCollageRounded(!collageRounded)}
+                            className={`py-2 rounded-xl text-xs font-bold border ${
+                              collageRounded ? 'bg-neutral-900 text-white' : 'bg-[#FAF8F5]'
+                            }`}
+                          >
+                            Rounded: {collageRounded ? 'ON' : 'OFF'}
+                          </button>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Sub-options for Occasion Templates */}
+                    {studioMode === 'template' && (
+                      <div className="space-y-3 pt-2 border-t border-neutral-100">
+                        <div className="grid grid-cols-3 gap-1.5">
+                          {(
+                            [
+                              { id: 'birthday', label: 'Birthday', icon: Gift },
+                              { id: 'anniversary', label: 'Anniversary', icon: Heart },
+                              { id: 'friends', label: 'Friends', icon: Users },
+                            ] as const
+                          ).map((c) => {
+                            const Icon = c.icon;
+                            const active = occasionCat === c.id;
+                            return (
+                              <button
+                                key={c.id}
+                                type="button"
+                                onClick={() => handleSelectOccasionCategory(c.id)}
+                                className={`py-2 px-2 rounded-xl border text-xs font-bold flex items-center justify-center gap-1 ${
+                                  active ? 'bg-neutral-900 text-white' : 'bg-[#FAF8F5]'
+                                }`}
+                              >
+                                <Icon size={13} className={active ? 'text-amber-300' : ''} />
+                                <span>{c.label}</span>
+                              </button>
+                            );
+                          })}
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-2">
+                          {OCCASION_TEMPLATES.filter((t) => t.category === occasionCat).map((tpl) => {
+                            const active = activeTemplateSpec.id === tpl.id;
+                            return (
+                              <button
+                                key={tpl.id}
+                                type="button"
+                                onClick={() => handleSelectOccasionTemplate(tpl)}
+                                className={`p-2.5 rounded-xl border text-left ${
+                                  active ? 'bg-neutral-900 text-white' : 'bg-[#FAF8F5]'
+                                }`}
+                              >
+                                <p className="text-xs font-bold truncate">{tpl.name}</p>
+                                <p className={`text-[10px] truncate ${active ? 'text-amber-300' : 'text-neutral-500'}`}>
+                                  {tpl.tag}
+                                </p>
+                              </button>
+                            );
+                          })}
+                        </div>
+
+                        <div className="flex flex-wrap gap-1.5">
+                          {OCCASION_PALETTES.map((pal) => (
+                            <button
+                              key={pal.id}
+                              type="button"
+                              onClick={() => setTplPalette(pal)}
+                              className={`px-2 py-1 rounded-lg border text-[10px] font-bold flex items-center gap-1 ${
+                                tplPalette.id === pal.id ? 'border-neutral-900 bg-[#FAF8F5]' : 'border-neutral-200'
+                              }`}
+                            >
+                              <span className="w-3 h-3 rounded-full" style={{ backgroundColor: pal.accent }} />
+                              <span>{pal.name}</span>
+                            </button>
+                          ))}
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-2">
+                          <input
+                            type="text"
+                            value={tplTitle}
+                            onChange={(e) => setTplTitle(e.target.value)}
+                            placeholder="Heading"
+                            className="px-2.5 py-2 bg-[#FAF8F5] border border-neutral-300 rounded-xl text-xs"
+                          />
+                          <input
+                            type="text"
+                            value={tplSubtitle}
+                            onChange={(e) => setTplSubtitle(e.target.value)}
+                            placeholder="Name"
+                            className="px-2.5 py-2 bg-[#FAF8F5] border border-neutral-300 rounded-xl text-xs"
+                          />
+                        </div>
+                        <div className="grid grid-cols-2 gap-2">
+                          <input
+                            type="text"
+                            value={tplDate}
+                            onChange={(e) => setTplDate(e.target.value)}
+                            placeholder="Date / Month"
+                            className="px-2.5 py-2 bg-[#FAF8F5] border border-neutral-300 rounded-xl text-xs"
+                          />
+                          {activeTemplateSpec.styleVariant === 'calendar-heart' && (
+                            <input
+                              type="number"
+                              min={1}
+                              max={31}
+                              value={tplHighlightDay}
+                              onChange={(e) =>
+                                setTplHighlightDay(Math.min(31, Math.max(1, Number(e.target.value) || 1)))
+                              }
+                              placeholder="Day"
+                              className="px-2.5 py-2 bg-[#FAF8F5] border border-neutral-300 rounded-xl text-xs"
+                            />
+                          )}
+                        </div>
+                        {activeTemplateSpec.styleVariant !== 'editorial-couple' && (
+                          <textarea
+                            rows={2}
+                            value={tplWish}
+                            onChange={(e) => setTplWish(e.target.value)}
+                            placeholder="Wish message..."
+                            className="w-full px-2.5 py-2 bg-[#FAF8F5] border border-neutral-300 rounded-xl text-xs resize-none"
+                          />
+                        )}
+                      </div>
+                    )}
+
+                    {/* Sub-options for Wall Gallery */}
+                    {studioMode === 'gallery' && (
+                      <div className="space-y-3 pt-2 border-t border-neutral-100">
+                        <div className="grid grid-cols-2 gap-2">
+                          {GALLERY_TEMPLATES.map((tpl) => {
+                            const active = activeGalleryTpl.id === tpl.id;
+                            return (
+                              <button
+                                key={tpl.id}
+                                type="button"
+                                onClick={() => handleSelectGalleryTpl(tpl)}
+                                className={`p-2.5 rounded-xl border text-left flex items-center justify-between ${
+                                  active ? 'bg-neutral-900 text-white' : 'bg-[#FAF8F5]'
+                                }`}
+                              >
+                                <div className="min-w-0">
+                                  <p className="text-xs font-bold truncate">{tpl.name}</p>
+                                  <p className={`text-[10px] ${active ? 'text-amber-300' : 'text-neutral-500'}`}>
+                                    {tpl.tag}
+                                  </p>
+                                </div>
+                                {active && <Check size={13} className="text-amber-300" />}
+                              </button>
+                            );
+                          })}
+                        </div>
+                        <div className="grid grid-cols-2 gap-2">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setWallSlots((prev) => prev.map((s) => ({ ...s, size: 'A4' })))
+                            }
+                            className="py-2 rounded-xl bg-[#FAF8F5] border border-neutral-300 text-xs font-bold"
+                          >
+                            All A4 (₹150)
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setWallSlots((prev) => prev.map((s) => ({ ...s, size: 'A3' })))
+                            }
+                            className="py-2 rounded-xl bg-[#FAF8F5] border border-neutral-300 text-xs font-bold"
+                          >
+                            All A3 (₹350)
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* -----------------------------------------------------------
+                    SHEET 2: PHOTOS
+                    ----------------------------------------------------------- */}
+                {activeSheet === 'photo' && (
+                  <div className="space-y-3">
+                    {maxPoolSlots > 1 && (
+                      <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
+                        {Array.from({ length: maxPoolSlots }, (_, idx) => (
+                          <button
+                            key={idx}
+                            type="button"
+                            onClick={() =>
+                              studioMode === 'gallery' ? setActiveWallSlotIdx(idx) : setActivePhotoIdx(idx)
+                            }
+                            className={`px-2.5 py-1 rounded-full text-[11px] font-bold shrink-0 ${
+                              idx === currentSlotIdx
+                                ? 'bg-neutral-900 text-white'
+                                : 'bg-[#FAF8F5] border border-neutral-200'
+                            }`}
+                          >
+                            #{idx + 1}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+
+                    <label
+                      htmlFor="photo-file-input"
+                      onDragOver={(e) => {
+                        e.preventDefault();
+                        setIsDraggingPhoto(true);
+                      }}
+                      onDragLeave={() => setIsDraggingPhoto(false)}
+                      onDrop={handlePhotoDrop}
+                      className={`flex flex-col items-center justify-center text-center p-4 rounded-2xl border-2 border-dashed cursor-pointer ${
+                        isDraggingPhoto ? 'border-amber-600 bg-amber-50' : 'border-neutral-300 bg-[#FAF8F5]'
+                      }`}
+                    >
+                      <Upload size={20} className="text-neutral-900 mb-1.5" />
+                      <p className="text-xs font-bold text-neutral-900">
+                        {maxPoolSlots > 1
+                          ? `Upload Slot #${currentSlotIdx + 1} (or Multi-Select)`
+                          : 'Choose Photo from Phone'}
+                      </p>
+                    </label>
+                    <input
+                      id="photo-file-input"
+                      type="file"
+                      accept="image/*"
+                      multiple={maxPoolSlots > 1}
+                      onChange={handlePhotoInputChange}
+                      className="hidden"
+                    />
+
+                    <div className="flex gap-2">
+                      <input
+                        type="url"
+                        value={customImageUrl}
+                        onChange={(e) => setCustomImageUrl(e.target.value)}
+                        onKeyDown={(e) => e.key === 'Enter' && handleApplyUrl()}
+                        placeholder="Image URL (https://...)"
+                        className="flex-1 px-3 py-2 bg-[#FAF8F5] border border-neutral-300 rounded-xl text-xs"
+                      />
+                      <button
+                        type="button"
+                        onClick={handleApplyUrl}
+                        className="px-3 py-2 rounded-xl bg-neutral-900 text-white text-xs font-bold"
+                      >
+                        Apply
+                      </button>
+                    </div>
+                    {photoError && <p className="text-xs text-red-600">{photoError}</p>}
+
+                    <div className="pt-2 border-t border-neutral-100 space-y-2">
+                      <div className="relative">
+                        <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400" />
+                        <input
+                          type="text"
+                          value={catalogSearch}
+                          onChange={(e) => setCatalogSearch(e.target.value)}
+                          placeholder="Search sample art..."
+                          className="w-full pl-8 pr-7 py-2 bg-[#FAF8F5] border border-neutral-200 rounded-xl text-xs"
+                        />
+                        {catalogSearch && (
+                          <button
+                            type="button"
+                            onClick={() => setCatalogSearch('')}
+                            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-neutral-400"
+                          >
+                            <X size={13} />
+                          </button>
+                        )}
+                      </div>
+
+                      <div className="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar">
+                        {availableCategories.map((cat) => (
+                          <button
+                            key={cat}
+                            type="button"
+                            onClick={() => setSelectedCategory(cat)}
+                            className={`px-2.5 py-1 rounded-full text-[10px] font-bold whitespace-nowrap ${
+                              selectedCategory === cat
+                                ? 'bg-neutral-900 text-white'
+                                : 'bg-[#FAF8F5] border border-neutral-200'
+                            }`}
+                          >
+                            {cat}
+                          </button>
+                        ))}
+                      </div>
+
+                      <div className="grid grid-cols-4 gap-1.5 max-h-44 overflow-y-auto">
+                        {filteredCatalog.slice(0, 36).map((poster) => (
+                          <button
+                            key={poster.id}
+                            type="button"
+                            onClick={() => {
+                              updateCurrentSlotPhoto({
+                                imageSrc: poster.imageSrc,
+                                title: poster.title,
+                                source: 'catalog',
+                              });
+                              setActiveSheet(null);
+                            }}
+                            className={`aspect-[3/4] rounded-lg overflow-hidden border-2 ${
+                              activePhotoItem.imageSrc === poster.imageSrc
+                                ? 'border-amber-600'
+                                : 'border-transparent'
+                            }`}
+                          >
+                            <img
+                              src={poster.imageSrc}
+                              alt={poster.title}
+                              loading="lazy"
+                              className="w-full h-full object-cover"
+                            />
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* -----------------------------------------------------------
+                    SHEET 3: ROOM / WALL BACKGROUND
+                    ----------------------------------------------------------- */}
+                {activeSheet === 'background' && (
+                  <div className="space-y-4">
+                    <label
+                      htmlFor="room-bg-file-input"
+                      onDragOver={(e) => {
+                        e.preventDefault();
+                        setIsDraggingRoom(true);
+                      }}
+                      onDragLeave={() => setIsDraggingRoom(false)}
+                      onDrop={handleRoomDrop}
+                      className={`flex flex-col items-center justify-center text-center p-4 rounded-2xl border-2 border-dashed cursor-pointer ${
+                        isDraggingRoom ? 'border-amber-600 bg-amber-50' : 'border-amber-400 bg-amber-50/40'
+                      }`}
+                    >
+                      <Home size={20} className="text-amber-700 mb-1.5" />
+                      <p className="text-xs font-bold text-neutral-900">
+                        Upload Your Room / Wall Photo
+                      </p>
+                    </label>
+                    <input
+                      id="room-bg-file-input"
+                      type="file"
+                      accept="image/*"
+                      onChange={handleRoomInputChange}
+                      className="hidden"
+                    />
+
+                    {bgMode === 'custom-room' && customRoomBg && (
+                      <div className="p-3 rounded-xl bg-[#FAF8F5] border border-neutral-200 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <div className="inline-flex rounded-lg border border-neutral-300 overflow-hidden text-[10px] font-bold">
+                            <button
+                              type="button"
+                              onClick={() => setRoomBgFit('cover')}
+                              className={`px-2.5 py-1 ${
+                                roomBgFit === 'cover' ? 'bg-neutral-900 text-white' : 'bg-white'
+                              }`}
+                            >
+                              Fill
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setRoomBgFit('contain')}
+                              className={`px-2.5 py-1 ${
+                                roomBgFit === 'contain' ? 'bg-neutral-900 text-white' : 'bg-white'
+                              }`}
+                            >
+                              Full Wall
+                            </button>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setCustomRoomBg('');
+                              setBgMode('room-preset');
+                              setWallScale(100);
+                            }}
+                            className="text-xs font-bold text-red-600"
+                          >
+                            Remove
+                          </button>
+                        </div>
+
+                        <div className="flex items-center gap-2">
+                          <Sun size={13} className="text-amber-700" />
+                          <input
+                            type="range"
+                            min={55}
+                            max={125}
+                            value={roomBrightness}
+                            onChange={(e) => setRoomBrightness(Number(e.target.value))}
+                            className="flex-1 accent-neutral-900"
+                          />
+                          <span className="text-[10px] font-bold w-8 text-right">{roomBrightness}%</span>
+                        </div>
+                      </div>
+                    )}
+
+                    <div className="grid grid-cols-2 gap-2">
+                      {ROOM_PRESETS.map((room) => (
+                        <button
+                          key={room.id}
+                          type="button"
+                          onClick={() => {
+                            setSelectedRoomPreset(room);
+                            setBgMode('room-preset');
+                            setActiveSheet(null);
+                          }}
+                          className={`p-2 rounded-xl border text-left flex items-center gap-2 ${
+                            bgMode === 'room-preset' && selectedRoomPreset.id === room.id
+                              ? 'border-neutral-900 bg-[#FAF8F5]'
+                              : 'border-neutral-200'
+                          }`}
+                        >
+                          <span
+                            className="w-7 h-7 rounded-md border border-black/10 shrink-0"
+                            style={{ background: room.wallGradient }}
+                          />
+                          <span className="text-[11px] font-bold truncate">{room.name}</span>
+                        </button>
+                      ))}
+                    </div>
+
+                    <div className="grid grid-cols-5 gap-1.5">
+                      {SOLID_WALL_COLORS.map((c) => (
+                        <button
+                          key={c.name}
+                          type="button"
+                          onClick={() => {
+                            setBgColor(c.color);
+                            setBgMode('solid-color');
+                            setActiveSheet(null);
+                          }}
+                          className={`h-8 rounded-lg border-2 ${
+                            bgMode === 'solid-color' && bgColor === c.color
+                              ? 'border-neutral-900 scale-105'
+                              : 'border-black/10'
+                          }`}
+                          style={{ backgroundColor: c.color }}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* -----------------------------------------------------------
+                    SHEET 4: SIZE & FIT
+                    ----------------------------------------------------------- */}
+                {activeSheet === 'frame' && (
+                  <div className="space-y-4">
+                    <div className="p-2.5 rounded-xl border border-neutral-900 bg-[#FAF8F5] flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <span
+                          className="w-6 h-6 rounded border border-black/20"
+                          style={{ background: BLACK_FRAME_STYLE.outerBg }}
+                        />
+                        <span className="text-xs font-bold">Classic Black Frame</span>
+                      </div>
+                      <span className="text-[10px] font-bold bg-neutral-900 text-amber-300 px-2 py-0.5 rounded-full">
+                        Black Only
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2">
+                      {SIZE_LIST.map((sz) => {
+                        const opt = CUSTOM_FRAME_SIZES[sz];
+                        const active =
+                          studioMode === 'gallery'
+                            ? wallSlots[currentSlotIdx]?.size === sz
+                            : singleSize === sz;
+                        const addon =
+                          studioMode === 'collage'
+                            ? COLLAGE_DESIGN_EXTRA
+                            : studioMode === 'template'
+                            ? TEMPLATE_DESIGN_EXTRA
+                            : 0;
+
+                        return (
+                          <button
+                            key={sz}
+                            type="button"
+                            onClick={() => {
+                              if (studioMode === 'gallery') {
+                                setWallSlots((prev) =>
+                                  prev.map((s, idx) =>
+                                    idx === currentSlotIdx ? { ...s, size: sz } : s
+                                  )
+                                );
+                              } else {
+                                setSingleSize(sz);
+                              }
+                            }}
+                            className={`p-3 rounded-xl border-2 text-left ${
+                              active ? 'border-neutral-900 bg-neutral-900 text-white' : 'border-neutral-200 bg-[#FAF8F5]'
+                            }`}
+                          >
+                            <div className="flex justify-between items-center">
+                              <span className="text-sm font-black">{opt.label}</span>
+                              <span className={`text-sm font-black ${active ? 'text-amber-300' : 'text-emerald-700'}`}>
+                                ₹{opt.basePrice + addon}
+                              </span>
+                            </div>
+                            <p className={`text-[10px] ${active ? 'text-amber-200' : 'text-amber-800'}`}>
+                              + Shipping Extra
+                            </p>
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2">
+                      {studioMode !== 'template' && (
+                        <div className="grid grid-cols-2 gap-1">
+                          {(['portrait', 'landscape'] as const).map((orient) => {
+                            const isAct =
+                              studioMode === 'gallery'
+                                ? wallSlots[currentSlotIdx]?.orientation === orient
+                                : singleOrientation === orient;
+                            return (
+                              <button
+                                key={orient}
+                                type="button"
+                                onClick={() => {
+                                  if (studioMode === 'gallery') {
+                                    setWallSlots((prev) =>
+                                      prev.map((s, idx) =>
+                                        idx === currentSlotIdx ? { ...s, orientation: orient } : s
+                                      )
+                                    );
+                                  } else {
+                                    setSingleOrientation(orient);
+                                  }
+                                }}
+                                className={`py-2 rounded-lg text-[11px] font-bold border ${
+                                  isAct ? 'bg-neutral-900 text-white' : 'bg-[#FAF8F5]'
+                                }`}
+                              >
+                                {orient === 'portrait' ? 'Vertical' : 'Wide'}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )}
+
+                      <div className="grid grid-cols-2 gap-1">
+                        <button
+                          type="button"
+                          onClick={() => updateCurrentSlotPhoto({ fitMode: 'cover' })}
+                          className={`py-2 rounded-lg text-[11px] font-bold border ${
+                            activePhotoItem.fitMode === 'cover' ? 'bg-neutral-900 text-white' : 'bg-[#FAF8F5]'
+                          }`}
+                        >
+                          Fill
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => updateCurrentSlotPhoto({ fitMode: 'contain' })}
+                          className={`py-2 rounded-lg text-[11px] font-bold border ${
+                            activePhotoItem.fitMode === 'contain' ? 'bg-neutral-900 text-white' : 'bg-[#FAF8F5]'
+                          }`}
+                        >
+                          Full Photo
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setWithMat(!withMat)}
+                        className={`py-2 rounded-xl text-xs font-bold border ${
+                          withMat ? 'bg-amber-100 border-amber-300 text-amber-950' : 'bg-[#FAF8F5]'
+                        }`}
+                      >
+                        Mat: {withMat ? 'ON' : 'OFF'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setShowGlassSheen(!showGlassSheen)}
+                        className={`py-2 rounded-xl text-xs font-bold border ${
+                          showGlassSheen ? 'bg-neutral-900 text-white' : 'bg-[#FAF8F5]'
+                        }`}
+                      >
+                        Glass: {showGlassSheen ? 'ON' : 'OFF'}
+                      </button>
+                    </div>
+
+                    <div className="space-y-2">
+                      <div className="flex justify-between text-xs font-semibold">
+                        <span>Shadow</span>
+                        <span>{shadowStrength}%</span>
+                      </div>
+                      <input
+                        type="range"
+                        min={0}
+                        max={100}
+                        value={shadowStrength}
+                        onChange={(e) => setShadowStrength(Number(e.target.value))}
+                        className="w-full accent-neutral-900"
+                      />
+
+                      <div className="flex justify-between text-xs font-semibold">
+                        <span>Tilt</span>
+                        <span>{rotation}°</span>
+                      </div>
+                      <input
+                        type="range"
+                        min={-25}
+                        max={25}
+                        value={rotation}
+                        onChange={(e) => setRotation(Number(e.target.value))}
+                        className="w-full accent-neutral-900"
+                      />
+                    </div>
+                  </div>
+                )}
+
+                {/* -----------------------------------------------------------
+                    SHEET 5: SAVE PREVIEW
+                    ----------------------------------------------------------- */}
+                {activeSheet === 'save' && (
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <button
+                      type="button"
+                      disabled={isExporting}
+                      onClick={() => handleDownloadPreview(true)}
+                      className="py-3 rounded-xl bg-neutral-900 text-white text-xs font-bold flex items-center justify-center gap-1.5"
+                    >
+                      <Download size={14} />
+                      <span>Save Wall View</span>
+                    </button>
+                    <button
+                      type="button"
+                      disabled={isExporting}
+                      onClick={() => handleDownloadPreview(false)}
+                      className="py-3 rounded-xl bg-[#FAF8F5] border border-neutral-300 text-neutral-900 text-xs font-bold flex items-center justify-center gap-1.5"
+                    >
+                      <Download size={14} />
+                      <span>Save Frame Only</span>
+                    </button>
+                  </div>
+                )}
+              </div>
             </div>
-          )}
-        </div>
+          </div>
+        )}
       </div>
     </div>
   );
