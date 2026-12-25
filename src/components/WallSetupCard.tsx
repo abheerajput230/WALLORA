@@ -110,7 +110,7 @@ export const WallSetupCard = ({ pack }: WallSetupCardProps) => {
         <div className="p-4 sm:p-5 flex flex-col flex-1 justify-between bg-white">
           <div>
             {/* Title (Matching User Screenshots) */}
-            <h3 className="font-sans font-medium text-neutral-900 text-xs sm:text-sm line-clamp-2 leading-snug group-hover:text-amber-800 transition-colors mb-2">
+            <h3 className="font-sans font-medium text-neutral-900 text-xs sm:text-sm line-clamp-2 leading-snug group-hover:text-neutral-900 transition-colors mb-2">
               {pack.title}
             </h3>
 
@@ -190,7 +190,7 @@ export const WallSetupCard = ({ pack }: WallSetupCardProps) => {
                 {/* Details & Actions */}
                 <div className="space-y-4">
                   <div>
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-amber-800 bg-amber-100 px-2.5 py-0.5 rounded-full">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-900 bg-neutral-100 px-2.5 py-0.5 rounded-full">
                       {pack.category}
                     </span>
                     <h3 className="font-display text-xl sm:text-2xl font-bold text-neutral-900 mt-2 leading-snug">
@@ -214,7 +214,7 @@ export const WallSetupCard = ({ pack }: WallSetupCardProps) => {
                   {/* What's In The Box */}
                   <div className="space-y-2 text-xs bg-neutral-50 p-3.5 rounded-xl border border-neutral-200">
                     <div className="font-bold text-neutral-900 flex items-center gap-1.5">
-                      <Sparkles size={14} className="text-amber-600" />
+                      <Sparkles size={14} className="text-neutral-600" />
                       <span>Pack Inclusions:</span>
                     </div>
                     <p className="text-neutral-600">

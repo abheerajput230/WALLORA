@@ -61,6 +61,8 @@ const App = () => (
                   <Route path="/account" element={<Account />} />
                   <Route path="/wishlist" element={<Wishlist />} />
                   <Route path="/policy/:type" element={<PolicyPage />} />
+                  <Route path="/faq" element={<PolicyPage forcedType="faqs" />} />
+                  <Route path="/track-order" element={<PolicyPage forcedType="track-order" />} />
 
                   {/* Existing Poster / Studio Routes */}
                   <Route path="/products" element={<Products />} />

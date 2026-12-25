@@ -14,14 +14,14 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
 
   if (isIsolatedPage) {
     return (
-      <div className="min-h-screen flex flex-col bg-[#FAF8F5] text-neutral-900 selection:bg-amber-200">
+      <div className="min-h-screen flex flex-col bg-[#FAFAFA] text-neutral-900 selection:bg-neutral-200">
         <main className="flex-1">{children}</main>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF8F5] text-neutral-900 selection:bg-amber-200">
+    <div className="min-h-screen flex flex-col bg-[#FAFAFA] text-neutral-900 selection:bg-neutral-200">
       <Navbar />
       <CartSidebar />
       <main className="flex-1">{children}</main>

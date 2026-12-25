@@ -81,7 +81,7 @@ export const WallLayoutArchitect = ({
       {/* 1. Header */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
-          <span className="text-xs font-bold uppercase tracking-widest text-amber-800 block mb-1">
+          <span className="text-xs font-bold uppercase tracking-widest text-neutral-900 block mb-1">
             Wall Layout Architect
           </span>
           <h2 className="font-display text-2xl sm:text-3xl font-bold text-neutral-900 tracking-tight">
@@ -115,7 +115,7 @@ export const WallLayoutArchitect = ({
                     <span
                       className={`px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider ${
                         preset.id === 'trio-xl-wall'
-                          ? 'bg-neutral-900 text-amber-300'
+                          ? 'bg-neutral-900 text-white'
                           : 'bg-emerald-500 text-white'
                       }`}
                     >
@@ -148,13 +148,13 @@ export const WallLayoutArchitect = ({
                         </div>
                         {/* 3-piece center */}
                         <div className="flex gap-0.5 p-0.5 bg-neutral-800/10 rounded">
-                          <div className="w-7 h-10 bg-amber-100 border border-amber-600 rounded-[1px] flex items-center justify-center text-[7px] font-bold text-amber-900">
+                          <div className="w-7 h-10 bg-neutral-100 border border-neutral-900 rounded-[1px] flex items-center justify-center text-[7px] font-bold text-neutral-900">
                             1
                           </div>
-                          <div className="w-7 h-10 bg-amber-100 border border-amber-600 rounded-[1px] flex items-center justify-center text-[7px] font-bold text-amber-900">
+                          <div className="w-7 h-10 bg-neutral-100 border border-neutral-900 rounded-[1px] flex items-center justify-center text-[7px] font-bold text-neutral-900">
                             2
                           </div>
-                          <div className="w-7 h-10 bg-amber-100 border border-amber-600 rounded-[1px] flex items-center justify-center text-[7px] font-bold text-amber-900">
+                          <div className="w-7 h-10 bg-neutral-100 border border-neutral-900 rounded-[1px] flex items-center justify-center text-[7px] font-bold text-neutral-900">
                             3
                           </div>
                         </div>
@@ -181,7 +181,7 @@ export const WallLayoutArchitect = ({
                         ))}
                       </div>
                       {/* Center Giant Hero Poster (Wanted Luffy / Fight Club) */}
-                      <div className="w-14 h-20 bg-amber-600 text-white rounded-[2px] shadow-md border-2 border-amber-700 flex flex-col items-center justify-center p-1 text-center">
+                      <div className="w-14 h-20 bg-neutral-900 text-white rounded-[2px] shadow-md border-2 border-amber-700 flex flex-col items-center justify-center p-1 text-center">
                         <span className="text-[7px] font-black uppercase tracking-wider">HERO</span>
                         <span className="text-[5px] opacity-80">Centerpiece</span>
                       </div>
@@ -205,7 +205,7 @@ export const WallLayoutArchitect = ({
                       {/* Central 6-piece split grid */}
                       <div className="grid grid-cols-3 gap-0.5 p-1 bg-neutral-900 rounded-[2px] shadow">
                         {Array.from({ length: 6 }).map((_, i) => (
-                          <div key={i} className="w-8 h-8 bg-amber-400/90 border border-neutral-900 text-[6px] font-bold flex items-center justify-center text-neutral-950">
+                          <div key={i} className="w-8 h-8 bg-neutral-900/90 border border-neutral-900 text-[6px] font-bold flex items-center justify-center text-neutral-950">
                             P{i + 1}
                           </div>
                         ))}
@@ -223,13 +223,13 @@ export const WallLayoutArchitect = ({
                     <div className="flex flex-col items-center gap-1.5 w-full">
                       {/* 3 Giant Vertical Centerpieces */}
                       <div className="flex items-center gap-1.5">
-                        <div className="w-9 h-16 bg-neutral-900 text-amber-300 rounded-[2px] flex items-center justify-center text-[7px] font-bold shadow">
+                        <div className="w-9 h-16 bg-neutral-900 text-white rounded-[2px] flex items-center justify-center text-[7px] font-bold shadow">
                           XL 1
                         </div>
-                        <div className="w-9 h-16 bg-neutral-900 text-amber-300 rounded-[2px] flex items-center justify-center text-[7px] font-bold shadow">
+                        <div className="w-9 h-16 bg-neutral-900 text-white rounded-[2px] flex items-center justify-center text-[7px] font-bold shadow">
                           XL 2
                         </div>
-                        <div className="w-9 h-16 bg-neutral-900 text-amber-300 rounded-[2px] flex items-center justify-center text-[7px] font-bold shadow">
+                        <div className="w-9 h-16 bg-neutral-900 text-white rounded-[2px] flex items-center justify-center text-[7px] font-bold shadow">
                           XL 3
                         </div>
                       </div>
@@ -305,7 +305,7 @@ export const WallLayoutArchitect = ({
       {/* 3. Bottom Banner: "Only A4 posters? Mix & Match: pick any 7, 10, 18 or 36 ->" (Directly matching Image 5) */}
       <div className="rounded-2xl border-2 border-dashed border-neutral-300 bg-white p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
         <div className="flex items-center gap-4">
-          <div className="w-10 h-10 rounded-xl bg-amber-100 text-amber-900 flex items-center justify-center font-black text-sm">
+          <div className="w-10 h-10 rounded-xl bg-neutral-100 text-neutral-900 flex items-center justify-center font-black text-sm">
             A4
           </div>
           <div>

@@ -97,7 +97,7 @@ export const SIZES_COMPARISON_DATA: SizeComparisonItem[] = [
     dimensions: '12 × 18 in',
     metricDimensions: '30.5 × 45.7 cm',
     badge: '★ #1 Best Seller in India',
-    badgeColor: 'bg-amber-100 text-amber-950 border-amber-300 font-black',
+    badgeColor: 'bg-neutral-100 text-neutral-950 border-neutral-300 font-black',
     bestFor: 'Gamer dens, living room accent walls, sports legends & iconic movies',
     paperQuality: '300 GSM Archival Velvet Matte Paper',
     unframed: {
@@ -155,12 +155,12 @@ export const SizesPricingBreakdownMatrix = () => {
   };
 
   return (
-    <section className="py-20 bg-gradient-to-b from-white via-[#FAF8F5] to-white border-b border-[#E8E2D8]">
+    <section className="py-20 bg-gradient-to-b from-white via-[#FAFAFA] to-white border-b border-[#E5E5E5]">
       <div className="container mx-auto px-4 lg:px-8">
         {/* Section Header */}
         <div className="max-w-3xl mx-auto text-center mb-12">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-bold uppercase tracking-wider mb-3">
-            <Sparkles size={13} className="text-amber-700" />
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-neutral-100 text-neutral-900 text-xs font-bold uppercase tracking-wider mb-3">
+            <Sparkles size={13} className="text-neutral-700" />
             <span>Direct-from-Manufacturer Pricing • 100% Transparent</span>
           </div>
           <h2 className="font-display text-3xl sm:text-4xl md:text-5xl font-bold text-neutral-900 tracking-tight mb-4">
@@ -192,7 +192,7 @@ export const SizesPricingBreakdownMatrix = () => {
                 }`}
             >
               <span>Unframed 300 GSM Prints</span>
-              <span className="text-[10px] bg-amber-500/20 text-amber-800 px-1.5 py-0.5 rounded">From ₹30</span>
+              <span className="text-[10px] bg-neutral-900/20 text-neutral-900 px-1.5 py-0.5 rounded">From ₹30</span>
             </button>
             <button
               type="button"
@@ -214,7 +214,7 @@ export const SizesPricingBreakdownMatrix = () => {
             return (
               <div
                 key={item.size}
-                className="group relative rounded-3xl bg-white border-2 border-[#E8E2D8] hover:border-amber-600/60 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between overflow-hidden"
+                className="group relative rounded-3xl bg-white border-2 border-[#E5E5E5] hover:border-neutral-900/60 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between overflow-hidden"
               >
                 {/* Top Badge */}
                 <div className="p-5 pb-3">
@@ -230,7 +230,7 @@ export const SizesPricingBreakdownMatrix = () => {
                   <h3 className="font-display text-2xl sm:text-3xl font-extrabold text-neutral-900 tracking-tight">
                     {item.size}
                   </h3>
-                  <p className="text-xs font-semibold text-amber-800 mt-0.5">
+                  <p className="text-xs font-semibold text-neutral-900 mt-0.5">
                     {item.dimensions}
                   </p>
                   <p className="text-[11px] text-neutral-500 mt-2 line-clamp-2 leading-relaxed">
@@ -239,10 +239,10 @@ export const SizesPricingBreakdownMatrix = () => {
                 </div>
 
                 {/* Pricing Breakdown Matrix Box */}
-                <div className="px-5 py-3 space-y-3 border-t border-b border-neutral-100 bg-[#FAF8F5]/60 flex-1 flex flex-col justify-center">
+                <div className="px-5 py-3 space-y-3 border-t border-b border-neutral-100 bg-[#FAFAFA]/60 flex-1 flex flex-col justify-center">
                   {/* Option 1: Without Frame */}
                   {(activeTab === 'all' || activeTab === 'unframed') && (
-                    <div className="p-3 rounded-2xl bg-white border border-[#E8E2D8] shadow-2xs">
+                    <div className="p-3 rounded-2xl bg-white border border-[#E5E5E5] shadow-2xs">
                       <div className="flex items-center justify-between text-xs mb-1">
                         <span className="font-bold text-neutral-800 flex items-center gap-1">
                           <span>Unframed Print</span>
@@ -284,7 +284,7 @@ export const SizesPricingBreakdownMatrix = () => {
                         <span className="font-bold text-neutral-800 flex items-center gap-1">
                           <span>Ready-to-Hang Frame</span>
                         </span>
-                        <span className="text-[10px] font-black text-amber-800 bg-amber-50 px-1.5 py-0.5 rounded">
+                        <span className="text-[10px] font-black text-neutral-900 bg-neutral-100 px-1.5 py-0.5 rounded">
                           Save {item.framed.savingsPercent}
                         </span>
                       </div>
@@ -292,7 +292,7 @@ export const SizesPricingBreakdownMatrix = () => {
                       {/* Price & Competitor Comparison */}
                       <div className="flex items-baseline justify-between mt-1">
                         <div className="flex items-baseline gap-1.5">
-                          <span className="text-xl font-extrabold text-amber-900">
+                          <span className="text-xl font-extrabold text-neutral-900">
                             ₹{item.framed.ourPrice}
                           </span>
                           <span className="text-xs text-neutral-400 line-through">
@@ -307,7 +307,7 @@ export const SizesPricingBreakdownMatrix = () => {
                       </div>
 
                       <p className="text-[10px] text-neutral-500 mt-1 flex items-center gap-1">
-                        <Check size={11} className="text-amber-700 shrink-0" />
+                        <Check size={11} className="text-neutral-700 shrink-0" />
                         <span className="line-clamp-1">{item.framed.frameSpec}</span>
                       </p>
                     </div>
@@ -342,7 +342,7 @@ export const SizesPricingBreakdownMatrix = () => {
 
                   <Link
                     to="/products"
-                    className="w-full py-2 bg-[#FAF8F5] hover:bg-neutral-900 hover:text-white border border-[#E8E2D8] rounded-xl text-[11px] font-bold text-neutral-800 text-center block transition-all"
+                    className="w-full py-2 bg-[#FAFAFA] hover:bg-neutral-900 hover:text-white border border-[#E5E5E5] rounded-xl text-[11px] font-bold text-neutral-800 text-center block transition-all"
                   >
                     Browse {item.size} Posters
                   </Link>
@@ -355,10 +355,10 @@ export const SizesPricingBreakdownMatrix = () => {
         {/* =========================================================================
             TRANSPARENCY BENCHMARK: WALLORA vs. OTHER ONLINE WEBSITES
             ========================================================================= */}
-        <div className="max-w-5xl mx-auto rounded-3xl bg-white border border-[#E8E2D8] overflow-hidden shadow-lg">
+        <div className="max-w-5xl mx-auto rounded-3xl bg-white border border-[#E5E5E5] overflow-hidden shadow-lg">
           <div className="bg-neutral-950 text-white p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-400 text-neutral-950 text-[10px] font-black uppercase tracking-wider mb-2">
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-neutral-900 text-neutral-950 text-[10px] font-black uppercase tracking-wider mb-2">
                 <ShieldCheck size={12} />
                 <span>Market Comparison Study</span>
               </div>
@@ -381,10 +381,10 @@ export const SizesPricingBreakdownMatrix = () => {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-neutral-200 bg-[#FAF8F5] text-xs font-bold text-neutral-700 uppercase tracking-wider">
+                <tr className="border-b border-neutral-200 bg-[#FAFAFA] text-xs font-bold text-neutral-700 uppercase tracking-wider">
                   <th className="py-4 px-6">Feature / Specification</th>
                   <th className="py-4 px-6 text-neutral-500">Other Online Websites (Amazon / Redwolf / Pyari Walls)</th>
-                  <th className="py-4 px-6 text-amber-800 bg-amber-50/60 font-black">WALLORA Direct</th>
+                  <th className="py-4 px-6 text-neutral-900 bg-neutral-100/60 font-black">WALLORA Direct</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-neutral-100 text-xs sm:text-sm">
@@ -396,7 +396,7 @@ export const SizesPricingBreakdownMatrix = () => {
                     <span className="line-through mr-1">₹149 – ₹199</span>
                     <span className="text-[11px] text-neutral-400 block">+ ₹50-₹80 shipping</span>
                   </td>
-                  <td className="py-3.5 px-6 font-bold text-emerald-800 bg-amber-50/30">
+                  <td className="py-3.5 px-6 font-bold text-emerald-800 bg-neutral-100/30">
                     <span>₹30 Only!</span>
                     <span className="text-[11px] text-neutral-600 font-normal block">(2 for ₹50, 5 for ₹100)</span>
                   </td>
@@ -409,7 +409,7 @@ export const SizesPricingBreakdownMatrix = () => {
                   <td className="py-3.5 px-6 text-neutral-500">
                     <span className="line-through mr-1">₹249 – ₹349</span>
                   </td>
-                  <td className="py-3.5 px-6 font-bold text-emerald-800 bg-amber-50/30">
+                  <td className="py-3.5 px-6 font-bold text-emerald-800 bg-neutral-100/30">
                     <span>A3: ₹99 | 12×18: ₹149</span>
                   </td>
                 </tr>
@@ -421,7 +421,7 @@ export const SizesPricingBreakdownMatrix = () => {
                   <td className="py-3.5 px-6 text-neutral-500">
                     <span className="line-through mr-1">₹699 – ₹1,299+</span>
                   </td>
-                  <td className="py-3.5 px-6 font-bold text-neutral-900 bg-amber-50/30">
+                  <td className="py-3.5 px-6 font-bold text-neutral-900 bg-neutral-100/30">
                     <span>From ₹349 (Solid wood + crystal acrylic)</span>
                   </td>
                 </tr>
@@ -433,7 +433,7 @@ export const SizesPricingBreakdownMatrix = () => {
                   <td className="py-3.5 px-6 text-neutral-500">
                     Thin 170–220 GSM paper (can curl/crease in humidity)
                   </td>
-                  <td className="py-3.5 px-6 font-semibold text-neutral-900 bg-amber-50/30">
+                  <td className="py-3.5 px-6 font-semibold text-neutral-900 bg-neutral-100/30">
                     Heavyweight 300 GSM Archival Velvet Paper
                   </td>
                 </tr>
@@ -445,7 +445,7 @@ export const SizesPricingBreakdownMatrix = () => {
                   <td className="py-3.5 px-6 text-neutral-500">
                     Fragile 1mm glass (frequently breaks during courier transit)
                   </td>
-                  <td className="py-3.5 px-6 font-semibold text-emerald-800 bg-amber-50/30">
+                  <td className="py-3.5 px-6 font-semibold text-emerald-800 bg-neutral-100/30">
                     2mm Unbreakable Shatterproof Crystal Acrylic
                   </td>
                 </tr>
@@ -457,7 +457,7 @@ export const SizesPricingBreakdownMatrix = () => {
                   <td className="py-3.5 px-6 text-neutral-500">
                     Customer has to buy own tape or nails
                   </td>
-                  <td className="py-3.5 px-6 font-semibold text-emerald-800 bg-amber-50/30">
+                  <td className="py-3.5 px-6 font-semibold text-emerald-800 bg-neutral-100/30">
                     Free Double-Sided Nano Tape included (Zero wall damage)
                   </td>
                 </tr>
@@ -469,7 +469,7 @@ export const SizesPricingBreakdownMatrix = () => {
                   <td className="py-3.5 px-6 text-neutral-500">
                     Rigid pre-packs, no direct WhatsApp support
                   </td>
-                  <td className="py-3.5 px-6 font-semibold text-neutral-900 bg-amber-50/30">
+                  <td className="py-3.5 px-6 font-semibold text-neutral-900 bg-neutral-100/30">
                     1-Click WhatsApp Live Proofing & Instant Confirmation
                   </td>
                 </tr>
@@ -480,7 +480,7 @@ export const SizesPricingBreakdownMatrix = () => {
           {/* Interactive Feature Visualizer Callout Banner */}
           <div className="p-6 sm:p-8 bg-neutral-900 text-white flex flex-col md:flex-row items-center justify-between gap-6">
             <div>
-              <span className="text-xs font-bold uppercase tracking-widest text-amber-400 block mb-1">
+              <span className="text-xs font-bold uppercase tracking-widest text-neutral-300 block mb-1">
                 Live Frame Simulation
               </span>
               <h4 className="font-display text-xl sm:text-2xl font-bold tracking-tight">
@@ -492,7 +492,7 @@ export const SizesPricingBreakdownMatrix = () => {
             </div>
             <Link
               to="/custom-frame"
-              className="px-6 py-3.5 bg-amber-500 hover:bg-amber-400 text-neutral-950 font-bold rounded-xl text-xs sm:text-sm transition-colors whitespace-nowrap flex items-center gap-2 shadow-md shrink-0"
+              className="px-6 py-3.5 bg-neutral-900 hover:bg-neutral-900 text-neutral-950 font-bold rounded-xl text-xs sm:text-sm transition-colors whitespace-nowrap flex items-center gap-2 shadow-md shrink-0"
             >
               <Sliders size={16} />
               <span>Open Frame Visualizer</span>

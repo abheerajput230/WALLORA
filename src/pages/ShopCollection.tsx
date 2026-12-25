@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react';
 import { useParams, useSearchParams, Link } from 'react-router-dom';
-import { SlidersHorizontal, X, ArrowRight } from 'lucide-react';
+import { SlidersHorizontal, X } from 'lucide-react';
 import FrameProductCard from '@/components/FrameProductCard';
 import CustomFrameSection from '@/components/CustomFrameSection';
 import {
@@ -8,10 +8,7 @@ import {
   SHOP_COLLECTION_META,
   type ShopCollectionSlug,
 } from '@/data/frameCatalog';
-import {
-  GALLERY_WALL_COLLECTIONS,
-  getSizeBreakdown,
-} from '@/data/galleryWallCollections';
+import { GALLERY_WALL_COLLECTIONS } from '@/data/galleryWallCollections';
 
 const COLLECTION_TABS: { slug: ShopCollectionSlug; label: string }[] = [
   { slug: 'all', label: 'All Collections' },
@@ -115,25 +112,19 @@ const ShopCollection = () => {
   };
 
   return (
-    <div className="bg-[#FAF7F2] min-h-screen text-[#2A1810]">
-      {/* Page Header */}
-      <div className="border-b border-[#E5DCCD] bg-[#F3EDE3]/60 py-10">
+    <div className="bg-[#FFFFFF] min-h-screen text-[#171717]">
+      {/* Minimal Header */}
+      <div className="border-b border-[#E9E5DF] bg-[#F5F3EF]/60 py-6">
         <div className="container mx-auto px-4 lg:px-8">
-          <div className="text-xs text-[#6E5E50] mb-2 flex items-center gap-2">
-            <Link to="/" className="hover:text-[#2A1810]">Home</Link>
-            <span>/</span>
-            <span className="text-[#2A1810] font-semibold">{meta.title}</span>
+          <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
+            <h1 className="font-display text-2xl sm:text-4xl font-semibold text-[#171717] tracking-tight">
+              {meta.title}
+            </h1>
+            <span className="text-xs text-[#777777]">{meta.subtitle}</span>
           </div>
-          <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#A87B34] block mb-1">
-            {meta.subtitle}
-          </span>
-          <h1 className="font-display text-3xl sm:text-4xl font-semibold text-[#2A1810] tracking-tight">
-            {meta.title}
-          </h1>
-          <p className="text-sm text-[#6E5E50] mt-2 max-w-2xl">{meta.description}</p>
 
           {/* 7 Collection Navigation Tabs */}
-          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pt-6">
+          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pt-4">
             {COLLECTION_TABS.map((tab) => {
               const active = activeSlug === tab.slug;
               const dest = tab.slug === 'all' ? '/shop' : `/shop/${tab.slug}`;
@@ -143,8 +134,8 @@ const ShopCollection = () => {
                   to={dest}
                   className={`px-4 py-2 text-xs font-semibold whitespace-nowrap border transition-colors ${
                     active
-                      ? 'bg-[#2A1810] text-[#FAF7F2] border-[#2A1810]'
-                      : 'bg-white text-[#3D2518] border-[#DFD5C5] hover:border-[#2A1810]'
+                      ? 'bg-[#171717] text-[#FFFFFF] border-[#171717]'
+                      : 'bg-white text-[#171717] border-[#E9E5DF] hover:border-[#171717]'
                   }`}
                 >
                   {tab.label}
@@ -157,10 +148,10 @@ const ShopCollection = () => {
 
       {/* Filters & Sorting Bar */}
       <div className="container mx-auto px-4 lg:px-8 py-8">
-        <div className="p-4 sm:p-5 bg-white border border-[#E5DCCD] mb-8 space-y-4">
+        <div className="p-4 sm:p-5 bg-white border border-[#E9E5DF] mb-8 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#2A1810]">
-              <SlidersHorizontal size={14} className="text-[#A87B34]" />
+            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#171717]">
+              <SlidersHorizontal size={14} className="text-[#171717]" />
               <span>Filter &amp; Sort Collection</span>
             </div>
 
@@ -170,13 +161,13 @@ const ShopCollection = () => {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search frames..."
-                className="px-3 py-1.5 bg-[#FAF7F2] border border-[#D8CBB8] text-xs focus:outline-none focus:border-[#2A1810]"
+                className="px-3 py-1.5 bg-[#FFFFFF] border border-[#E9E5DF] text-xs focus:outline-none focus:border-[#171717]"
               />
 
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as 'featured' | 'price-asc' | 'price-desc')}
-                className="px-3 py-1.5 bg-[#FAF7F2] border border-[#D8CBB8] text-xs font-medium text-[#2A1810]"
+                className="px-3 py-1.5 bg-[#FFFFFF] border border-[#E9E5DF] text-xs font-medium text-[#171717]"
               >
                 <option value="featured">Sort: Featured</option>
                 <option value="price-asc">Price: Low to High</option>
@@ -192,7 +183,7 @@ const ShopCollection = () => {
                 <button
                   type="button"
                   onClick={resetFilters}
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#A87B34] hover:underline"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#171717] hover:underline"
                 >
                   <X size={13} /> Reset
                 </button>
@@ -200,15 +191,15 @@ const ShopCollection = () => {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 pt-2 border-t border-[#F0E8DA]">
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 pt-2 border-t border-[#E9E5DF]">
             <div>
-              <label className="text-[10px] font-semibold uppercase tracking-wider text-[#6E5E50] block mb-1">
+              <label className="text-[10px] font-semibold uppercase tracking-wider text-[#777777] block mb-1">
                 Border Tier
               </label>
               <select
                 value={patiFilter}
                 onChange={(e) => setPatiFilter(e.target.value as 'all' | 'normal' | 'premium')}
-                className="w-full px-2.5 py-1.5 bg-[#FAF7F2] border border-[#D8CBB8] text-xs"
+                className="w-full px-2.5 py-1.5 bg-[#FFFFFF] border border-[#E9E5DF] text-xs"
               >
                 <option value="all">All Designs</option>
                 <option value="normal">No White Pati (Normal)</option>
@@ -216,13 +207,13 @@ const ShopCollection = () => {
               </select>
             </div>
             <div>
-              <label className="text-[10px] font-semibold uppercase tracking-wider text-[#6E5E50] block mb-1">
+              <label className="text-[10px] font-semibold uppercase tracking-wider text-[#777777] block mb-1">
                 Frame Size
               </label>
               <select
                 value={sizeFilter}
                 onChange={(e) => setSizeFilter(e.target.value)}
-                className="w-full px-2.5 py-1.5 bg-[#FAF7F2] border border-[#D8CBB8] text-xs"
+                className="w-full px-2.5 py-1.5 bg-[#FFFFFF] border border-[#E9E5DF] text-xs"
               >
                 {SIZE_FILTERS.map((s) => (
                   <option key={s} value={s}>{s}</option>
@@ -231,13 +222,13 @@ const ShopCollection = () => {
             </div>
 
             <div>
-              <label className="text-[10px] font-semibold uppercase tracking-wider text-[#6E5E50] block mb-1">
+              <label className="text-[10px] font-semibold uppercase tracking-wider text-[#777777] block mb-1">
                 Frame Color
               </label>
               <select
                 value={colorFilter}
                 onChange={(e) => setColorFilter(e.target.value)}
-                className="w-full px-2.5 py-1.5 bg-[#FAF7F2] border border-[#D8CBB8] text-xs"
+                className="w-full px-2.5 py-1.5 bg-[#FFFFFF] border border-[#E9E5DF] text-xs"
               >
                 {COLOR_FILTERS.map((c) => (
                   <option key={c} value={c}>{c}</option>
@@ -246,13 +237,13 @@ const ShopCollection = () => {
             </div>
 
             <div>
-              <label className="text-[10px] font-semibold uppercase tracking-wider text-[#6E5E50] block mb-1">
+              <label className="text-[10px] font-semibold uppercase tracking-wider text-[#777777] block mb-1">
                 Frame Style
               </label>
               <select
                 value={styleFilter}
                 onChange={(e) => setStyleFilter(e.target.value)}
-                className="w-full px-2.5 py-1.5 bg-[#FAF7F2] border border-[#D8CBB8] text-xs"
+                className="w-full px-2.5 py-1.5 bg-[#FFFFFF] border border-[#E9E5DF] text-xs"
               >
                 {STYLE_FILTERS.map((st) => (
                   <option key={st} value={st}>{st}</option>
@@ -261,13 +252,13 @@ const ShopCollection = () => {
             </div>
 
             <div>
-              <label className="text-[10px] font-semibold uppercase tracking-wider text-[#6E5E50] block mb-1">
+              <label className="text-[10px] font-semibold uppercase tracking-wider text-[#777777] block mb-1">
                 Number of Frames
               </label>
               <select
                 value={countFilter}
                 onChange={(e) => setCountFilter(e.target.value)}
-                className="w-full px-2.5 py-1.5 bg-[#FAF7F2] border border-[#D8CBB8] text-xs"
+                className="w-full px-2.5 py-1.5 bg-[#FFFFFF] border border-[#E9E5DF] text-xs"
               >
                 {COUNT_FILTERS.map((cnt) => (
                   <option key={cnt} value={cnt}>
@@ -281,68 +272,45 @@ const ShopCollection = () => {
 
         {/* Display Grid */}
         {showGalleryWallGrid ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
-            {filteredGalleryWalls.map((collection) => {
-              const breakdown = getSizeBreakdown(collection.placements);
-              return (
-                <div
-                  key={collection.id}
-                  className="bg-white border border-[#E5DCCD] hover:border-[#C69749] transition-all flex flex-col"
-                >
-                  <Link
-                    to={`/gallery-walls/${collection.slug}`}
-                    className="block aspect-[4/3] bg-[#F3EDE3] overflow-hidden border-b border-[#E5DCCD]"
-                  >
-                    <img
-                      src={collection.previewPhotos[0]}
-                      alt={`${collection.name} Gallery Wall`}
-                      loading="lazy"
-                      className="w-full h-full object-cover hover:scale-[1.03] transition-transform duration-500"
-                    />
-                  </Link>
-                  <div className="p-5 space-y-3 flex-1 flex flex-col justify-between">
-                    <div>
-                      <div className="flex justify-between items-center">
-                        <h3 className="font-display text-lg font-semibold text-[#2A1810]">
-                          {collection.name}
-                        </h3>
-                        <span className="text-sm font-bold text-[#2A1810]">₹{collection.price}</span>
-                      </div>
-                      <p className="text-xs text-[#6E5E50] mt-1">
-                        {collection.totalFrames} Frames • {collection.roomStyle}
-                      </p>
-                      <div className="flex flex-wrap gap-1 mt-2">
-                        {breakdown.map((b) => (
-                          <span key={b.tier} className="text-[10px] bg-[#F3EDE3] px-2 py-0.5">
-                            {b.count}× {b.spec.name}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                    <Link
-                      to={`/gallery-walls/${collection.slug}`}
-                      className="w-full py-2.5 bg-[#2A1810] text-white text-xs font-semibold uppercase tracking-wider text-center inline-flex items-center justify-center gap-1.5"
-                    >
-                      <span>View Details</span>
-                      <ArrowRight size={13} />
-                    </Link>
-                  </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {filteredGalleryWalls.map((collection) => (
+              <Link
+                key={collection.id}
+                to={`/gallery-walls/${collection.slug}`}
+                className="group bg-white border border-[#E9E5DF] hover:border-[#171717] transition-all flex flex-col"
+              >
+                <div className="aspect-[4/3] bg-[#F5F3EF] overflow-hidden border-b border-[#E9E5DF]">
+                  <img
+                    src={collection.previewPhotos[0]}
+                    alt={`${collection.name} Gallery Wall`}
+                    loading="lazy"
+                    className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
+                  />
                 </div>
-              );
-            })}
+                <div className="p-4 flex justify-between items-center gap-2">
+                  <div className="min-w-0">
+                    <h3 className="font-display text-lg font-semibold text-[#171717] group-hover:text-[#171717] truncate">
+                      {collection.name}
+                    </h3>
+                    <p className="text-[11px] text-[#777777]">{collection.totalFrames} Frames</p>
+                  </div>
+                  <span className="text-sm font-bold text-[#171717] shrink-0">₹{collection.price}</span>
+                </div>
+              </Link>
+            ))}
           </div>
         ) : filteredFrames.length === 0 ? (
-          <div className="p-16 text-center bg-white border border-[#E5DCCD]">
-            <h3 className="font-display text-xl font-semibold text-[#2A1810] mb-2">
+          <div className="p-16 text-center bg-white border border-[#E9E5DF]">
+            <h3 className="font-display text-xl font-semibold text-[#171717] mb-2">
               No matching frames found
             </h3>
-            <p className="text-xs text-[#6E5E50] mb-5">
+            <p className="text-xs text-[#777777] mb-5">
               Try clearing one of your size, color, or frame count filters.
             </p>
             <button
               type="button"
               onClick={resetFilters}
-              className="px-6 py-2.5 bg-[#2A1810] text-white text-xs font-semibold uppercase tracking-wider"
+              className="px-6 py-2.5 bg-[#171717] text-white text-xs font-semibold uppercase tracking-wider"
             >
               Reset Filters
             </button>

@@ -109,7 +109,7 @@ export const FRAME_OPTIONS: FrameOption[] = [
 ];
 
 export const CATEGORIES_LIST = [
-  'Movie & Cinema',
+  'Movies & Cinema',
   'Marvel & DC',
   'Anime & Manga',
   'Gaming & Cyberpunk',
@@ -117,7 +117,7 @@ export const CATEGORIES_LIST = [
   'Cars & Supercars',
   'Bikes & Superbikes',
   'Gym & Motivational',
-  'Spiritual & Devotional',
+  'Gods & Devotional',
   'Aesthetic & Minimalist',
   'Music & Pop Culture',
 ] as const;
@@ -125,7 +125,7 @@ export const CATEGORIES_LIST = [
 export type CategoryName = typeof CATEGORIES_LIST[number];
 
 export const CATEGORY_DETAILS: Record<CategoryName, { count: string; image: string; tag: string; description: string }> = {
-  'Movie & Cinema': {
+  'Movies & Cinema': {
     count: '40+ Designs',
     image: 'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=700&auto=format&fit=crop&q=80',
     tag: 'Cinema Icons',
@@ -173,8 +173,8 @@ export const CATEGORY_DETAILS: Record<CategoryName, { count: string; image: stri
     tag: 'Discipline & Hustle',
     description: 'Bold typography and inspiring grit visuals to conquer daily goals.',
   },
-  'Spiritual & Devotional': {
-    count: '25+ Designs',
+  'Gods & Devotional': {
+    count: '50+ Designs',
     image: 'https://images.unsplash.com/photo-1545239351-ef35f43d514b?w=700&auto=format&fit=crop&q=80',
     tag: 'Divine & Peace',
     description: 'Sacred Hindu deities, serene Buddha art, and transcendent spiritual designs.',
@@ -199,7 +199,7 @@ export const products: Product[] = [
     id: 'm1',
     title: 'The Dark Knight: Gotham Shadows',
     slug: 'the-dark-knight-gotham-shadows',
-    category: 'Movie & Cinema',
+    category: 'Movies & Cinema',
     subcategory: 'Christopher Nolan',
     tags: ['Batman', 'Cinema', 'Joker', 'Gotham', 'Cult Classic'],
     image: 'https://images.unsplash.com/photo-1509281373149-e957c6296406?w=800&auto=format&fit=crop&q=80',
@@ -214,7 +214,7 @@ export const products: Product[] = [
     id: 'm2',
     title: 'Interstellar: Gargantua Singularity',
     slug: 'interstellar-gargantua-singularity',
-    category: 'Movie & Cinema',
+    category: 'Movies & Cinema',
     subcategory: 'Sci-Fi Classics',
     tags: ['Interstellar', 'Space', 'Black Hole', 'Nolan', 'Sci-Fi'],
     image: 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=800&auto=format&fit=crop&q=80',
@@ -228,7 +228,7 @@ export const products: Product[] = [
     id: 'm3',
     title: 'Pulp Fiction: Dancing Shadows',
     slug: 'pulp-fiction-dancing-shadows',
-    category: 'Movie & Cinema',
+    category: 'Movies & Cinema',
     subcategory: 'Cult Classics',
     tags: ['Tarantino', 'Vintage', 'Cult', 'Cinema', 'Retro'],
     image: 'https://images.unsplash.com/photo-1594909122845-11baa439b7bf?w=800&auto=format&fit=crop&q=80',
@@ -545,7 +545,7 @@ export const products: Product[] = [
     id: 'spg1',
     title: 'Lord Shiva: The Cosmic Adiyogi Meditation',
     slug: 'lord-shiva-cosmic-adiyogi-meditation',
-    category: 'Spiritual & Devotional',
+    category: 'Gods & Devotional',
     subcategory: 'Vedic Deities',
     tags: ['Shiva', 'Mahadev', 'Bholenath', 'Spiritual', 'Meditation'],
     image: 'https://images.unsplash.com/photo-1545239351-ef35f43d514b?w=800&auto=format&fit=crop&q=80',
@@ -560,7 +560,7 @@ export const products: Product[] = [
     id: 'spg2',
     title: 'Lord Krishna: Vrindavan Flute Harmony',
     slug: 'lord-krishna-vrindavan-flute-harmony',
-    category: 'Spiritual & Devotional',
+    category: 'Gods & Devotional',
     subcategory: 'Divine Art',
     tags: ['Krishna', 'Radha Krishna', 'Divine', 'Peacock', 'Spiritual'],
     image: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=800&auto=format&fit=crop&q=80',
@@ -573,7 +573,7 @@ export const products: Product[] = [
     id: 'spg3',
     title: 'Zen Buddha: Golden Lotus Enlightenment',
     slug: 'zen-buddha-golden-lotus-enlightenment',
-    category: 'Spiritual & Devotional',
+    category: 'Gods & Devotional',
     subcategory: 'Peace & Zen',
     tags: ['Buddha', 'Zen', 'Peace', 'Lotus', 'Spiritual'],
     image: 'https://images.unsplash.com/photo-1507652313519-d4e9174996dd?w=800&auto=format&fit=crop&q=80',

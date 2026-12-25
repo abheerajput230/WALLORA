@@ -8,35 +8,39 @@ import {
   ChevronDown,
   User,
   Heart,
+  ArrowUpRight,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useCart } from '@/context/CartContext';
 import { useWishlist } from '@/context/WishlistContext';
 import { useAuth } from '@/context/AuthContext';
-import WalloraLogo from '@/components/WalloraLogo';
+import { WALL_GALLERY_PHOTOS } from '@/data/wallGalleryPhotos';
+import { INSTAGRAM_URL } from '@/components/WalloraLogo';
 
-const SHOP_DROPDOWN_LINKS = [
-  { label: 'All Photo Frames', to: '/shop' },
-  { label: 'A3 Photo Frames', to: '/shop/a3-frames' },
-  { label: 'A4 Photo Frames', to: '/shop/a4-frames' },
-  { label: 'A5 Photo Frames', to: '/shop/a5-frames' },
+const MEGA_SHOP_FRAMES = [
+  { label: 'All Frames & Sets', to: '/shop' },
+  { label: 'A3 Frames', to: '/shop/a3-frames' },
+  { label: 'A4 Frames', to: '/shop/a4-frames' },
+  { label: 'A5 Frames', to: '/shop/a5-frames' },
   { label: 'Multi-Frame Sets', to: '/shop/multi-frame-sets' },
-  { label: 'Individual Wall Frames', to: '/shop/individual-frames' },
+  { label: 'Custom Size Studio', to: '/custom-frames' },
 ];
 
-const THEME_DROPDOWN_LINKS = [
+const MEGA_SHOP_THEMES = [
   { label: 'Gods & Devotional', to: '/products?category=Gods%20%26%20Devotional' },
-  { label: 'Cars & Supercars', to: '/products?category=Cars%20%26%20Garage' },
-  { label: 'Bikes & Superbikes', to: '/products?category=Bikes' },
+  { label: 'Cars & Supercars', to: '/products?category=Cars%20%26%20Supercars' },
+  { label: 'Bikes & Superbikes', to: '/products?category=Bikes%20%26%20Superbikes' },
   { label: 'Art & Vintage', to: '/products?category=Vintage%20%26%20Retro' },
   { label: 'Movies & Cinema', to: '/products?category=Movies%20%26%20Cinema' },
 ];
 
 const Navbar = () => {
-  const [shopOpen, setShopOpen] = useState(false);
+  const [megaOpen, setMegaOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [isScrolled, setIsScrolled] = useState(false);
+
   const { totalItems, setIsOpen } = useCart();
   const { count: wishlistCount } = useWishlist();
   const { user } = useAuth();
@@ -44,181 +48,267 @@ const Navbar = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
+    const onScroll = () => setIsScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
-        setShopOpen(false);
+        setMegaOpen(false);
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
+  useEffect(() => {
+    document.body.style.overflow = mobileOpen ? 'hidden' : '';
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [mobileOpen]);
+
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (searchQuery.trim()) {
       navigate(`/shop?search=${encodeURIComponent(searchQuery.trim())}`);
       setSearchOpen(false);
+      setMobileOpen(false);
       setSearchQuery('');
     }
   };
 
   return (
     <>
-      {/* Announcement Strip */}
-      <div className="bg-[#2A1810] text-[#EFE6D8] text-[11px] py-2 px-4 tracking-[0.14em] uppercase text-center border-b border-[#3F261A]">
-        WALLORA ATELIER • Complimentary Express Delivery Above ₹699 • Handcrafted Solid Wood Frames
-      </div>
-
-      {/* Main Sticky Header */}
-      <header className="sticky top-0 z-40 bg-[#FAF7F2]/95 backdrop-blur-md border-b border-[#E5DCCD]">
-        <div className="container mx-auto px-4 lg:px-8">
-          <div className="flex items-center justify-between h-18 lg:h-20 gap-4">
-            {/* Mobile Menu Button */}
+      <header
+        className={`sticky top-0 z-40 w-full transition-all duration-300 ${
+          isScrolled
+            ? 'bg-[#F5F3EF] border-b border-[#E9E5DF] shadow-[0_2px_16px_rgba(0,0,0,0.03)]'
+            : 'bg-[#F5F3EF]/88 backdrop-blur-md border-b border-[#E9E5DF]/70'
+        }`}
+      >
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10">
+          <div className="flex items-center justify-between h-16 lg:h-20">
+            {/* Mobile Left: Hamburger */}
             <button
-              onClick={() => setMobileOpen(!mobileOpen)}
-              className="lg:hidden p-2 text-[#2A1810] focus:outline-none"
-              aria-label="Toggle Menu"
+              type="button"
+              onClick={() => setMobileOpen(true)}
+              className="lg:hidden p-1.5 text-[#171717] focus:outline-none"
+              aria-label="Open Navigation Menu"
             >
-              {mobileOpen ? <X size={22} /> : <Menu size={22} />}
+              <Menu size={20} strokeWidth={1.6} />
             </button>
 
-            {/* Brand Logo */}
-            <Link to="/" className="shrink-0 group">
-              <WalloraLogo variant="navbar" />
+            {/* Desktop Left / Mobile Center: WALLORA Wordmark */}
+            <Link
+              to="/"
+              className="lg:static absolute left-1/2 -translate-x-1/2 lg:translate-x-0 flex items-center gap-2.5 group shrink-0"
+            >
+              <span className="w-5 h-5 border-[1.5px] border-[#171717] flex items-center justify-center text-[10px] font-bold tracking-tighter text-[#171717] group-hover:bg-[#171717] group-hover:text-white transition-colors">
+                W
+              </span>
+              <span className="text-base sm:text-lg font-semibold tracking-[0.26em] text-[#171717] uppercase">
+                WALLORA
+              </span>
             </Link>
 
-            {/* Desktop Navigation Links */}
-            <nav className="hidden lg:flex items-center gap-7 xl:gap-8">
+            {/* Desktop Center Navigation */}
+            <nav className="hidden lg:flex items-center gap-8 xl:gap-10">
               <Link
                 to="/"
-                className="text-[13px] font-medium tracking-wide text-[#3D2518] hover:text-[#A87B34] transition-colors whitespace-nowrap"
+                className="text-xs font-medium uppercase tracking-[0.16em] text-[#171717] hover:text-[#B69A78] transition-colors whitespace-nowrap"
               >
                 Home
               </Link>
 
-              {/* Shop Frames Dropdown */}
-              <div className="relative" ref={dropdownRef}>
+              {/* Shop Mega Menu */}
+              <div
+                className="relative"
+                ref={dropdownRef}
+                onMouseEnter={() => setMegaOpen(true)}
+                onMouseLeave={() => setMegaOpen(false)}
+              >
                 <button
                   type="button"
-                  onClick={() => setShopOpen(!shopOpen)}
-                  onMouseEnter={() => setShopOpen(true)}
-                  className="text-[13px] font-medium tracking-wide text-[#3D2518] hover:text-[#A87B34] transition-colors flex items-center gap-1 py-2 whitespace-nowrap"
+                  onClick={() => setMegaOpen(!megaOpen)}
+                  className="text-xs font-medium uppercase tracking-[0.16em] text-[#171717] hover:text-[#B69A78] transition-colors flex items-center gap-1 py-3 whitespace-nowrap"
                 >
-                  <span>Shop Frames</span>
+                  <span>Shop</span>
                   <ChevronDown
-                    size={14}
-                    className={`transition-transform duration-200 ${shopOpen ? 'rotate-180' : ''}`}
+                    size={13}
+                    strokeWidth={1.7}
+                    className={`transition-transform duration-200 ${megaOpen ? 'rotate-180' : ''}`}
                   />
                 </button>
 
                 <AnimatePresence>
-                  {shopOpen && (
+                  {megaOpen && (
                     <motion.div
                       initial={{ opacity: 0, y: 6 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: 6 }}
-                      transition={{ duration: 0.15 }}
-                      onMouseLeave={() => setShopOpen(false)}
-                      className="absolute left-0 top-full mt-1 w-64 bg-white border border-[#E5DCCD] shadow-xl py-2 z-50"
+                      transition={{ duration: 0.16 }}
+                      className="fixed left-0 right-0 top-[79px] bg-[#FFFFFF] border-b border-[#E9E5DF] shadow-[0_18px_40px_rgba(23,23,23,0.06)] z-50"
                     >
-                      {SHOP_DROPDOWN_LINKS.map((item) => (
-                        <Link
-                          key={item.to}
-                          to={item.to}
-                          onClick={() => setShopOpen(false)}
-                          className="block px-5 py-2.5 text-xs font-medium text-[#2A1810] hover:bg-[#F3EDE3] hover:text-[#A87B34] transition-colors"
-                        >
-                          {item.label}
-                        </Link>
-                      ))}
-                      <div className="my-1.5 border-t border-[#EFE7DA] px-5 pt-2 pb-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#A87B34]">
-                        By Artwork Theme
+                      <div className="max-w-[1440px] mx-auto px-10 py-10 grid grid-cols-12 gap-8">
+                        <div className="col-span-3 space-y-4">
+                          <p className="text-[10px] uppercase tracking-[0.22em] text-[#777777] font-medium">
+                            By Frame Size
+                          </p>
+                          <ul className="space-y-2.5">
+                            {MEGA_SHOP_FRAMES.map((item) => (
+                              <li key={item.to}>
+                                <Link
+                                  to={item.to}
+                                  onClick={() => setMegaOpen(false)}
+                                  className="text-sm text-[#171717] hover:text-[#B69A78] transition-colors inline-flex items-center gap-1.5"
+                                >
+                                  <span>{item.label}</span>
+                                </Link>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+
+                        <div className="col-span-3 space-y-4">
+                          <p className="text-[10px] uppercase tracking-[0.22em] text-[#777777] font-medium">
+                            By Artwork Theme
+                          </p>
+                          <ul className="space-y-2.5">
+                            {MEGA_SHOP_THEMES.map((item) => (
+                              <li key={item.to}>
+                                <Link
+                                  to={item.to}
+                                  onClick={() => setMegaOpen(false)}
+                                  className="text-sm text-[#171717] hover:text-[#B69A78] transition-colors"
+                                >
+                                  {item.label}
+                                </Link>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+
+                        <div className="col-span-6 grid grid-cols-2 gap-5">
+                          <Link
+                            to="/gallery-walls"
+                            onClick={() => setMegaOpen(false)}
+                            className="group block"
+                          >
+                            <div className="aspect-[16/10] bg-[#F5F3EF] overflow-hidden rounded-[2px]">
+                              <img
+                                src={WALL_GALLERY_PHOTOS.balancedFiveLiving}
+                                alt="Wall Collage Collections"
+                                className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
+                              />
+                            </div>
+                            <div className="mt-2.5 flex items-center justify-between">
+                              <span className="text-xs font-medium text-[#171717]">
+                                Signature Wall Collages
+                              </span>
+                              <ArrowUpRight size={14} className="text-[#777777] group-hover:text-[#171717]" />
+                            </div>
+                          </Link>
+
+                          <Link
+                            to="/custom-frames"
+                            onClick={() => setMegaOpen(false)}
+                            className="group block"
+                          >
+                            <div className="aspect-[16/10] bg-[#F5F3EF] overflow-hidden rounded-[2px]">
+                              <img
+                                src={WALL_GALLERY_PHOTOS.classicTrioMusic}
+                                alt="Custom Photo Frames"
+                                className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
+                              />
+                            </div>
+                            <div className="mt-2.5 flex items-center justify-between">
+                              <span className="text-xs font-medium text-[#171717]">
+                                Made-to-Measure Framing
+                              </span>
+                              <ArrowUpRight size={14} className="text-[#777777] group-hover:text-[#171717]" />
+                            </div>
+                          </Link>
+                        </div>
                       </div>
-                      {THEME_DROPDOWN_LINKS.map((item) => (
-                        <Link
-                          key={item.to}
-                          to={item.to}
-                          onClick={() => setShopOpen(false)}
-                          className="block px-5 py-2 text-xs font-medium text-[#2A1810] hover:bg-[#F3EDE3] hover:text-[#A87B34] transition-colors"
-                        >
-                          {item.label}
-                        </Link>
-                      ))}
                     </motion.div>
                   )}
                 </AnimatePresence>
               </div>
 
               <Link
+                to="/products"
+                className="text-xs font-medium uppercase tracking-[0.16em] text-[#171717] hover:text-[#B69A78] transition-colors whitespace-nowrap"
+              >
+                Frames
+              </Link>
+
+              <Link
+                to="/gallery-walls"
+                className="text-xs font-medium uppercase tracking-[0.16em] text-[#171717] hover:text-[#B69A78] transition-colors whitespace-nowrap"
+              >
+                Wall Collage
+              </Link>
+
+              <Link
                 to="/custom-frames"
-                className="text-[13px] font-medium tracking-wide text-[#3D2518] hover:text-[#A87B34] transition-colors whitespace-nowrap"
+                className="text-xs font-medium uppercase tracking-[0.16em] text-[#171717] hover:text-[#B69A78] transition-colors whitespace-nowrap"
               >
                 Custom Frames
               </Link>
 
               <Link
-                to="/gallery-walls"
-                className="text-[13px] font-medium tracking-wide text-[#3D2518] hover:text-[#A87B34] transition-colors whitespace-nowrap"
-              >
-                Gallery Wall
-              </Link>
-
-              <Link
                 to="/about"
-                className="text-[13px] font-medium tracking-wide text-[#3D2518] hover:text-[#A87B34] transition-colors whitespace-nowrap"
+                className="text-xs font-medium uppercase tracking-[0.16em] text-[#171717] hover:text-[#B69A78] transition-colors whitespace-nowrap"
               >
-                About Us
-              </Link>
-
-              <Link
-                to="/contact"
-                className="text-[13px] font-medium tracking-wide text-[#3D2518] hover:text-[#A87B34] transition-colors whitespace-nowrap"
-              >
-                Contact
+                About
               </Link>
             </nav>
 
-            {/* Right Utility Icons: Search, Wishlist, Account, Cart */}
-            <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+            {/* Right Utility Icons */}
+            <div className="flex items-center gap-2 sm:gap-4 shrink-0">
               <button
                 type="button"
                 onClick={() => setSearchOpen(!searchOpen)}
-                aria-label="Search Frames"
-                className="p-2.5 text-[#2A1810] hover:text-[#A87B34] transition-colors"
+                aria-label="Search"
+                className="hidden lg:inline-flex p-1.5 text-[#171717] hover:text-[#B69A78] transition-colors"
               >
-                <Search size={19} />
+                <Search size={18} strokeWidth={1.6} />
               </button>
+
+              <Link
+                to="/account"
+                aria-label={user ? `Account (${user.name})` : 'Account'}
+                className="hidden lg:inline-flex p-1.5 text-[#171717] hover:text-[#B69A78] transition-colors"
+              >
+                <User size={18} strokeWidth={1.6} />
+              </Link>
 
               <Link
                 to="/wishlist"
                 aria-label="Wishlist"
-                className="relative p-2.5 text-[#2A1810] hover:text-[#A87B34] transition-colors"
+                className="hidden lg:inline-flex relative p-1.5 text-[#171717] hover:text-[#B69A78] transition-colors"
               >
-                <Heart size={19} />
+                <Heart size={18} strokeWidth={1.6} />
                 {wishlistCount > 0 && (
-                  <span className="absolute top-1 right-1 min-w-[16px] h-[16px] px-1 bg-[#C69749] text-white text-[9px] font-bold rounded-full flex items-center justify-center">
+                  <span className="absolute -top-0.5 -right-0.5 min-w-[15px] h-[15px] px-1 bg-[#171717] text-white text-[9px] font-medium rounded-[2px] flex items-center justify-center">
                     {wishlistCount}
                   </span>
                 )}
               </Link>
 
-              <Link
-                to="/account"
-                aria-label={user ? `Account (${user.name})` : 'Sign In'}
-                className="p-2.5 text-[#2A1810] hover:text-[#A87B34] transition-colors"
-              >
-                <User size={19} />
-              </Link>
-
               <button
                 type="button"
                 onClick={() => setIsOpen(true)}
-                aria-label="Shopping Cart"
-                className="relative p-2.5 text-[#2A1810] hover:text-[#A87B34] transition-colors"
+                aria-label="Shopping Bag"
+                className="relative p-1.5 text-[#171717] hover:text-[#B69A78] transition-colors flex items-center gap-1"
               >
-                <ShoppingBag size={19} />
+                <ShoppingBag size={18} strokeWidth={1.6} />
                 {totalItems > 0 && (
-                  <span className="absolute top-1 right-1 min-w-[17px] h-[17px] px-1 bg-[#2A1810] text-[#DFB871] text-[10px] font-bold rounded-full flex items-center justify-center">
+                  <span className="min-w-[16px] h-[16px] px-1 bg-[#171717] text-white text-[9px] font-medium rounded-[2px] flex items-center justify-center">
                     {totalItems}
                   </span>
                 )}
@@ -227,29 +317,32 @@ const Navbar = () => {
           </div>
         </div>
 
-        {/* Search Drawer */}
+        {/* Desktop Editorial Search Bar */}
         <AnimatePresence>
           {searchOpen && (
             <motion.div
               initial={{ height: 0, opacity: 0 }}
               animate={{ height: 'auto', opacity: 1 }}
               exit={{ height: 0, opacity: 0 }}
-              className="border-t border-[#E5DCCD] bg-white overflow-hidden"
+              className="border-t border-[#E9E5DF] bg-[#FFFFFF] overflow-hidden"
             >
-              <div className="container mx-auto px-4 py-4">
-                <form onSubmit={handleSearchSubmit} className="relative max-w-xl mx-auto flex items-center">
-                  <Search size={17} className="absolute left-3.5 text-[#8C7B6B]" />
+              <div className="max-w-[1440px] mx-auto px-6 py-4">
+                <form
+                  onSubmit={handleSearchSubmit}
+                  className="max-w-2xl mx-auto flex items-center border-b border-[#171717] pb-2"
+                >
+                  <Search size={16} strokeWidth={1.6} className="text-[#777777] mr-3 shrink-0" />
                   <input
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search A3 frames, Dark Chocolate walnut, Gallery Wall sets..."
+                    placeholder="Search A3 frames, Wall Collages, Gods, or Cars..."
                     autoFocus
-                    className="w-full pl-10 pr-24 py-2.5 bg-[#FAF7F2] border border-[#D8CBB8] text-sm text-[#2A1810] placeholder:text-[#8C7B6B] focus:outline-none focus:border-[#2A1810]"
+                    className="w-full bg-transparent text-sm text-[#171717] placeholder:text-[#777777] focus:outline-none"
                   />
                   <button
                     type="submit"
-                    className="absolute right-1.5 px-4 py-1.5 bg-[#2A1810] text-[#FAF7F2] text-xs font-semibold tracking-wider uppercase"
+                    className="text-xs font-medium uppercase tracking-[0.16em] text-[#171717] hover:text-[#B69A78] pl-4 shrink-0"
                   >
                     Search
                   </button>
@@ -258,86 +351,109 @@ const Navbar = () => {
             </motion.div>
           )}
         </AnimatePresence>
+      </header>
 
-        {/* Mobile Menu Drawer */}
-        <AnimatePresence>
-          {mobileOpen && (
-            <motion.div
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: 'auto', opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
-              className="lg:hidden border-t border-[#E5DCCD] bg-[#FAF7F2] overflow-hidden"
-            >
-              <div className="px-6 py-5 space-y-3">
-                <Link
-                  to="/"
+      {/* Full-Screen Mobile Navigation Drawer */}
+      <AnimatePresence>
+        {mobileOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.22 }}
+            className="fixed inset-0 z-50 bg-[#F5F3EF] flex flex-col justify-between overflow-y-auto lg:hidden"
+          >
+            <div>
+              {/* Drawer Header */}
+              <div className="flex items-center justify-between px-5 h-16 border-b border-[#E9E5DF]">
+                <span className="text-xs uppercase tracking-[0.22em] text-[#777777]">Menu</span>
+                <span className="text-base font-semibold tracking-[0.26em] text-[#171717] uppercase">
+                  WALLORA
+                </span>
+                <button
+                  type="button"
                   onClick={() => setMobileOpen(false)}
-                  className="block py-1.5 text-sm font-semibold text-[#2A1810]"
+                  aria-label="Close Menu"
+                  className="p-1.5 text-[#171717]"
                 >
-                  Home
+                  <X size={20} strokeWidth={1.6} />
+                </button>
+              </div>
+
+              {/* Search inside Drawer */}
+              <div className="px-6 py-5 border-b border-[#E9E5DF]">
+                <form
+                  onSubmit={handleSearchSubmit}
+                  className="flex items-center border-b border-[#171717] pb-2"
+                >
+                  <Search size={16} strokeWidth={1.6} className="text-[#777777] mr-3" />
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Search frames or collections..."
+                    className="w-full bg-transparent text-sm text-[#171717] placeholder:text-[#777777] focus:outline-none"
+                  />
+                </form>
+              </div>
+
+              {/* Oversized Minimal Navigation Links */}
+              <nav className="px-6 py-8 space-y-5">
+                {[
+                  { label: 'Home', to: '/' },
+                  { label: 'Shop All', to: '/shop' },
+                  { label: 'Framed Artworks', to: '/products' },
+                  { label: 'Wall Collages', to: '/gallery-walls' },
+                  { label: 'Custom Frames', to: '/custom-frames' },
+                  { label: 'About WALLORA', to: '/about' },
+                ].map((link) => (
+                  <Link
+                    key={link.to}
+                    to={link.to}
+                    onClick={() => setMobileOpen(false)}
+                    className="flex items-center justify-between text-2xl font-medium tracking-tight text-[#171717] hover:text-[#B69A78] transition-colors"
+                  >
+                    <span>{link.label}</span>
+                    <ArrowUpRight size={18} strokeWidth={1.4} className="text-[#777777]" />
+                  </Link>
+                ))}
+              </nav>
+
+              {/* Secondary Utility Row */}
+              <div className="px-6 py-4 border-t border-[#E9E5DF] grid grid-cols-2 gap-4">
+                <Link
+                  to="/account"
+                  onClick={() => setMobileOpen(false)}
+                  className="flex items-center gap-2 text-xs uppercase tracking-[0.16em] text-[#171717]"
+                >
+                  <User size={15} strokeWidth={1.6} />
+                  <span>{user ? user.name : 'Account'}</span>
                 </Link>
                 <Link
-                  to="/shop"
+                  to="/wishlist"
                   onClick={() => setMobileOpen(false)}
-                  className="block py-1.5 text-sm font-semibold text-[#2A1810]"
+                  className="flex items-center gap-2 text-xs uppercase tracking-[0.16em] text-[#171717]"
                 >
-                  Shop Frames
-                </Link>
-                <div className="pl-3 space-y-1.5 border-l border-[#D8CBB8]">
-                  {SHOP_DROPDOWN_LINKS.slice(1).map((item) => (
-                    <Link
-                      key={item.to}
-                      to={item.to}
-                      onClick={() => setMobileOpen(false)}
-                      className="block py-1 text-xs font-medium text-[#5C4938]"
-                    >
-                      {item.label}
-                    </Link>
-                  ))}
-                  {THEME_DROPDOWN_LINKS.map((item) => (
-                    <Link
-                      key={item.to}
-                      to={item.to}
-                      onClick={() => setMobileOpen(false)}
-                      className="block py-1 text-xs font-medium text-[#A87B34]"
-                    >
-                      {item.label}
-                    </Link>
-                  ))}
-                </div>
-                <Link
-                  to="/custom-frames"
-                  onClick={() => setMobileOpen(false)}
-                  className="block py-1.5 text-sm font-semibold text-[#2A1810]"
-                >
-                  Custom Frames
-                </Link>
-                <Link
-                  to="/gallery-walls"
-                  onClick={() => setMobileOpen(false)}
-                  className="block py-1.5 text-sm font-semibold text-[#2A1810]"
-                >
-                  Gallery Wall Collections
-                </Link>
-                <Link
-                  to="/about"
-                  onClick={() => setMobileOpen(false)}
-                  className="block py-1.5 text-sm font-semibold text-[#2A1810]"
-                >
-                  About Us
-                </Link>
-                <Link
-                  to="/contact"
-                  onClick={() => setMobileOpen(false)}
-                  className="block py-1.5 text-sm font-semibold text-[#2A1810]"
-                >
-                  Contact
+                  <Heart size={15} strokeWidth={1.6} />
+                  <span>Wishlist ({wishlistCount})</span>
                 </Link>
               </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </header>
+            </div>
+
+            <div className="px-6 py-6 border-t border-[#E9E5DF] flex items-center justify-between text-xs text-[#777777]">
+              <span>Turn Your Walls Into Art.</span>
+              <a
+                href={INSTAGRAM_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="uppercase tracking-[0.18em] text-[#171717]"
+              >
+                @WALLORA
+              </a>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </>
   );
 };

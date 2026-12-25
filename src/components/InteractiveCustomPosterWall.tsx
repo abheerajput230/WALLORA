@@ -312,7 +312,7 @@ export const InteractiveCustomPosterWall = ({
       case 'afternoon-sun':
         return '#EFE8DE';
       case 'fairy-lights':
-        return '#EDE4D6';
+        return '#E5E5E5';
       case 'warm-cream':
         return '#FAF6EF';
       case 'dark-ambient':
@@ -361,7 +361,7 @@ export const InteractiveCustomPosterWall = ({
             ? 'w-36 sm:w-52 md:w-64 aspect-[3/4] z-20 shadow-2xl'
             : 'w-16 sm:w-20 md:w-24 aspect-[3/4] shadow-md'
         } ${isDragOver ? 'ring-4 ring-emerald-400 z-50 scale-105 shadow-2xl' : ''} ${
-          isSwapSource ? 'ring-4 ring-amber-500 z-50 animate-pulse' : ''
+          isSwapSource ? 'ring-4 ring-neutral-900 z-50 animate-pulse' : ''
         } ${extraClass}`}
       >
         {/* Wall Tape at Top */}
@@ -389,7 +389,7 @@ export const InteractiveCustomPosterWall = ({
             isDragOver
               ? 'border-emerald-400'
               : isBigHero
-              ? 'border-amber-400 ring-2 ring-amber-400/40'
+              ? 'border-neutral-900 ring-2 ring-neutral-900/40'
               : 'border-neutral-300'
           }`}
         >
@@ -403,8 +403,8 @@ export const InteractiveCustomPosterWall = ({
 
           {/* Big Hero Badge */}
           {isBigHero && (
-            <div className="absolute top-2 left-2 bg-neutral-950/90 text-amber-300 text-[9px] sm:text-[10px] font-black uppercase px-2 py-0.5 rounded shadow flex items-center gap-1 z-10 pointer-events-none">
-              <Sparkles size={11} className="text-amber-400" />
+            <div className="absolute top-2 left-2 bg-neutral-950/90 text-white text-[9px] sm:text-[10px] font-black uppercase px-2 py-0.5 rounded shadow flex items-center gap-1 z-10 pointer-events-none">
+              <Sparkles size={11} className="text-neutral-300" />
               <span>Hero Centerpiece</span>
             </div>
           )}
@@ -424,9 +424,9 @@ export const InteractiveCustomPosterWall = ({
 
           {/* Swap mode source indicator */}
           {isSwapSource && (
-            <div className="absolute inset-0 bg-amber-950/75 flex flex-col items-center justify-center p-2 text-white text-center z-30 pointer-events-none">
-              <ArrowLeftRight size={22} className="text-amber-300 mb-1 animate-spin-slow" />
-              <span className="text-[11px] font-black uppercase tracking-wider text-amber-300">
+            <div className="absolute inset-0 bg-neutral-950/75 flex flex-col items-center justify-center p-2 text-white text-center z-30 pointer-events-none">
+              <ArrowLeftRight size={22} className="text-white mb-1 animate-spin-slow" />
+              <span className="text-[11px] font-black uppercase tracking-wider text-white">
                 Selected for Swap
               </span>
               <span className="text-[9px] text-neutral-200 mt-0.5">
@@ -439,7 +439,7 @@ export const InteractiveCustomPosterWall = ({
           {!isDragOver && !isSwapSource && (
             <div className="absolute inset-0 bg-neutral-950/80 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-between p-2 text-white text-center z-20">
               {/* Drag indicator at top */}
-              <div className="flex items-center gap-1 text-[9px] text-amber-300 font-bold uppercase tracking-wider pointer-events-none">
+              <div className="flex items-center gap-1 text-[9px] text-white font-bold uppercase tracking-wider pointer-events-none">
                 <Move size={11} />
                 <span>Drag to Move</span>
               </div>
@@ -478,7 +478,7 @@ export const InteractiveCustomPosterWall = ({
                     e.stopPropagation();
                     setReplacingIndex(idx);
                   }}
-                  className="px-2 py-1 rounded bg-amber-500 hover:bg-amber-400 text-neutral-950 text-[10px] font-black uppercase flex items-center gap-1 transition-colors"
+                  className="px-2 py-1 rounded bg-neutral-900 hover:bg-neutral-900 text-neutral-950 text-[10px] font-black uppercase flex items-center gap-1 transition-colors"
                   title="Replace with another poster from library"
                 >
                   <RefreshCw size={11} />
@@ -492,7 +492,7 @@ export const InteractiveCustomPosterWall = ({
                     e.stopPropagation();
                     setSwapSourceIndex(idx);
                   }}
-                  className="p-1 rounded bg-neutral-800 hover:bg-amber-600 text-neutral-300 hover:text-white transition-colors"
+                  className="p-1 rounded bg-neutral-800 hover:bg-neutral-900 text-neutral-300 hover:text-white transition-colors"
                   title="Swap with another poster"
                 >
                   <ArrowLeftRight size={13} />
@@ -521,7 +521,7 @@ export const InteractiveCustomPosterWall = ({
   };
 
   return (
-    <div className="rounded-3xl border-2 border-amber-600/30 bg-white shadow-xl overflow-hidden">
+    <div className="rounded-3xl border-2 border-neutral-900/30 bg-white shadow-xl overflow-hidden">
       {/* =========================================================================
           1. TOP INTERACTIVE TOOLBAR (Count 1-40 Slider, Shuffle, Shapes, Ambience)
           ========================================================================= */}
@@ -529,8 +529,8 @@ export const InteractiveCustomPosterWall = ({
         {/* Title & Quick Actions */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div>
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-bold uppercase tracking-wider mb-1">
-              <Sparkles size={12} className="text-amber-700" />
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-neutral-100 text-neutral-900 text-[10px] font-bold uppercase tracking-wider mb-1">
+              <Sparkles size={12} className="text-neutral-700" />
               <span>Full Creative Freedom • Drag & Drop to Shift</span>
             </div>
             <h2 className="font-display text-xl sm:text-2xl font-bold text-neutral-900 tracking-tight">
@@ -556,7 +556,7 @@ export const InteractiveCustomPosterWall = ({
         </div>
 
         {/* 2. NUMBER OF POSTERS SLIDER (1 to 40) - Directly requested by User! */}
-        <div className="bg-[#FAF8F5] p-3.5 sm:p-4 rounded-2xl border border-neutral-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="bg-[#FAFAFA] p-3.5 sm:p-4 rounded-2xl border border-neutral-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <span className="text-xs font-bold text-neutral-900 whitespace-nowrap">
               Posters on Wall:
@@ -592,7 +592,7 @@ export const InteractiveCustomPosterWall = ({
                 onClick={() => handleSliderChange(cnt)}
                 className={`py-1 px-2.5 rounded-lg text-xs font-bold transition-all ${
                   posterCount === cnt
-                    ? 'bg-amber-600 text-white shadow-xs'
+                    ? 'bg-neutral-900 text-white shadow-xs'
                     : 'bg-white text-neutral-600 hover:bg-neutral-200/60 border border-neutral-300/70'
                 }`}
               >
@@ -700,8 +700,8 @@ export const InteractiveCustomPosterWall = ({
               }
               className="py-1.5 px-3 rounded-xl border border-neutral-300 bg-white hover:bg-neutral-100 text-neutral-800 font-bold flex items-center gap-1.5 transition-colors"
             >
-              {wallAmbience === 'afternoon-sun' && <Sun size={13} className="text-amber-600" />}
-              {wallAmbience === 'fairy-lights' && <Sparkles size={13} className="text-amber-500" />}
+              {wallAmbience === 'afternoon-sun' && <Sun size={13} className="text-neutral-600" />}
+              {wallAmbience === 'fairy-lights' && <Sparkles size={13} className="text-neutral-900" />}
               <span>Vibe: {wallAmbience.replace('-', ' ')}</span>
             </button>
 
@@ -709,7 +709,7 @@ export const InteractiveCustomPosterWall = ({
               type="button"
               onClick={() => setShowAngles(!showAngles)}
               className={`py-1.5 px-2.5 rounded-xl border text-[11px] font-bold transition-colors ${
-                showAngles ? 'bg-amber-100 border-amber-300 text-amber-900' : 'bg-white border-neutral-300 text-neutral-600'
+                showAngles ? 'bg-neutral-100 border-neutral-300 text-neutral-900' : 'bg-white border-neutral-300 text-neutral-600'
               }`}
             >
               Angles: {showAngles ? 'ON' : 'OFF'}
@@ -719,7 +719,7 @@ export const InteractiveCustomPosterWall = ({
               type="button"
               onClick={() => setShowTape(!showTape)}
               className={`py-1.5 px-2.5 rounded-xl border text-[11px] font-bold transition-colors ${
-                showTape ? 'bg-amber-100 border-amber-300 text-amber-900' : 'bg-white border-neutral-300 text-neutral-600'
+                showTape ? 'bg-neutral-100 border-neutral-300 text-neutral-900' : 'bg-white border-neutral-300 text-neutral-600'
               }`}
             >
               Tape: {showTape ? 'ON' : 'OFF'}
@@ -776,7 +776,7 @@ export const InteractiveCustomPosterWall = ({
 
         {/* Active Tap Swap Banner (When user clicks Swap on a poster) */}
         {swapSourceIndex !== null && (
-          <div className="relative z-30 mb-3 bg-amber-500 text-neutral-950 px-4 py-2.5 rounded-2xl flex items-center justify-between shadow-xl border border-amber-600 animate-pulse">
+          <div className="relative z-30 mb-3 bg-neutral-900 text-neutral-950 px-4 py-2.5 rounded-2xl flex items-center justify-between shadow-xl border border-neutral-900 animate-pulse">
             <div className="flex items-center gap-2 text-xs font-bold">
               <ArrowLeftRight size={16} />
               <span>
@@ -796,7 +796,7 @@ export const InteractiveCustomPosterWall = ({
         {/* Instructions banner on canvas */}
         <div className="relative z-20 text-center mb-3">
           <span className="px-3.5 py-1.5 rounded-full bg-neutral-900/85 backdrop-blur-md text-white text-[11px] font-bold shadow-md inline-flex items-center gap-2">
-            <Move size={13} className="text-amber-400" />
+            <Move size={13} className="text-neutral-300" />
             <span>
               <strong>Drag & Drop</strong> any poster to swap positions • Or click <strong>Replace</strong> to choose from library!
             </span>
@@ -1001,7 +1001,7 @@ export const InteractiveCustomPosterWall = ({
       <div className="bg-neutral-950 text-white p-4 sm:p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <span className="px-2.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-bold uppercase tracking-wider">
+            <span className="px-2.5 py-0.5 rounded bg-neutral-900/20 text-white text-[10px] font-bold uppercase tracking-wider">
               Custom {posterCount}-Poster Wall Kit
             </span>
             <span className="text-xs text-neutral-400">
@@ -1009,7 +1009,7 @@ export const InteractiveCustomPosterWall = ({
             </span>
           </div>
           <div className="flex items-baseline gap-2.5 mt-1">
-            <span className="text-2xl sm:text-3xl font-extrabold text-amber-400">
+            <span className="text-2xl sm:text-3xl font-extrabold text-neutral-300">
               ₹{pricing.price}
             </span>
             <span className="text-sm text-neutral-400 line-through">
@@ -1035,7 +1035,7 @@ export const InteractiveCustomPosterWall = ({
           <button
             type="button"
             onClick={handleAddToCart}
-            className="flex-1 sm:flex-none py-3 px-5 bg-amber-500 hover:bg-amber-400 text-neutral-950 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 shadow-md transition-colors active:scale-95"
+            className="flex-1 sm:flex-none py-3 px-5 bg-neutral-900 hover:bg-neutral-900 text-neutral-950 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 shadow-md transition-colors active:scale-95"
           >
             <ShoppingBag size={16} />
             <span>{kitAddedToast ? 'Added to Cart ✓' : 'Add Kit to Cart'}</span>
@@ -1127,7 +1127,7 @@ export const InteractiveCustomPosterWall = ({
                     <img src={poster.imageSrc} alt={poster.title} className="w-full h-full object-cover" />
                     <div className="absolute inset-0 bg-neutral-950/65 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col justify-end p-2 text-white">
                       <span className="text-[10px] font-bold line-clamp-1">{poster.title}</span>
-                      <span className="text-[9px] text-amber-300 font-semibold mt-0.5">Select Poster ✓</span>
+                      <span className="text-[9px] text-white font-semibold mt-0.5">Select Poster ✓</span>
                     </div>
                   </div>
                 ))}

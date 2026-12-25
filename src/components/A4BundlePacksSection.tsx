@@ -81,13 +81,13 @@ export const A4BundlePacksSection = () => {
   };
 
   return (
-    <section id="a4-bundle-packs" className="py-20 bg-white border-b border-[#E8E2D8]">
+    <section id="a4-bundle-packs" className="py-20 bg-white border-b border-[#E5E5E5]">
       <div className="container mx-auto px-4 lg:px-8">
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
           <div>
-            <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-amber-800 mb-2">
-              <Sparkles size={14} className="text-amber-700" />
+            <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-neutral-900 mb-2">
+              <Sparkles size={14} className="text-neutral-700" />
               <span>Unbeatable Bulk Pricing • 100% Real Raw Posters</span>
             </div>
             <h2 className="font-display text-3xl sm:text-4xl font-bold text-neutral-900 tracking-tight">
@@ -100,7 +100,7 @@ export const A4BundlePacksSection = () => {
 
           <Link
             to="/poster-wall"
-            className="text-xs sm:text-sm font-bold text-amber-900 hover:text-amber-700 flex items-center gap-1.5 group whitespace-nowrap"
+            className="text-xs sm:text-sm font-bold text-neutral-900 hover:text-neutral-700 flex items-center gap-1.5 group whitespace-nowrap"
           >
             <span>Live 1–40 Wall Visualizer</span>
             <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
@@ -115,7 +115,7 @@ export const A4BundlePacksSection = () => {
             className={`py-2 px-4 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
               selectedFilter === 'all'
                 ? 'bg-neutral-950 text-white shadow-sm'
-                : 'bg-[#FAF8F5] text-neutral-700 hover:bg-neutral-200/60 border border-neutral-300'
+                : 'bg-[#FAFAFA] text-neutral-700 hover:bg-neutral-200/60 border border-neutral-300'
             }`}
           >
             All Combinations (8 Packs)
@@ -126,7 +126,7 @@ export const A4BundlePacksSection = () => {
             className={`py-2 px-4 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
               selectedFilter === 'small'
                 ? 'bg-neutral-950 text-white shadow-sm'
-                : 'bg-[#FAF8F5] text-neutral-700 hover:bg-neutral-200/60 border border-neutral-300'
+                : 'bg-[#FAFAFA] text-neutral-700 hover:bg-neutral-200/60 border border-neutral-300'
             }`}
           >
             Starter & Desk Sets (1, 2, 5 Posters)
@@ -137,7 +137,7 @@ export const A4BundlePacksSection = () => {
             className={`py-2 px-4 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
               selectedFilter === 'collages'
                 ? 'bg-neutral-950 text-white shadow-sm'
-                : 'bg-[#FAF8F5] text-neutral-700 hover:bg-neutral-200/60 border border-neutral-300'
+                : 'bg-[#FAFAFA] text-neutral-700 hover:bg-neutral-200/60 border border-neutral-300'
             }`}
           >
             🔥 Bedroom Collages (10, 20, 25 Posters)
@@ -148,7 +148,7 @@ export const A4BundlePacksSection = () => {
             className={`py-2 px-4 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
               selectedFilter === 'mega'
                 ? 'bg-neutral-950 text-white shadow-sm'
-                : 'bg-[#FAF8F5] text-neutral-700 hover:bg-neutral-200/60 border border-neutral-300'
+                : 'bg-[#FAFAFA] text-neutral-700 hover:bg-neutral-200/60 border border-neutral-300'
             }`}
           >
             ★ Mega Wall Takeover (30, 40 Posters)
@@ -170,8 +170,8 @@ export const A4BundlePacksSection = () => {
                 transition={{ delay: Math.min(idx * 0.05, 0.3) }}
                 className={`relative rounded-3xl p-6 flex flex-col justify-between transition-all duration-300 ${
                   pack.popular || pack.bestValue
-                    ? 'bg-gradient-to-b from-[#FFFDF9] to-[#F8F3EA] border-2 border-amber-600 shadow-lg'
-                    : 'bg-[#FAF8F5] border border-[#E8E2D8] hover:border-neutral-400 hover:shadow-md'
+                    ? 'bg-gradient-to-b from-[#FFFDF9] to-[#F8F3EA] border-2 border-neutral-900 shadow-lg'
+                    : 'bg-[#FAFAFA] border border-[#E5E5E5] hover:border-neutral-400 hover:shadow-md'
                 }`}
               >
                 {/* Top Badge */}
@@ -180,11 +180,11 @@ export const A4BundlePacksSection = () => {
                     <span
                       className={`px-3 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider shadow-sm flex items-center gap-1 ${
                         pack.popular || pack.bestValue
-                          ? 'bg-amber-600 text-white'
+                          ? 'bg-neutral-900 text-white'
                           : 'bg-neutral-900 text-white'
                       }`}
                     >
-                      {pack.popular && <Flame size={12} className="fill-amber-300 text-amber-300" />}
+                      {pack.popular && <Flame size={12} className="fill-amber-300 text-white" />}
                       {pack.badge}
                     </span>
                   </div>
@@ -205,12 +205,12 @@ export const A4BundlePacksSection = () => {
                   <h3 className="font-display text-xl sm:text-2xl font-bold text-neutral-900 mb-1">
                     {pack.name}
                   </h3>
-                  <p className="text-xs font-medium text-amber-900 mb-4">
+                  <p className="text-xs font-medium text-neutral-900 mb-4">
                     {pack.tagline}
                   </p>
 
                   {/* Pricing Box */}
-                  <div className="py-4 px-4 rounded-2xl bg-white border border-[#E8E2D8] mb-4 shadow-sm">
+                  <div className="py-4 px-4 rounded-2xl bg-white border border-[#E5E5E5] mb-4 shadow-sm">
                     <div className="flex items-baseline justify-between">
                       <div className="flex items-baseline gap-2">
                         <span className="text-2xl sm:text-3xl font-extrabold text-neutral-950">
@@ -250,14 +250,14 @@ export const A4BundlePacksSection = () => {
                       <span>Mix any images from raw poster catalog</span>
                     </div>
                     <div className="flex items-start gap-2">
-                      <Truck size={14} className="text-amber-800 shrink-0 mt-0.5" />
+                      <Truck size={14} className="text-neutral-900 shrink-0 mt-0.5" />
                       <span className="font-semibold text-neutral-800">{pack.courierText}</span>
                     </div>
                   </div>
                 </div>
 
                 {/* Actions */}
-                <div className="space-y-2 pt-2 border-t border-[#E8E2D8]">
+                <div className="space-y-2 pt-2 border-t border-[#E5E5E5]">
                   <button
                     type="button"
                     onClick={(e) => handleAddToCart(pack, e)}
@@ -293,7 +293,7 @@ export const A4BundlePacksSection = () => {
         {/* Bottom Callout Banner */}
         <div className="mt-14 p-6 sm:p-8 rounded-3xl bg-neutral-900 text-white flex flex-col md:flex-row items-center justify-between gap-6 shadow-xl">
           <div className="space-y-1 text-center md:text-left">
-            <span className="text-[10px] font-bold uppercase tracking-widest text-amber-400">
+            <span className="text-[10px] font-bold uppercase tracking-widest text-neutral-300">
               Interactive 3D Collage Visualizer
             </span>
             <h3 className="font-display text-xl sm:text-2xl font-bold">
@@ -306,7 +306,7 @@ export const A4BundlePacksSection = () => {
 
           <Link
             to="/poster-wall"
-            className="py-3 px-6 bg-amber-500 hover:bg-amber-400 text-neutral-950 font-bold rounded-xl text-xs sm:text-sm transition-all whitespace-nowrap flex items-center gap-2 shadow-md active:scale-95"
+            className="py-3 px-6 bg-neutral-900 hover:bg-neutral-900 text-neutral-950 font-bold rounded-xl text-xs sm:text-sm transition-all whitespace-nowrap flex items-center gap-2 shadow-md active:scale-95"
           >
             <span>Open Interactive Poster Wall</span>
             <ArrowRight size={16} />

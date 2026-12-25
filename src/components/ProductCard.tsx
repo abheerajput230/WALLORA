@@ -1,9 +1,10 @@
 import { useState, useEffect } from 'react';
-import { Heart, ShoppingCart, MessageCircle, ArrowRight, Check, Sparkles } from 'lucide-react';
+import { Heart, ShoppingCart, MessageCircle, ArrowRight, Check } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
   Product,
+  PosterSize,
   generateProductWhatsAppUrl,
   calculatePrice,
   calculateOriginalPrice,
@@ -11,12 +12,20 @@ import {
 import { useCart } from '@/context/CartContext';
 import RealisticFrame from '@/components/RealisticFrame';
 
+const CARD_SIZE_SCALE: Record<PosterSize, { widthClass: string; aspect: string }> = {
+  'A4': { widthClass: 'w-[76%]', aspect: 'aspect-[21/30]' },
+  'A3': { widthClass: 'w-[84%]', aspect: 'aspect-[30/42]' },
+  '12 × 18': { widthClass: 'w-[90%]', aspect: 'aspect-[2/3]' },
+  '18 × 24': { widthClass: 'w-[98%]', aspect: 'aspect-[3/4]' },
+};
+
 export interface ProductCardProps {
   product: Product;
   index?: number;
   framed?: boolean;
   frameColor?: 'black' | 'wood' | 'white' | 'gold';
   withMat?: boolean;
+  size?: PosterSize;
 }
 
 const ProductCard = ({
@@ -25,6 +34,7 @@ const ProductCard = ({
   framed = false,
   frameColor = 'black',
   withMat = false,
+  size = 'A4',
 }: ProductCardProps) => {
   const { addItem } = useCart();
   const [liked, setLiked] = useState(false);
@@ -51,9 +61,14 @@ const ProductCard = ({
     }
   };
 
-  const framedUnitPrice = calculatePrice('A4', true, withMat);
-  const framedOriginalPrice = calculateOriginalPrice('A4', true, withMat);
-  const detailUrl = `/product/${product.id}${framed && withMat ? '?mat=1' : ''}`;
+  const framedUnitPrice = calculatePrice(size, true, withMat);
+  const framedOriginalPrice = calculateOriginalPrice(size, true, withMat);
+  const sizeScale = CARD_SIZE_SCALE[size] || CARD_SIZE_SCALE['A4'];
+  const detailParams = new URLSearchParams();
+  if (size !== 'A4') detailParams.set('size', size);
+  if (framed && withMat) detailParams.set('mat', '1');
+  const detailQuery = detailParams.toString();
+  const detailUrl = `/product/${product.id}${detailQuery ? `?${detailQuery}` : ''}`;
 
   const handleQuickAdd = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -62,15 +77,15 @@ const ProductCard = ({
     if (framed) {
       addItem(
         product,
-        'A4',
+        size,
         true,
         getFrameName(localFrameColor),
         1,
         framedUnitPrice,
-        withMat ? 'Passe-Partout Mat (+₹100)' : undefined
+        withMat ? `${size} + Passe-Partout Mat (+₹100)` : undefined
       );
     } else {
-      addItem(product, 'A4', false, undefined, 1);
+      addItem(product, size, false, undefined, 1);
     }
 
     setAddedToast(true);
@@ -81,7 +96,7 @@ const ProductCard = ({
     e.preventDefault();
     e.stopPropagation();
     const frameName = getFrameName(localFrameColor);
-    const url = generateProductWhatsAppUrl(product, 'A4', framed, frameName, 1, withMat);
+    const url = generateProductWhatsAppUrl(product, size, framed, frameName, 1, withMat);
     window.open(url, '_blank', 'noopener,noreferrer');
   };
 
@@ -91,7 +106,7 @@ const ProductCard = ({
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
       transition={{ delay: Math.min(index * 0.05, 0.3), duration: 0.35 }}
-      className="group flex flex-col bg-white rounded-2xl overflow-hidden border border-[#E8E2D8] shadow-[0_2px_12px_rgba(0,0,0,0.04)] hover:shadow-[0_12px_30px_rgba(0,0,0,0.08)] transition-all duration-300"
+      className="group flex flex-col bg-white rounded-2xl overflow-hidden border border-[#E9E5DF] shadow-[0_2px_12px_rgba(0,0,0,0.04)] hover:shadow-[0_12px_30px_rgba(0,0,0,0.08)] transition-all duration-300"
     >
       {/* =========================================================================
           TOP IMAGE CONTAINER: FRAMED PRESENTATION (When framed=true)
@@ -99,38 +114,27 @@ const ProductCard = ({
       {framed ? (
         <Link
           to={detailUrl}
-          className="relative p-4 sm:p-5 bg-gradient-to-b from-[#F8F5F0] via-[#F2EDE4] to-[#ECE5D8] flex items-center justify-center overflow-hidden block group/frame border-b border-[#E8E2D8]/60"
+          className="relative p-3 sm:p-4 bg-[#F5F3EF] flex items-center justify-center overflow-hidden block group/frame border-b border-[#E9E5DF]/60"
         >
-          {/* 3D Realistic Wood Gallery Frame */}
-          <div className="w-full flex items-center justify-center py-2">
-            <RealisticFrame
-              imageSrc={product.image}
-              alt={product.title}
-              frameColor={localFrameColor}
-              aspectRatio="aspect-[3/4]"
-              withMat={withMat}
-              showGlassReflection={true}
-              showWallShadow={true}
-              className="w-full max-w-[230px] transform group-hover/frame:scale-[1.025] transition-transform duration-300"
-            />
+          {/* 3D Realistic Wood Gallery Frame Scaled Visually by Size */}
+          <div className="w-full h-[310px] sm:h-[340px] flex items-center justify-center">
+            <div className={`${sizeScale.widthClass} max-w-[270px] transition-all duration-300 ease-out flex items-center justify-center`}>
+              <RealisticFrame
+                imageSrc={product.image}
+                alt={product.title}
+                frameColor={localFrameColor}
+                aspectRatio={sizeScale.aspect}
+                withMat={withMat}
+                showGlassReflection={true}
+                showWallShadow={true}
+                className="w-full transform group-hover/frame:scale-[1.025] transition-transform duration-300"
+              />
+            </div>
           </div>
 
-          {/* Badges on Top-Left */}
-          <div className="absolute top-3 left-3 flex flex-col gap-1.5 z-20">
-            <span className="px-2.5 py-0.5 bg-neutral-950/90 text-white text-[10px] font-bold tracking-wider uppercase rounded-full shadow-md flex items-center gap-1">
-              <Sparkles size={11} className="text-amber-400" />
-              Framed Art
-            </span>
-            {product.isBestSeller && (
-              <span className="px-2 py-0.5 bg-amber-500 text-neutral-950 text-[10px] font-bold tracking-wider uppercase rounded-full shadow-sm">
-                Best Seller
-              </span>
-            )}
-          </div>
-
-          {/* Interactive Frame Color Switcher Dots (On-Card Preview!) */}
+          {/* Interactive Frame Color Switcher Dots */}
           <div
-            className="absolute top-3 right-3 z-20 flex items-center gap-1 bg-white/90 backdrop-blur-md p-1 rounded-full shadow-md border border-neutral-200/80"
+            className="absolute top-2.5 right-2.5 z-20 flex items-center gap-1 bg-white/90 backdrop-blur-md p-1 rounded-full shadow-sm border border-neutral-200/80"
             onClick={e => {
               e.preventDefault();
               e.stopPropagation();
@@ -140,28 +144,28 @@ const ProductCard = ({
               type="button"
               title="Classic Matte Black Frame"
               onClick={() => setLocalFrameColor('black')}
-              className={`w-3.5 h-3.5 rounded-full bg-neutral-950 transition-all ${localFrameColor === 'black' ? 'ring-2 ring-amber-500 scale-110' : 'opacity-70 hover:opacity-100'
+              className={`w-3.5 h-3.5 rounded-full bg-neutral-950 transition-all ${localFrameColor === 'black' ? 'ring-2 ring-neutral-900 scale-110' : 'opacity-70 hover:opacity-100'
                 }`}
             />
             <button
               type="button"
               title="Natural Warm Oak Wood Frame"
               onClick={() => setLocalFrameColor('wood')}
-              className={`w-3.5 h-3.5 rounded-full bg-[#875c34] transition-all ${localFrameColor === 'wood' ? 'ring-2 ring-amber-500 scale-110' : 'opacity-70 hover:opacity-100'
+              className={`w-3.5 h-3.5 rounded-full bg-[#875c34] transition-all ${localFrameColor === 'wood' ? 'ring-2 ring-neutral-900 scale-110' : 'opacity-70 hover:opacity-100'
                 }`}
             />
             <button
               type="button"
               title="Studio White Frame"
               onClick={() => setLocalFrameColor('white')}
-              className={`w-3.5 h-3.5 rounded-full bg-white border border-neutral-300 transition-all ${localFrameColor === 'white' ? 'ring-2 ring-amber-500 scale-110' : 'opacity-70 hover:opacity-100'
+              className={`w-3.5 h-3.5 rounded-full bg-white border border-neutral-300 transition-all ${localFrameColor === 'white' ? 'ring-2 ring-neutral-900 scale-110' : 'opacity-70 hover:opacity-100'
                 }`}
             />
             <button
               type="button"
               title="Champagne Gold Luxury Frame"
               onClick={() => setLocalFrameColor('gold')}
-              className={`w-3.5 h-3.5 rounded-full bg-[#c4994d] transition-all ${localFrameColor === 'gold' ? 'ring-2 ring-amber-500 scale-110' : 'opacity-70 hover:opacity-100'
+              className={`w-3.5 h-3.5 rounded-full bg-[#c4994d] transition-all ${localFrameColor === 'gold' ? 'ring-2 ring-neutral-900 scale-110' : 'opacity-70 hover:opacity-100'
                 }`}
             />
           </div>
@@ -206,7 +210,7 @@ const ProductCard = ({
               </span>
             )}
             {product.isNew && (
-              <span className="px-2.5 py-1 bg-amber-600 text-white text-[10px] font-bold tracking-wider uppercase rounded-md shadow-sm">
+              <span className="px-2.5 py-1 bg-neutral-900 text-white text-[10px] font-bold tracking-wider uppercase rounded-md shadow-sm">
                 New Drop
               </span>
             )}
@@ -248,67 +252,42 @@ const ProductCard = ({
       )}
 
       {/* =========================================================================
-          PRODUCT INFORMATION & PRICING
+          MINIMAL CARD FOOTER (Only Essential Info)
           ========================================================================= */}
-      <div className="p-4 sm:p-4.5 flex flex-col flex-1 justify-between bg-white">
-        <div>
-          <Link to={detailUrl} className="block">
-
-            <div className="flex items-center justify-between text-xs text-neutral-500 mb-1">
-              <span className="font-semibold text-amber-800 uppercase tracking-wider text-[11px]">
-                {product.category}
-              </span>
-              <span className="flex items-center gap-1 font-semibold text-neutral-700 text-xs">
-                ★ {product.rating}
-              </span>
-            </div>
-          </Link>
-
-          {/* <Link to={`/product/${product.id}`} className="block"> */}
-          {/* <h3 className="font-display text-sm sm:text-base font-bold text-neutral-900 line-clamp-1 group-hover:text-amber-800 transition-colors">
-              {product.title}
-            </h3> */}
-
-          <p className="text-xs text-neutral-500 line-clamp-1 mt-0.5">
-            {framed ? (
-              <span>
-                {getFrameName(localFrameColor)} Frame • {withMat ? 'Passe-Partout Mat (+₹100)' : 'Shatterproof Acrylic'}
-              </span>
-            ) : (
-              <span>{product.subcategory} • 300 GSM Archival Velvet Paper</span>
-            )}
+      <div className="p-3 sm:p-3.5 flex items-center justify-between gap-2 bg-white">
+        <Link to={detailUrl} className="min-w-0 flex-1">
+          <p className="text-[10px] font-bold text-neutral-900 uppercase tracking-wider truncate">
+            {product.category} • {size}
           </p>
-        </div>
-
-        {/* Pricing & Add to Cart Action */}
-        <div className="pt-3 mt-3 border-t border-[#E8E2D8] flex items-center justify-between">
-          <div>
-            <div className="flex items-baseline gap-1.5">
-              <span className="text-base sm:text-lg font-bold text-neutral-900">
-                {framed ? `₹${framedUnitPrice}` : '₹30'}
-              </span>
-              <span className="text-xs text-neutral-400 line-through">
-                {framed ? `₹${framedOriginalPrice}` : '₹99'}
-              </span>
-              <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded">
-                {framed ? '50% OFF' : '70% OFF'}
-              </span>
-            </div>
-            <p className="text-[10px] text-neutral-500">
-              {framed
-                ? withMat
-                  ? 'Solid Wood + White Mat (+₹100)'
-                  : 'Solid Wood Frame + Acrylic'
-                : 'Archival 300 GSM Print from ₹30'}
-            </p>
+          <div className="flex items-baseline gap-1.5 mt-0.5">
+            <span className="text-base font-bold text-neutral-900">
+              {framed ? `₹${framedUnitPrice}` : '₹30'}
+            </span>
+            <span className="text-xs text-neutral-400 line-through">
+              {framed ? `₹${framedOriginalPrice}` : '₹99'}
+            </span>
+            {withMat && framed && (
+              <span className="text-[10px] font-semibold text-neutral-900">+Mat</span>
+            )}
           </div>
+        </Link>
 
+        <div className="flex items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            onClick={handleQuickAdd}
+            title="Add to Cart"
+            className="px-2.5 py-1.5 bg-neutral-900 hover:bg-neutral-800 text-white rounded-lg text-xs font-semibold flex items-center gap-1 transition-colors"
+          >
+            {addedToast ? <Check size={13} className="text-emerald-400" /> : <ShoppingCart size={13} />}
+            <span>{addedToast ? 'Added' : 'Add'}</span>
+          </button>
           <Link
             to={detailUrl}
-            className="p-2 text-neutral-800 hover:text-amber-800 transition-colors"
-            title="View Details & Sizes"
+            className="p-1.5 text-neutral-700 hover:text-neutral-900 transition-colors"
+            title="Customize & Sizes"
           >
-            <ArrowRight size={16} />
+            <ArrowRight size={15} />
           </Link>
         </div>
       </div>

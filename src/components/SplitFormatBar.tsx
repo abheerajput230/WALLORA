@@ -14,7 +14,7 @@ export const SplitFormatBar = ({
       {/* 1. Header (Matching Image 3: "2,000+ DESIGNS - Shop all posters") */}
       <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
         <div>
-          <span className="text-[11px] font-black uppercase tracking-widest text-amber-800 block">
+          <span className="text-[11px] font-black uppercase tracking-widest text-neutral-900 block">
             2,000+ DESIGNS
           </span>
           <h2 className="font-display text-2xl sm:text-3xl font-bold text-neutral-900 tracking-tight">
@@ -42,10 +42,10 @@ export const SplitFormatBar = ({
               }`}
             >
               {/* Graphic Mockup Preview (Matching Image 3) */}
-              <div className="aspect-[4/3] rounded-xl bg-[#F4EFE6] border border-neutral-300/70 p-2 mb-3 flex flex-col items-center justify-center relative overflow-hidden group-hover:bg-[#ECE4D5] transition-colors">
+              <div className="aspect-[4/3] rounded-xl bg-[#F5F5F5] border border-neutral-300/70 p-2 mb-3 flex flex-col items-center justify-center relative overflow-hidden group-hover:bg-[#ECE4D5] transition-colors">
                 {/* Promo Badge at Top (e.g. BUY 5 GET 5 FREE) */}
                 {fmt.promoBadge && (
-                  <span className="absolute top-1.5 inset-x-1.5 text-center px-1.5 py-0.5 rounded bg-neutral-900 text-amber-300 text-[8px] font-black uppercase tracking-wider shadow-sm">
+                  <span className="absolute top-1.5 inset-x-1.5 text-center px-1.5 py-0.5 rounded bg-neutral-900 text-white text-[8px] font-black uppercase tracking-wider shadow-sm">
                     {fmt.promoBadge}
                   </span>
                 )}
@@ -106,7 +106,7 @@ export const SplitFormatBar = ({
 
               {/* Title & Underline (Matching Image 3) */}
               <div>
-                <h3 className="font-display font-bold text-xs sm:text-sm text-neutral-900 group-hover:text-amber-800 transition-colors">
+                <h3 className="font-display font-bold text-xs sm:text-sm text-neutral-900 group-hover:text-neutral-900 transition-colors">
                   {fmt.name}
                 </h3>
                 <div

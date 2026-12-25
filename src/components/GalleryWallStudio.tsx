@@ -44,7 +44,7 @@ export const GalleryWallStudio = () => {
   const [activeLayout, setActiveLayout] = useState<WallLayout>('quad-4');
   const [selectedFrameColor, setSelectedFrameColor] = useState<FrameFinishColor>('black');
   const [withMat, setWithMat] = useState<boolean>(true);
-  const [wallColor, setWallColor] = useState<string>('#FAF8F5');
+  const [wallColor, setWallColor] = useState<string>('#FAFAFA');
   const [furnitureBase, setFurnitureBase] = useState<FurnitureBase>('sofa');
   const [lighting, setLighting] = useState<StudioLighting>('spotlights');
   const [showGlassSheen, setShowGlassSheen] = useState<boolean>(true);
@@ -302,10 +302,10 @@ export const GalleryWallStudio = () => {
           <div className="absolute inset-0 bg-neutral-950/60 opacity-0 group-hover:opacity-100 transition-opacity rounded-[2px] p-3 flex flex-col justify-between items-center text-white text-center z-30">
             {/* Top Bar: Size Badge & Action */}
             <div className="flex items-center justify-between w-full">
-              <span className="px-2 py-0.5 rounded bg-amber-500 text-neutral-950 font-black text-[10px] uppercase shadow-xs">
+              <span className="px-2 py-0.5 rounded bg-neutral-900 text-neutral-950 font-black text-[10px] uppercase shadow-xs">
                 {slot.size || defaultSize}
               </span>
-              <span className="text-[10px] font-bold text-amber-300 flex items-center gap-1">
+              <span className="text-[10px] font-bold text-white flex items-center gap-1">
                 <RefreshCw size={11} />
                 <span>Tap to Swap</span>
               </span>
@@ -333,7 +333,7 @@ export const GalleryWallStudio = () => {
                   onClick={e => handleSlotFrameColor(slotId, color, e)}
                   title={`Switch to ${color}`}
                   className={`w-4 h-4 rounded-full transition-transform ${
-                    frameFinish === color ? 'ring-2 ring-amber-400 scale-125' : 'opacity-70 hover:opacity-100'
+                    frameFinish === color ? 'ring-2 ring-neutral-900 scale-125' : 'opacity-70 hover:opacity-100'
                   }`}
                   style={{
                     backgroundColor:
@@ -364,14 +364,14 @@ export const GalleryWallStudio = () => {
   };
 
   return (
-    <div className="bg-[#FAF8F5] py-12 lg:py-16 border-b border-[#E8E2D8]">
+    <div className="bg-[#FAFAFA] py-12 lg:py-16 border-b border-[#E5E5E5]">
       <div className="container mx-auto px-4 lg:px-8">
         {/* =========================================================================
             1. SECTION HEADER
             ========================================================================= */}
         <div className="max-w-3xl mx-auto text-center mb-8 sm:mb-10">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-bold uppercase tracking-widest mb-2">
-            <Sparkles size={14} className="text-amber-700" />
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-neutral-100 text-neutral-900 text-xs font-bold uppercase tracking-widest mb-2">
+            <Sparkles size={14} className="text-neutral-700" />
             <span>Live 3D Frame Simulator • Solid Wood Profiles</span>
           </div>
           <h2 className="font-display text-3xl sm:text-4xl md:text-5xl font-bold text-neutral-900 tracking-tight mb-3">
@@ -385,13 +385,13 @@ export const GalleryWallStudio = () => {
         {/* =========================================================================
             2. INTERACTIVE STUDIO CONTROL TOOLBAR
             ========================================================================= */}
-        <div className="max-w-5xl mx-auto mb-8 p-4 sm:p-5 rounded-3xl bg-white border border-[#E8E2D8] shadow-sm flex flex-wrap items-center justify-between gap-4 text-xs">
+        <div className="max-w-5xl mx-auto mb-8 p-4 sm:p-5 rounded-3xl bg-white border border-[#E5E5E5] shadow-sm flex flex-wrap items-center justify-between gap-4 text-xs">
           {/* 1. Layout selector */}
           <div className="flex items-center gap-2">
             <span className="font-bold text-neutral-700 uppercase tracking-wider flex items-center gap-1">
               <Layers size={14} className="text-neutral-500" /> Layout:
             </span>
-            <div className="flex gap-1.5 bg-[#FAF8F5] p-1 rounded-xl border border-neutral-200">
+            <div className="flex gap-1.5 bg-[#FAFAFA] p-1 rounded-xl border border-neutral-200">
               <button
                 type="button"
                 onClick={() => setActiveLayout('solo')}
@@ -476,7 +476,7 @@ export const GalleryWallStudio = () => {
             </span>
             <div className="flex gap-1.5 items-center">
               {[
-                { label: 'Warm Linen', code: '#FAF8F5' },
+                { label: 'Warm Linen', code: '#FAFAFA' },
                 { label: 'Afternoon Sandstone', code: '#EFE8DE' },
                 { label: 'Studio White', code: '#FFFFFF' },
                 { label: 'Sage Grey', code: '#E8ECE6' },
@@ -503,7 +503,7 @@ export const GalleryWallStudio = () => {
               onClick={() => setWithMat(!withMat)}
               className={`px-3 py-1.5 rounded-xl font-bold text-[11px] border transition-colors ${
                 withMat
-                  ? 'bg-amber-100 border-amber-300 text-amber-900 shadow-xs'
+                  ? 'bg-neutral-100 border-neutral-300 text-neutral-900 shadow-xs'
                   : 'bg-white border-neutral-200 text-neutral-600 hover:border-neutral-400'
               }`}
             >
@@ -528,7 +528,7 @@ export const GalleryWallStudio = () => {
             3. INTERACTIVE WALL SIMULATION CANVAS
             ========================================================================= */}
         <div
-          className="relative max-w-5xl mx-auto rounded-3xl p-6 sm:p-12 transition-colors duration-500 border border-[#E8E2D8] shadow-2xl min-h-[520px] flex flex-col justify-between overflow-hidden"
+          className="relative max-w-5xl mx-auto rounded-3xl p-6 sm:p-12 transition-colors duration-500 border border-[#E5E5E5] shadow-2xl min-h-[520px] flex flex-col justify-between overflow-hidden"
           style={{ backgroundColor: wallColor }}
         >
           {/* Lighting Mode 1: Gallery Spotlights Cones pointing down to paintings */}
@@ -564,7 +564,7 @@ export const GalleryWallStudio = () => {
           {/* Top Instruction Pill & Quick Lighting Toggles */}
           <div className="relative z-20 flex items-center justify-between gap-2 mb-4">
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/90 backdrop-blur-md border border-neutral-300 text-[11px] font-bold text-neutral-800 shadow-sm">
-              <Info size={13} className="text-amber-700" />
+              <Info size={13} className="text-neutral-700" />
               <span>Tap any frame to choose from 140+ posters</span>
             </div>
 
@@ -676,7 +676,7 @@ export const GalleryWallStudio = () => {
         {/* =========================================================================
             4. BOTTOM ORDER BAR: PRICE, WHATSAPP & ADD TO CART
             ========================================================================= */}
-        <div className="max-w-5xl mx-auto mt-8 p-6 sm:p-7 rounded-3xl bg-white border border-[#E8E2D8] shadow-lg flex flex-col sm:flex-row items-center justify-between gap-6">
+        <div className="max-w-5xl mx-auto mt-8 p-6 sm:p-7 rounded-3xl bg-white border border-[#E5E5E5] shadow-lg flex flex-col sm:flex-row items-center justify-between gap-6">
           <div>
             <div className="flex items-center gap-2 mb-1">
               <span className="text-xs font-bold uppercase tracking-wider text-neutral-500">
@@ -694,7 +694,7 @@ export const GalleryWallStudio = () => {
               <span className="text-sm text-neutral-400 line-through">
                 ₹{bundle.original}
               </span>
-              <span className="text-xs font-bold text-amber-800 bg-amber-50 px-2 py-0.5 rounded">
+              <span className="text-xs font-bold text-neutral-900 bg-neutral-100 px-2 py-0.5 rounded">
                 Save ₹{bundle.original - bundle.price} (Direct Factory Rate)
               </span>
             </div>
@@ -786,7 +786,7 @@ export const GalleryWallStudio = () => {
                   placeholder="Search posters by title (e.g. Porsche, Virat, Itachi, Ducati, Marvel)..."
                   value={pickerSearch}
                   onChange={e => setPickerSearch(e.target.value)}
-                  className="w-full pl-9 pr-4 py-2.5 rounded-xl border border-neutral-200 text-xs focus:outline-none focus:ring-2 focus:ring-amber-500 bg-[#FAF8F5]"
+                  className="w-full pl-9 pr-4 py-2.5 rounded-xl border border-neutral-200 text-xs focus:outline-none focus:ring-2 focus:ring-neutral-900 bg-[#FAFAFA]"
                 />
               </div>
 
@@ -810,9 +810,9 @@ export const GalleryWallStudio = () => {
             </div>
 
             {/* Custom Upload Button */}
-            <label className="flex items-center justify-center gap-2 p-3 border-2 border-dashed border-amber-300 bg-amber-50/60 rounded-2xl cursor-pointer hover:bg-amber-100/60 transition-colors shrink-0">
-              <Upload size={16} className="text-amber-800" />
-              <span className="text-xs font-bold text-amber-900">
+            <label className="flex items-center justify-center gap-2 p-3 border-2 border-dashed border-neutral-300 bg-neutral-100/60 rounded-2xl cursor-pointer hover:bg-neutral-100/60 transition-colors shrink-0">
+              <Upload size={16} className="text-neutral-900" />
+              <span className="text-xs font-bold text-neutral-900">
                 Upload Custom Image from Computer
               </span>
               <input type="file" accept="image/*" onChange={handleCustomUpload} className="hidden" />
@@ -828,7 +828,7 @@ export const GalleryWallStudio = () => {
                       key={p.id}
                       type="button"
                       onClick={() => handleSelectPhoto(p.imageSrc, p.title)}
-                      className="group p-2 rounded-2xl bg-[#FAF8F5] border border-neutral-200 hover:border-amber-600 hover:shadow-md transition-all text-left flex flex-col justify-between"
+                      className="group p-2 rounded-2xl bg-[#FAFAFA] border border-neutral-200 hover:border-neutral-900 hover:shadow-md transition-all text-left flex flex-col justify-between"
                     >
                       {/* Live Mini Frame Preview */}
                       <div className="w-full aspect-[3/4] relative overflow-hidden rounded-[2px] mb-2 shadow-xs">
@@ -847,7 +847,7 @@ export const GalleryWallStudio = () => {
                         <span className="text-[11px] font-bold text-neutral-900 block truncate leading-snug">
                           {p.title}
                         </span>
-                        <span className="text-[9px] text-amber-800 font-semibold block mt-0.5">
+                        <span className="text-[9px] text-neutral-900 font-semibold block mt-0.5">
                           {p.category}
                         </span>
                       </div>

@@ -89,16 +89,16 @@ const PosterWallPage = () => {
   }, [allRaw]);
 
   return (
-    <div className="min-h-screen bg-[#FAF8F5]">
+    <div className="min-h-screen bg-[#FAFAFA]">
       {/* =========================================================================
           1. TOP HERO HEADER & DYNAMIC CATEGORY TABS (From Folder Names!)
           ========================================================================= */}
-      <div className="border-b border-[#E8E2D8] bg-white sticky top-16 lg:top-20 z-30 shadow-sm">
+      <div className="border-b border-[#E5E5E5] bg-white sticky top-16 lg:top-20 z-30 shadow-sm">
         <div className="container mx-auto px-4 lg:px-8 py-3.5 sm:py-4">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5 mb-2.5">
             <div>
               <div className="flex items-center gap-2 mb-1">
-                <span className="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-bold uppercase tracking-wider flex items-center gap-1">
+                <span className="px-2.5 py-0.5 rounded-full bg-neutral-100 text-neutral-900 text-[10px] font-bold uppercase tracking-wider flex items-center gap-1">
                   <Sparkles size={11} /> 100% Real Raw Posters Only
                 </span>
                 <span className="text-xs text-neutral-500 font-medium hidden sm:inline">
@@ -134,7 +134,7 @@ const PosterWallPage = () => {
                 className={`py-2 px-3.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
                   selectedCategory === cat
                     ? 'bg-neutral-950 text-white shadow-sm'
-                    : 'bg-[#FAF8F5] text-neutral-700 hover:bg-neutral-200/60 border border-neutral-300/80'
+                    : 'bg-[#FAFAFA] text-neutral-700 hover:bg-neutral-200/60 border border-neutral-300/80'
                 }`}
               >
                 {cat}
@@ -148,7 +148,7 @@ const PosterWallPage = () => {
         {/* =========================================================================
             2. FORMAT SELECTOR BAR (Matching Image 3: Single, 3-Piece, 4-Piece, 8-Piece)
             ========================================================================= */}
-        {/* <section className="bg-white p-5 sm:p-7 rounded-3xl border border-[#E8E2D8] shadow-sm">
+        {/* <section className="bg-white p-5 sm:p-7 rounded-3xl border border-[#E5E5E5] shadow-sm">
           <SplitFormatBar
             selectedFormat={selectedFormat}
             onSelectFormat={fmtId => {
@@ -161,7 +161,7 @@ const PosterWallPage = () => {
         {/* =========================================================================
             3. WALL LAYOUT ARCHITECT BLUEPRINTS (Matching Image 5)
             ========================================================================= */}
-        {/* <section className="bg-white p-5 sm:p-7 rounded-3xl border border-[#E8E2D8] shadow-sm">
+        {/* <section className="bg-white p-5 sm:p-7 rounded-3xl border border-[#E5E5E5] shadow-sm">
           <WallLayoutArchitect
             selectedLayoutId={selectedLayoutPreset}
             onSelectLayout={layout => {
@@ -212,9 +212,9 @@ const PosterWallPage = () => {
             6. INDIVIDUAL DESK POSTERS WITH IN-CARD SIZE SELECTOR (Matching Image 4)
             ========================================================================= */}
         <section id="individual-posters" className="space-y-6">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 border-b border-[#E8E2D8]">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 border-b border-[#E5E5E5]">
             <div>
-              <span className="text-xs font-bold uppercase tracking-widest text-amber-800 block mb-1">
+              <span className="text-xs font-bold uppercase tracking-widest text-neutral-900 block mb-1">
                 Single Posters & Desk Mockups
               </span>
               <h2 className="font-display text-xl sm:text-2xl font-bold text-neutral-900 tracking-tight">
@@ -254,10 +254,10 @@ const PosterWallPage = () => {
         {/* =========================================================================
             7. PROPOSITION VALUE CARDS
             ========================================================================= */}
-        <section className="bg-white border border-[#E8E2D8] rounded-3xl p-6 sm:p-8 shadow-sm">
+        <section className="bg-white border border-[#E5E5E5] rounded-3xl p-6 sm:p-8 shadow-sm">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             <div className="flex items-start gap-3.5">
-              <div className="p-2.5 bg-amber-50 text-amber-800 rounded-xl">
+              <div className="p-2.5 bg-neutral-100 text-neutral-900 rounded-xl">
                 <Package size={20} />
               </div>
               <div>
@@ -271,7 +271,7 @@ const PosterWallPage = () => {
             </div>
 
             <div className="flex items-start gap-3.5">
-              <div className="p-2.5 bg-amber-50 text-amber-800 rounded-xl">
+              <div className="p-2.5 bg-neutral-100 text-neutral-900 rounded-xl">
                 <Sparkles size={20} />
               </div>
               <div>
@@ -285,7 +285,7 @@ const PosterWallPage = () => {
             </div>
 
             <div className="flex items-start gap-3.5">
-              <div className="p-2.5 bg-amber-50 text-amber-800 rounded-xl">
+              <div className="p-2.5 bg-neutral-100 text-neutral-900 rounded-xl">
                 <Truck size={20} />
               </div>
               <div>
@@ -299,7 +299,7 @@ const PosterWallPage = () => {
             </div>
 
             <div className="flex items-start gap-3.5">
-              <div className="p-2.5 bg-amber-50 text-amber-800 rounded-xl">
+              <div className="p-2.5 bg-neutral-100 text-neutral-900 rounded-xl">
                 <MessageCircle size={20} />
               </div>
               <div>

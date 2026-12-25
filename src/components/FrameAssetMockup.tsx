@@ -75,7 +75,7 @@ export const FrameAssetMockup: React.FC<FrameAssetMockupProps> = ({
 
       {/* Artwork Window positioned inside exact PNG cutout */}
       <div
-        className="absolute overflow-hidden bg-[#FAF7F2]"
+        className="absolute overflow-hidden bg-[#FFFFFF]"
         style={{
           ...insetStyle,
           boxShadow: design.hasWhitePati

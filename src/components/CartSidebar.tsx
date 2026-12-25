@@ -47,10 +47,10 @@ const CartSidebar = () => {
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
             transition={{ type: 'spring', damping: 26, stiffness: 260 }}
-            className="fixed right-0 top-0 bottom-0 w-full max-w-md bg-[#FAF8F5] border-l border-[#E8E2D8] z-50 flex flex-col shadow-2xl"
+            className="fixed right-0 top-0 bottom-0 w-full max-w-md bg-[#F5F3EF] border-l border-[#E9E5DF] z-50 flex flex-col shadow-2xl"
           >
             {/* Header */}
-            <div className="flex items-center justify-between p-5 bg-white border-b border-[#E8E2D8]">
+            <div className="flex items-center justify-between p-5 bg-white border-b border-[#E9E5DF]">
               <div className="flex items-center gap-2">
                 <ShoppingBag size={20} className="text-neutral-900" />
                 <h2 className="font-display text-xl font-bold text-neutral-900">Your Cart</h2>
@@ -69,9 +69,9 @@ const CartSidebar = () => {
 
             {/* Free Shipping Progress Alert */}
             {items.length > 0 && (
-              <div className="bg-amber-50 border-b border-amber-200/60 p-3.5 px-5">
-                <div className="flex items-center gap-2 text-xs font-medium text-amber-900 mb-1.5">
-                  <Truck size={15} className="text-amber-700" />
+              <div className="bg-neutral-100 border-b border-amber-200/60 p-3.5 px-5">
+                <div className="flex items-center gap-2 text-xs font-medium text-neutral-900 mb-1.5">
+                  <Truck size={15} className="text-neutral-700" />
                   {freeShippingRemaining > 0 ? (
                     <span>
                       Add <strong className="font-bold text-neutral-900">₹{freeShippingRemaining}</strong> more for <strong>FREE Express Shipping</strong>!
@@ -82,9 +82,9 @@ const CartSidebar = () => {
                     </span>
                   )}
                 </div>
-                <div className="w-full bg-amber-200/60 rounded-full h-1.5 overflow-hidden">
+                <div className="w-full bg-neutral-200/60 rounded-full h-1.5 overflow-hidden">
                   <div
-                    className="bg-amber-600 h-1.5 rounded-full transition-all duration-300"
+                    className="bg-neutral-900 h-1.5 rounded-full transition-all duration-300"
                     style={{ width: `${freeShippingProgress}%` }}
                   />
                 </div>
@@ -116,13 +116,13 @@ const CartSidebar = () => {
                 items.map(item => (
                   <div
                     key={`${item.product.id}-${item.selectedSize}-${item.isFramed}-${item.selectedFrameColor}-${item.customLabel || ''}`}
-                    className="flex gap-3.5 bg-white p-3.5 rounded-lg border border-[#E5DCCD] shadow-sm relative group"
+                    className="flex gap-3.5 bg-white p-3.5 rounded-lg border border-[#E9E5DF] shadow-sm relative group"
                   >
                     {/* Poster Thumbnail */}
                     <Link
                       to={item.product.slug.startsWith('gallery-') ? `/gallery-walls/${item.product.slug.replace('gallery-', '')}` : `/product/${item.product.id}`}
                       onClick={() => setIsOpen(false)}
-                      className="w-20 h-24 rounded-md overflow-hidden bg-[#F3EDE3] flex-shrink-0 relative"
+                      className="w-20 h-24 rounded-md overflow-hidden bg-[#F5F3EF] flex-shrink-0 relative"
                     >
                       <img
                         src={item.product.image}
@@ -138,7 +138,7 @@ const CartSidebar = () => {
                           <Link
                             to={item.product.slug.startsWith('gallery-') ? `/gallery-walls/${item.product.slug.replace('gallery-', '')}` : `/product/${item.product.id}`}
                             onClick={() => setIsOpen(false)}
-                            className="font-medium text-sm text-[#2A1810] line-clamp-1 hover:text-[#A87B34] transition-colors"
+                            className="font-medium text-sm text-[#171717] line-clamp-1 hover:text-[#171717] transition-colors"
                           >
                             {item.product.title}
                           </Link>
@@ -155,16 +155,16 @@ const CartSidebar = () => {
 
                         {/* Specs Pills */}
                         <div className="flex flex-wrap gap-1.5 mt-1.5">
-                          <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-[#F3EDE3] text-[#3D2518]">
+                          <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-[#F5F3EF] text-[#171717]">
                             {item.selectedSize}
                           </span>
-                          <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-[#F3EDE3] text-[#3D2518]">
+                          <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-[#F5F3EF] text-[#171717]">
                             {item.isFramed
                               ? `Framed • ${item.selectedFrameColor || 'Matte Black'}`
                               : 'Unframed Print'}
                           </span>
                           {item.customLabel && (
-                            <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-amber-50 text-[#7A541C]">
+                            <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-neutral-100 text-[#7A541C]">
                               {item.customLabel}
                             </span>
                           )}
@@ -173,7 +173,7 @@ const CartSidebar = () => {
 
                       {/* Quantity & Item Total */}
                       <div className="flex items-center justify-between mt-3 pt-2 border-t border-neutral-100">
-                        <div className="flex items-center border border-[#DDD2C2] rounded-md overflow-hidden bg-[#FAF7F2]">
+                        <div className="flex items-center border border-[#E9E5DF] rounded-md overflow-hidden bg-[#FFFFFF]">
                           <button
                             onClick={() =>
                               updateQuantity(
@@ -184,12 +184,12 @@ const CartSidebar = () => {
                                 item.selectedFrameColor
                               )
                             }
-                            className="p-1.5 text-[#3D2518] hover:bg-[#EDE4D6] transition-colors"
+                            className="p-1.5 text-[#171717] hover:bg-[#E9E5DF] transition-colors"
                             aria-label="Decrease quantity"
                           >
                             <Minus size={12} />
                           </button>
-                          <span className="px-2.5 text-xs font-bold text-[#2A1810]">
+                          <span className="px-2.5 text-xs font-bold text-[#171717]">
                             {item.quantity}
                           </span>
                           <button
@@ -202,7 +202,7 @@ const CartSidebar = () => {
                                 item.selectedFrameColor
                               )
                             }
-                            className="p-1.5 text-[#3D2518] hover:bg-[#EDE4D6] transition-colors"
+                            className="p-1.5 text-[#171717] hover:bg-[#E9E5DF] transition-colors"
                             aria-label="Increase quantity"
                           >
                             <Plus size={12} />
@@ -221,7 +221,7 @@ const CartSidebar = () => {
 
             {/* Cart Footer */}
             {items.length > 0 && (
-              <div className="p-5 bg-white border-t border-[#E8E2D8] space-y-3">
+              <div className="p-5 bg-white border-t border-[#E9E5DF] space-y-3">
                 <div className="space-y-1.5 text-xs">
                   <div className="flex justify-between text-neutral-600">
                     <span>Subtotal</span>
@@ -239,7 +239,7 @@ const CartSidebar = () => {
                   </div>
                   <div className="flex justify-between text-base font-bold text-neutral-900 pt-2 border-t border-neutral-100">
                     <span>Total Amount</span>
-                    <span className="text-amber-800">₹{finalPrice}</span>
+                    <span className="text-neutral-900">₹{finalPrice}</span>
                   </div>
                 </div>
 

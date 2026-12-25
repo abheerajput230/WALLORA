@@ -29,10 +29,10 @@ export const WalloraLogo: React.FC<WalloraLogoProps> = ({
   const isDark = theme === 'dark';
 
   // Icon Emblem (Geometric Frame with Stylized W and Gold Swoosh)
-  const LogoEmblem = ({ size = 38 }: { size?: number }) => (
+  const LogoEmblem = ({ size, responsiveClass = '' }: { size?: number; responsiveClass?: string }) => (
     <div
-      className="relative shrink-0 rounded-xl overflow-hidden shadow-sm transition-transform duration-300 group-hover:scale-105 bg-white border border-[#E8E2D8] flex items-center justify-center"
-      style={{ width: size, height: size }}
+      className={`relative shrink-0 rounded-xl overflow-hidden shadow-sm transition-transform duration-300 group-hover:scale-105 bg-white border border-[#E5E5E5] flex items-center justify-center ${responsiveClass}`}
+      style={size ? { width: size, height: size } : undefined}
     >
       {/* Real Brand Logo Cropped Emblem */}
       <img
@@ -47,7 +47,7 @@ export const WalloraLogo: React.FC<WalloraLogoProps> = ({
       />
 
       {/* Subtle border highlight */}
-      <div className="absolute inset-0 rounded-xl border border-amber-500/20 pointer-events-none" />
+      <div className="absolute inset-0 rounded-xl border border-neutral-900/20 pointer-events-none" />
     </div>
   );
 
@@ -62,8 +62,8 @@ export const WalloraLogo: React.FC<WalloraLogoProps> = ({
           <LogoEmblem size={44} />
           <div>
             <div className="flex items-baseline">
-              <span className="font-display text-2xl font-black tracking-tight text-white">
-                WALL<span className="text-amber-400">ORA</span>
+              <span className="font-display text-2xl font-bold tracking-tight text-white">
+                WALL<span className="text-neutral-400">ORA</span>
               </span>
             </div>
             <span className="block text-[9px] font-bold tracking-[0.25em] uppercase text-neutral-400 mt-0.5">
@@ -71,7 +71,7 @@ export const WalloraLogo: React.FC<WalloraLogoProps> = ({
             </span>
           </div>
         </div>
-        <p className="text-xs text-amber-400/90 italic font-serif mt-2 tracking-wide">
+        <p className="text-xs text-neutral-300/90 italic font-serif mt-2 tracking-wide">
           &ldquo;{BRAND_TAGLINE}&rdquo;
         </p>
       </div>
@@ -83,13 +83,13 @@ export const WalloraLogo: React.FC<WalloraLogoProps> = ({
       <div className={`flex flex-col items-center text-center ${className}`}>
         <LogoEmblem size={64} />
         <h1 className="font-display text-3xl sm:text-4xl font-black tracking-tight text-neutral-900 mt-3">
-          WALL<span className="text-amber-700">ORA</span>
+          WALL<span className="text-neutral-700">ORA</span>
         </h1>
         <p className="text-[11px] font-bold tracking-[0.28em] uppercase text-neutral-500 mt-1">
           {BRAND_SUBTITLE}
         </p>
         {showTagline && (
-          <p className="text-sm text-amber-800 italic font-serif mt-1">
+          <p className="text-sm text-neutral-900 italic font-serif mt-1">
             {BRAND_TAGLINE}
           </p>
         )}
@@ -99,22 +99,22 @@ export const WalloraLogo: React.FC<WalloraLogoProps> = ({
 
   // Default Navbar Variant
   return (
-    <div className={`flex items-center gap-2.5 sm:gap-3 select-none shrink-0 whitespace-nowrap ${className}`}>
-      <LogoEmblem size={38} />
+    <div className={`flex items-center gap-1.5 sm:gap-3 select-none shrink-0 whitespace-nowrap ${className}`}>
+      <LogoEmblem responsiveClass="w-8 h-8 sm:w-[38px] sm:h-[38px]" />
       <div className="flex flex-col justify-center shrink-0">
         <span
-          className={`font-display text-lg sm:text-xl xl:text-2xl font-black tracking-tight leading-none whitespace-nowrap ${
-            isDark ? 'text-white' : 'text-neutral-950'
+          className={`font-display text-base sm:text-xl xl:text-2xl font-bold tracking-tight leading-none whitespace-nowrap ${
+            isDark ? 'text-white' : 'text-[#0A0A0A]'
           }`}
         >
-          WALL<span className="text-amber-700">ORA</span>
+          WALL<span className={isDark ? 'text-neutral-400' : 'text-neutral-500'}>ORA</span>
         </span>
         <span
-          className={`text-[7.5px] sm:text-[8px] xl:text-[8.5px] font-bold tracking-[0.2em] uppercase mt-0.5 sm:mt-1 leading-none whitespace-nowrap ${
+          className={`text-[6.5px] sm:text-[8px] xl:text-[8.5px] font-bold tracking-[0.12em] sm:tracking-[0.2em] uppercase mt-0.5 sm:mt-1 leading-none whitespace-nowrap ${
             isDark ? 'text-neutral-400' : 'text-neutral-500'
           }`}
         >
-          FRAMES <span className="text-amber-600">•</span> POSTERS <span className="text-amber-600">•</span> WALL ART
+          FRAMES <span className="text-neutral-600">•</span> POSTERS <span className="text-neutral-600">•</span> WALL ART
         </span>
       </div>
     </div>

@@ -76,7 +76,7 @@ export const RealisticFrame: React.FC<RealisticFrameProps> = ({
           className="relative w-full h-full overflow-hidden"
           style={{
             boxShadow: 'inset 2px 2px 5px rgba(0, 0, 0, 0.55), inset -1px -1px 3px rgba(0, 0, 0, 0.4)',
-            backgroundColor: withMat ? '#FAF7F2' : '#000000',
+            backgroundColor: withMat ? '#FFFFFF' : '#000000',
             padding: withMat ? '16px' : '0px',
           }}
         >
@@ -112,7 +112,7 @@ export const RealisticFrame: React.FC<RealisticFrameProps> = ({
 
         {/* Optional Size Badge on bottom right corner */}
         {sizeLabel && (
-          <div className="absolute -bottom-2 -right-2 px-2 py-0.5 bg-neutral-900/90 text-amber-300 text-[10px] font-bold rounded shadow-md border border-neutral-700/60 uppercase tracking-wider">
+          <div className="absolute -bottom-2 -right-2 px-2 py-0.5 bg-neutral-900/90 text-white text-[10px] font-bold rounded shadow-md border border-neutral-700/60 uppercase tracking-wider">
             {sizeLabel}
           </div>
         )}

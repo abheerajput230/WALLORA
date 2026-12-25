@@ -1,157 +1,147 @@
 import { Link } from 'react-router-dom';
-import { Instagram, MessageCircle, Mail, MapPin } from 'lucide-react';
-import { STORE_WHATSAPP_NUMBER } from '@/data/products';
-import WalloraLogo, { INSTAGRAM_URL } from '@/components/WalloraLogo';
+import { INSTAGRAM_URL } from '@/components/WalloraLogo';
 
 const Footer = () => {
   return (
-    <footer className="bg-[#2A1810] text-[#E6DDD0] border-t border-[#3F261A]">
-      <div className="container mx-auto px-4 lg:px-8 py-16">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10">
-          {/* About WALLORA */}
+    <footer className="bg-[#151515] text-white border-t border-[#262626]">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-16 lg:py-24">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-12 lg:gap-8">
+          {/* Brand */}
           <div className="lg:col-span-4 space-y-4">
-            <Link to="/" className="inline-block">
-              <WalloraLogo variant="footer" theme="dark" />
+            <Link
+              to="/"
+              className="inline-block text-lg font-semibold tracking-[0.26em] text-white uppercase"
+            >
+              WALLORA
             </Link>
-            <p className="text-xs sm:text-sm text-[#CFC3B4] leading-relaxed max-w-sm">
-              WALLORA crafts architectural photo frames, made-to-measure bespoke frames, and curated gallery wall collage sets designed to turn everyday walls into curated interior art.
+            <p className="text-sm text-[#A3A3A3] max-w-xs font-light leading-relaxed">
+              Turn Your Walls Into Art.
             </p>
-            <div className="flex items-center gap-3 pt-2">
-              <a
-                href={INSTAGRAM_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 border border-[#4D3224] hover:border-[#C69749] text-xs font-medium text-[#FAF7F2] transition-colors"
-              >
-                <Instagram size={14} className="text-[#DFB871]" />
-                <span>@bywallora</span>
-              </a>
-              <a
-                href={`https://wa.me/${STORE_WHATSAPP_NUMBER}?text=Hi%20WALLORA!%20I%20have%20an%20enquiry.`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 border border-[#4D3224] hover:border-[#C69749] text-xs font-medium text-[#FAF7F2] transition-colors"
-              >
-                <MessageCircle size={14} className="text-[#DFB871]" />
-                <span>WhatsApp Support</span>
-              </a>
-            </div>
+            <p className="text-xs text-[#777777] max-w-xs leading-relaxed">
+              Handcrafted solid wood photo frames, custom sizing studio, and curated gallery wall collage sets.
+            </p>
           </div>
 
-          {/* Shop Categories */}
-          <div className="lg:col-span-3">
-            <h4 className="text-xs font-semibold uppercase tracking-[0.2em] text-[#DFB871] mb-4">
-              Shop Categories
+          {/* Shop */}
+          <div className="lg:col-span-3 space-y-4">
+            <h4 className="text-[11px] uppercase tracking-[0.2em] text-[#B69A78] font-medium">
+              Shop
             </h4>
-            <ul className="space-y-2.5 text-xs text-[#CFC3B4]">
+            <ul className="space-y-2.5 text-sm text-[#D4D4D4] font-light">
               <li>
                 <Link to="/shop/a3-frames" className="hover:text-white transition-colors">
-                  A3 Photo Frames
+                  A3 Frames
                 </Link>
               </li>
               <li>
                 <Link to="/shop/a4-frames" className="hover:text-white transition-colors">
-                  A4 Photo Frames
+                  A4 Frames
                 </Link>
               </li>
               <li>
                 <Link to="/shop/a5-frames" className="hover:text-white transition-colors">
-                  A5 Photo Frames
+                  A5 Frames
                 </Link>
               </li>
               <li>
-                <Link to="/shop/custom-frames" className="hover:text-white transition-colors">
-                  Custom Photo Frames
+                <Link to="/custom-frames" className="hover:text-white transition-colors">
+                  Custom Frames
                 </Link>
               </li>
               <li>
                 <Link to="/gallery-walls" className="hover:text-white transition-colors">
-                  Gallery Wall Collections
-                </Link>
-              </li>
-              <li>
-                <Link to="/shop/multi-frame-sets" className="hover:text-white transition-colors">
-                  Multi-Frame Sets
-                </Link>
-              </li>
-              <li>
-                <Link to="/shop/individual-frames" className="hover:text-white transition-colors">
-                  Individual Wall Frames
+                  Wall Collages
                 </Link>
               </li>
             </ul>
           </div>
 
-          {/* Policies & Care */}
-          <div className="lg:col-span-2">
-            <h4 className="text-xs font-semibold uppercase tracking-[0.2em] text-[#DFB871] mb-4">
-              Customer Care
+          {/* Support */}
+          <div className="lg:col-span-3 space-y-4">
+            <h4 className="text-[11px] uppercase tracking-[0.2em] text-[#B69A78] font-medium">
+              Support
             </h4>
-            <ul className="space-y-2.5 text-xs text-[#CFC3B4]">
+            <ul className="space-y-2.5 text-sm text-[#D4D4D4] font-light">
+              <li>
+                <Link to="/contact" className="hover:text-white transition-colors">
+                  Contact Us
+                </Link>
+              </li>
+              <li>
+                <Link to="/policy/shipping" className="hover:text-white transition-colors">
+                  Shipping Policy
+                </Link>
+              </li>
+              <li>
+                <Link to="/policy/returns" className="hover:text-white transition-colors">
+                  Return Policy
+                </Link>
+              </li>
+              <li>
+                <Link to="/faq" className="hover:text-white transition-colors">
+                  FAQs
+                </Link>
+              </li>
+              <li>
+                <Link to="/track-order" className="hover:text-white transition-colors">
+                  Track Order
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          {/* Brand Links */}
+          <div className="lg:col-span-2 space-y-4">
+            <h4 className="text-[11px] uppercase tracking-[0.2em] text-[#B69A78] font-medium">
+              Brand
+            </h4>
+            <ul className="space-y-2.5 text-sm text-[#D4D4D4] font-light">
               <li>
                 <Link to="/about" className="hover:text-white transition-colors">
                   About WALLORA
                 </Link>
               </li>
               <li>
-                <Link to="/policy/shipping" className="hover:text-white transition-colors">
-                  Shipping &amp; Delivery
-                </Link>
+                <a
+                  href={INSTAGRAM_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-white transition-colors"
+                >
+                  Instagram
+                </a>
               </li>
               <li>
-                <Link to="/policy/returns" className="hover:text-white transition-colors">
-                  Return &amp; Refund Policy
-                </Link>
-              </li>
-              <li>
-                <Link to="/policy/privacy" className="hover:text-white transition-colors">
-                  Privacy Policy
-                </Link>
-              </li>
-              <li>
-                <Link to="/policy/terms" className="hover:text-white transition-colors">
-                  Terms &amp; Conditions
+                <Link to="/about" className="hover:text-white transition-colors">
+                  Our Story
                 </Link>
               </li>
             </ul>
           </div>
-
-          {/* Contact Information */}
-          <div className="lg:col-span-3">
-            <h4 className="text-xs font-semibold uppercase tracking-[0.2em] text-[#DFB871] mb-4">
-              Contact Information
-            </h4>
-            <div className="space-y-3 text-xs text-[#CFC3B4]">
-              <p className="flex items-start gap-2">
-                <MapPin size={14} className="text-[#DFB871] shrink-0 mt-0.5" />
-                <span>WALLORA Framing Atelier, Jaipur &amp; Pan-India Express Delivery</span>
-              </p>
-              <p className="flex items-center gap-2">
-                <Mail size={14} className="text-[#DFB871] shrink-0" />
-                <a href="mailto:care@wallora.in" className="hover:text-white transition-colors">
-                  care@wallora.in
-                </a>
-              </p>
-              <p className="flex items-center gap-2">
-                <MessageCircle size={14} className="text-[#DFB871] shrink-0" />
-                <span>+91 82782 24150 (Mon–Sat, 10am–7pm)</span>
-              </p>
-              <Link
-                to="/contact"
-                className="inline-block mt-2 text-[11px] font-semibold uppercase tracking-wider text-[#DFB871] hover:underline"
-              >
-                Send an Enquiry →
-              </Link>
-            </div>
-          </div>
         </div>
 
-        <div className="border-t border-[#3F261A] mt-12 pt-7 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-[#9E8F7E]">
-          <p>© 2026 WALLORA. Turn Your Walls Into Art. All rights reserved.</p>
-          <div className="flex items-center gap-5">
-            <Link to="/shop" className="hover:text-[#FAF7F2]">Shop</Link>
-            <Link to="/gallery-walls" className="hover:text-[#FAF7F2]">Gallery Walls</Link>
-            <Link to="/account" className="hover:text-[#FAF7F2]">My Account</Link>
+        {/* Bottom Legal & Payment Badges */}
+        <div className="border-t border-[#262626] mt-16 pt-8 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-[#777777]">
+          <div className="flex flex-wrap items-center justify-center gap-5">
+            <span>© 2026 WALLORA. All rights reserved.</span>
+            <Link to="/policy/privacy" className="hover:text-white transition-colors">
+              Privacy Policy
+            </Link>
+            <Link to="/policy/terms" className="hover:text-white transition-colors">
+              Terms &amp; Conditions
+            </Link>
+          </div>
+
+          {/* Minimal Monochrome Payment Indicators */}
+          <div className="flex items-center gap-2 text-[10px] tracking-[0.14em] uppercase text-[#A3A3A3]">
+            {['UPI', 'VISA', 'MASTERCARD', 'RUPAY'].map((pm) => (
+              <span
+                key={pm}
+                className="px-2 py-1 border border-[#2E2E2E] rounded-[2px] bg-[#1C1C1C]"
+              >
+                {pm}
+              </span>
+            ))}
           </div>
         </div>
       </div>

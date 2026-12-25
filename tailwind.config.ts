@@ -20,8 +20,9 @@ export default {
     },
     extend: {
       fontFamily: {
-        display: ["Playfair Display", "serif"],
-        sans: ["Inter", "sans-serif"],
+        display: ["Inter", "Helvetica Neue", "sans-serif"],
+        serif: ["Cormorant Garamond", "Georgia", "serif"],
+        sans: ["Inter", "Helvetica Neue", "sans-serif"],
       },
       colors: {
         border: "hsl(var(--border))",

@@ -37,11 +37,11 @@ const Checkout = () => {
 
   if (step === 'success') {
     return (
-      <div className="pt-24 pb-24 min-h-[75vh] flex items-center justify-center bg-[#FAF8F5] px-4">
+      <div className="pt-24 pb-24 min-h-[75vh] flex items-center justify-center bg-[#F5F3EF] px-4">
         <motion.div
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
-          className="text-center max-w-md mx-auto p-8 rounded-3xl bg-white border border-[#E8E2D8] shadow-lg"
+          className="text-center max-w-md mx-auto p-8 rounded-3xl bg-white border border-[#E9E5DF] shadow-lg"
         >
           <div className="w-16 h-16 bg-emerald-100 rounded-full flex items-center justify-center mx-auto mb-5 text-emerald-700">
             <Check size={32} />
@@ -65,7 +65,7 @@ const Checkout = () => {
 
   if (items.length === 0) {
     return (
-      <div className="pt-24 pb-24 min-h-[70vh] flex flex-col items-center justify-center bg-[#FAF8F5] px-4 text-center">
+      <div className="pt-24 pb-24 min-h-[70vh] flex flex-col items-center justify-center bg-[#F5F3EF] px-4 text-center">
         <h2 className="font-display text-2xl font-bold text-neutral-900 mb-2">
           Your cart is empty
         </h2>
@@ -83,7 +83,7 @@ const Checkout = () => {
   }
 
   return (
-    <div className="pt-6 pb-20 bg-[#FAF8F5] min-h-screen">
+    <div className="pt-6 pb-20 bg-[#F5F3EF] min-h-screen">
       <div className="container mx-auto px-4 lg:px-8 max-w-5xl">
         <div className="flex items-center gap-2 mb-6">
           <Link
@@ -104,8 +104,8 @@ const Checkout = () => {
             onSubmit={paymentMethod === 'whatsapp' ? handleWhatsAppCheckout : handleStandardSubmit}
             className="lg:col-span-7 space-y-6"
           >
-            <div className="bg-white border border-[#E8E2D8] rounded-2xl p-6 shadow-sm space-y-4">
-              <h2 className="font-display text-lg font-bold text-neutral-900 pb-2 border-b border-[#E8E2D8]">
+            <div className="bg-white border border-[#E9E5DF] rounded-2xl p-6 shadow-sm space-y-4">
+              <h2 className="font-display text-lg font-bold text-neutral-900 pb-2 border-b border-[#E9E5DF]">
                 1. Delivery Address
               </h2>
 
@@ -118,7 +118,7 @@ const Checkout = () => {
                     value={form.name}
                     onChange={e => setForm({ ...form, name: e.target.value })}
                     placeholder="e.g. Rahul Sharma"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 bg-[#FAF8F5] text-neutral-900 focus:outline-none focus:ring-1 focus:ring-neutral-900"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 bg-[#F5F3EF] text-neutral-900 focus:outline-none focus:ring-1 focus:ring-neutral-900"
                   />
                 </div>
 
@@ -130,7 +130,7 @@ const Checkout = () => {
                     value={form.phone}
                     onChange={e => setForm({ ...form, phone: e.target.value })}
                     placeholder="e.g. 9876543210"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 bg-[#FAF8F5] text-neutral-900 focus:outline-none focus:ring-1 focus:ring-neutral-900"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 bg-[#F5F3EF] text-neutral-900 focus:outline-none focus:ring-1 focus:ring-neutral-900"
                   />
                 </div>
 
@@ -141,7 +141,7 @@ const Checkout = () => {
                     value={form.email}
                     onChange={e => setForm({ ...form, email: e.target.value })}
                     placeholder="For invoice and dispatch tracking"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 bg-[#FAF8F5] text-neutral-900 focus:outline-none focus:ring-1 focus:ring-neutral-900"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 bg-[#F5F3EF] text-neutral-900 focus:outline-none focus:ring-1 focus:ring-neutral-900"
                   />
                 </div>
 
@@ -153,7 +153,7 @@ const Checkout = () => {
                     value={form.address}
                     onChange={e => setForm({ ...form, address: e.target.value })}
                     placeholder="e.g. Flat 402, Sunshine Heights, MG Road"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 bg-[#FAF8F5] text-neutral-900 focus:outline-none focus:ring-1 focus:ring-neutral-900"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 bg-[#F5F3EF] text-neutral-900 focus:outline-none focus:ring-1 focus:ring-neutral-900"
                   />
                 </div>
 
@@ -165,7 +165,7 @@ const Checkout = () => {
                     value={form.city}
                     onChange={e => setForm({ ...form, city: e.target.value })}
                     placeholder="e.g. Mumbai"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 bg-[#FAF8F5] text-neutral-900 focus:outline-none focus:ring-1 focus:ring-neutral-900"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 bg-[#F5F3EF] text-neutral-900 focus:outline-none focus:ring-1 focus:ring-neutral-900"
                   />
                 </div>
 
@@ -177,15 +177,15 @@ const Checkout = () => {
                     value={form.pincode}
                     onChange={e => setForm({ ...form, pincode: e.target.value })}
                     placeholder="e.g. 400001"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 bg-[#FAF8F5] text-neutral-900 focus:outline-none focus:ring-1 focus:ring-neutral-900"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 bg-[#F5F3EF] text-neutral-900 focus:outline-none focus:ring-1 focus:ring-neutral-900"
                   />
                 </div>
               </div>
             </div>
 
             {/* Payment / Order Confirmation Mode */}
-            <div className="bg-white border border-[#E8E2D8] rounded-2xl p-6 shadow-sm space-y-4">
-              <h2 className="font-display text-lg font-bold text-neutral-900 pb-2 border-b border-[#E8E2D8]">
+            <div className="bg-white border border-[#E9E5DF] rounded-2xl p-6 shadow-sm space-y-4">
+              <h2 className="font-display text-lg font-bold text-neutral-900 pb-2 border-b border-[#E9E5DF]">
                 2. Order & Confirmation Method
               </h2>
 
@@ -194,7 +194,7 @@ const Checkout = () => {
                   className={`flex items-start gap-3 p-4 rounded-xl border cursor-pointer transition-all ${
                     paymentMethod === 'whatsapp'
                       ? 'border-emerald-600 bg-emerald-50/50 ring-1 ring-emerald-600'
-                      : 'border-[#E8E2D8] hover:bg-neutral-50'
+                      : 'border-[#E9E5DF] hover:bg-neutral-50'
                   }`}
                 >
                   <input
@@ -220,7 +220,7 @@ const Checkout = () => {
                   className={`flex items-start gap-3 p-4 rounded-xl border cursor-pointer transition-all ${
                     paymentMethod === 'cod'
                       ? 'border-neutral-900 bg-neutral-50 ring-1 ring-neutral-900'
-                      : 'border-[#E8E2D8] hover:bg-neutral-50'
+                      : 'border-[#E9E5DF] hover:bg-neutral-50'
                   }`}
                 >
                   <input
@@ -264,8 +264,8 @@ const Checkout = () => {
           </form>
 
           {/* Right Column: Order Summary */}
-          <div className="lg:col-span-5 bg-white border border-[#E8E2D8] rounded-2xl p-6 shadow-sm space-y-6">
-            <h2 className="font-display text-lg font-bold text-neutral-900 pb-2 border-b border-[#E8E2D8]">
+          <div className="lg:col-span-5 bg-white border border-[#E9E5DF] rounded-2xl p-6 shadow-sm space-y-6">
+            <h2 className="font-display text-lg font-bold text-neutral-900 pb-2 border-b border-[#E9E5DF]">
               Order Summary ({items.length} items)
             </h2>
 
@@ -293,7 +293,7 @@ const Checkout = () => {
               ))}
             </div>
 
-            <div className="pt-4 border-t border-[#E8E2D8] space-y-2 text-xs">
+            <div className="pt-4 border-t border-[#E9E5DF] space-y-2 text-xs">
               <div className="flex justify-between text-neutral-600">
                 <span>Subtotal</span>
                 <span className="font-semibold text-neutral-900">₹{subtotal}</span>
@@ -308,15 +308,15 @@ const Checkout = () => {
                   )}
                 </span>
               </div>
-              <div className="flex justify-between text-base font-bold text-neutral-900 pt-3 border-t border-[#E8E2D8]">
+              <div className="flex justify-between text-base font-bold text-neutral-900 pt-3 border-t border-[#E9E5DF]">
                 <span>Total Amount</span>
-                <span className="text-amber-800">₹{finalPrice}</span>
+                <span className="text-neutral-900">₹{finalPrice}</span>
               </div>
             </div>
 
-            <div className="p-3.5 rounded-xl bg-[#FAF8F5] border border-[#E8E2D8] text-xs text-neutral-600 space-y-2">
+            <div className="p-3.5 rounded-xl bg-[#F5F3EF] border border-[#E9E5DF] text-xs text-neutral-600 space-y-2">
               <div className="flex items-center gap-2 text-neutral-800 font-semibold">
-                <Truck size={15} className="text-amber-700" />
+                <Truck size={15} className="text-neutral-700" />
                 <span>Express Pan-India Delivery</span>
               </div>
               <p className="text-[11px] leading-relaxed">

@@ -41,7 +41,7 @@ const FINISH_STYLES: Record<
 };
 
 const WALL_BACKDROPS: Record<GalleryWallCollection['wallTone'], string> = {
-  ivory: 'linear-gradient(180deg, #FBF8F3 0%, #F2ECE1 100%)',
+  ivory: 'linear-gradient(180deg, #FFFFFF 0%, #F2ECE1 100%)',
   'warm-beige': 'linear-gradient(180deg, #F3ECE0 0%, #E7DDD0 100%)',
   taupe: 'linear-gradient(180deg, #EAE1D5 0%, #DDD1C1 100%)',
   charcoal: 'linear-gradient(180deg, #322B27 0%, #221D1A 100%)',
@@ -90,7 +90,7 @@ export const GalleryLayoutMockup: React.FC<GalleryLayoutMockupProps> = ({
 
   return (
     <div
-      className={`relative w-full overflow-hidden border border-[#E5DCCD] select-none ${
+      className={`relative w-full overflow-hidden border border-[#E5E5E5] select-none ${
         compact ? 'aspect-[4/3]' : 'aspect-[16/11]'
       } ${className}`}
       style={{ background: WALL_BACKDROPS[collection.wallTone] }}
@@ -141,7 +141,7 @@ export const GalleryLayoutMockup: React.FC<GalleryLayoutMockupProps> = ({
               >
                 {/* Passe-partout inner mat */}
                 <div
-                  className="w-full h-full bg-[#FBF9F5] overflow-hidden relative"
+                  className="w-full h-full bg-[#FFFFFF] overflow-hidden relative"
                   style={{
                     padding: compact ? '4px' : '7px',
                     boxShadow: 'inset 1px 1px 3px rgba(0,0,0,0.28)',
@@ -164,8 +164,8 @@ export const GalleryLayoutMockup: React.FC<GalleryLayoutMockupProps> = ({
                   </div>
 
                   {showDimensionsOverlay && (
-                    <div className="absolute inset-0 bg-[#2A1810]/85 text-[#FAF7F2] flex flex-col items-center justify-center text-center p-1">
-                      <span className="text-[10px] font-bold tracking-wider uppercase text-[#DFB871]">
+                    <div className="absolute inset-0 bg-[#0A0A0A]/85 text-[#FFFFFF] flex flex-col items-center justify-center text-center p-1">
+                      <span className="text-[10px] font-bold tracking-wider uppercase text-white">
                         {spec.name}
                       </span>
                       <span className="text-[9px] font-medium mt-0.5">

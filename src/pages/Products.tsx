@@ -1,8 +1,8 @@
 import { useState, useMemo } from 'react';
-import { useSearchParams, Link } from 'react-router-dom';
-import { SlidersHorizontal, X, Search, Sparkles, RotateCcw, ShieldCheck, Truck, Package, Layers } from 'lucide-react';
+import { useSearchParams } from 'react-router-dom';
+import { SlidersHorizontal, X, Search } from 'lucide-react';
 import ProductCard from '@/components/ProductCard';
-import { products, CATEGORIES_LIST } from '@/data/products';
+import { products, CATEGORIES_LIST, SIZES_LIST, PosterSize } from '@/data/products';
 import { getRawProducts, getRawCategories } from '@/data/rawPosters';
 
 const Products = () => {
@@ -16,6 +16,7 @@ const Products = () => {
   const [sortBy, setSortBy] = useState<string>('default');
   const [localSearch, setLocalSearch] = useState<string>(searchQuery || '');
   const [globalFrameColor, setGlobalFrameColor] = useState<'black' | 'wood' | 'white' | 'gold'>('black');
+  const [globalSize, setGlobalSize] = useState<PosterSize>('A4');
   const [withMat, setWithMat] = useState<boolean>(false);
 
   // Keep state synced with URL param changes
@@ -29,11 +30,11 @@ const Products = () => {
     return [...raw, ...products];
   }, []);
 
-  // Dynamically merged categories from raw poster folders + standard categories
+  // Dynamically merged categories cleanly deduplicated
   const allAvailableCategories = useMemo(() => {
     const rawCats = getRawCategories().filter(c => c !== 'All');
     const set = new Set([...rawCats, ...CATEGORIES_LIST]);
-    return Array.from(set);
+    return Array.from(set).sort((a, b) => a.localeCompare(b));
   }, []);
 
   // Category counts across all catalog products
@@ -139,352 +140,254 @@ const Products = () => {
   };
 
   const getPageTitle = () => {
-    if (filterParam === 'bestseller') return 'Bestselling Framed Art';
-    if (filterParam === 'new') return 'New Framed Art Releases';
-    if (selectedCategory) return `${selectedCategory} Framed Wall Art`;
-    if (searchQuery) return `Framed Art matching "${searchQuery}"`;
-    return 'Premium Framed Wall Art Catalog';
+    if (filterParam === 'bestseller') return 'Bestsellers';
+    if (filterParam === 'new') return 'New Arrivals';
+    if (selectedCategory) return selectedCategory;
+    if (searchQuery) return `"${searchQuery}"`;
+    return 'Framed Art';
   };
 
   return (
-    <div className="pt-6 pb-20 bg-[#FAF8F5] min-h-screen">
-      <div className="container mx-auto px-4 lg:px-8">
+    <div className="pt-3 sm:pt-5 pb-16 bg-[#F5F3EF] min-h-screen">
+      <div className="container mx-auto px-3 sm:px-4 lg:px-8">
         {/* =========================================================================
-            HEADER & BREADCRUMB
+            ULTRA-SLIM TOP TOOLBAR (Zero Clutter - Focus 100% on Frames!)
             ========================================================================= */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6 pb-6 border-b border-[#E8E2D8]">
-          <div>
-            <div className="flex items-center gap-2 text-xs text-neutral-500 mb-1.5">
-              <Link to="/" className="hover:text-neutral-900">Home</Link>
-              <span>/</span>
-              <span className="text-neutral-900 font-semibold">Framed Wall Art Catalog</span>
-            </div>
-            <div className="flex items-center gap-2 mb-1">
-              <span className="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-bold uppercase tracking-wider flex items-center gap-1">
-                <Sparkles size={11} /> Ready to Hang Framed Art
-              </span>
-              <span className="text-xs text-neutral-500 hidden sm:inline">
-                Solid Synthetic Wood Mouldings • Shatterproof Acrylic Glass
-              </span>
-            </div>
-            <h1 className="font-display text-2xl sm:text-3xl lg:text-4xl font-bold text-neutral-900 tracking-tight">
+        <div className="flex items-center justify-between gap-2 mb-3">
+          <div className="flex items-baseline gap-2 min-w-0">
+            <h1 className="font-display text-xl sm:text-2xl font-bold text-neutral-900 truncate">
               {getPageTitle()}
             </h1>
-            <p className="text-xs sm:text-sm text-neutral-600 mt-1">
-              Showing {filteredProducts.length} framed artworks • Handcrafted frames with pre-installed mounting hooks & hardware included
-            </p>
-          </div>
-
-          {/* Sort & Mobile Filter Toggle */}
-          <div className="flex items-center gap-3">
-            <select
-              value={sortBy}
-              onChange={e => setSortBy(e.target.value)}
-              className="py-2.5 px-3.5 bg-white border border-[#E8E2D8] rounded-xl text-xs font-semibold text-neutral-800 shadow-sm focus:outline-none focus:ring-2 focus:ring-neutral-900"
-            >
-              <option value="default">Featured / Recommended</option>
-              <option value="rating">Highest Rated ★</option>
-              <option value="reviews">Most Reviewed</option>
-            </select>
-
-            <button
-              onClick={() => setShowFilters(!showFilters)}
-              className="lg:hidden py-2.5 px-4 bg-neutral-900 text-white rounded-xl text-xs font-semibold flex items-center gap-2 shadow-sm"
-            >
-              <SlidersHorizontal size={15} />
-              <span>Filter Categories</span>
-            </button>
-          </div>
-        </div>
-
-        {/* =========================================================================
-            INTERACTIVE FRAME CUSTOMIZER BAR (Live Global Frame Finish Switcher!)
-            ========================================================================= */}
-        <div className="mb-6 p-4 sm:p-5 rounded-2xl bg-white border border-[#E8E2D8] shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <span className="w-9 h-9 rounded-xl bg-amber-500/10 text-amber-800 flex items-center justify-center shrink-0">
-              <Layers size={18} />
+            <span className="text-xs font-semibold text-neutral-500 shrink-0">
+              ({filteredProducts.length})
             </span>
-            <div>
-              <h3 className="text-xs sm:text-sm font-bold text-neutral-900 flex items-center gap-1.5">
-                <span>Live Frame Finish Preview</span>
-                <span className="text-[10px] font-semibold text-amber-800 bg-amber-50 px-2 py-0.5 rounded-full">
-                  All Artworks
-                </span>
-              </h3>
-              <p className="text-[11px] text-neutral-500 mt-0.5">
-                Switch real wooden finishes and mat borders in real-time across the entire catalog
-              </p>
-            </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
-            {/* 4 Real Frame Finishes */}
-            <div className="inline-flex p-1 bg-[#FAF8F5] border border-neutral-200 rounded-xl gap-1">
-              {[
-                { id: 'black', label: 'Matte Black', color: '#171717' },
-                { id: 'wood', label: 'Natural Oak', color: '#C19A6B' },
-                { id: 'white', label: 'Studio White', color: '#FFFFFF', border: true },
-                { id: 'gold', label: 'Champagne Gold', color: '#D4AF37' },
-              ].map(f => (
-                <button
-                  key={f.id}
-                  onClick={() => setGlobalFrameColor(f.id as any)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-2 transition-all ${
-                    globalFrameColor === f.id
-                      ? 'bg-neutral-900 text-white shadow-xs'
-                      : 'text-neutral-700 hover:text-neutral-950 hover:bg-white/80'
-                  }`}
-                >
-                  <span
-                    className="w-3.5 h-3.5 rounded-full shrink-0 shadow-2xs"
-                    style={{
-                      backgroundColor: f.color,
-                      border: f.border ? '1px solid #D4D4D4' : 'none',
-                    }}
-                  />
-                  <span>{f.label}</span>
-                </button>
-              ))}
-            </div>
-
-            {/* Passe-Partout Mat Toggle */}
-            <button
-              onClick={() => setWithMat(!withMat)}
-              className={`px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 border transition-all ${
-                withMat
-                  ? 'bg-amber-100/70 border-amber-300 text-amber-950 font-bold shadow-2xs'
-                  : 'bg-white border-neutral-200 text-neutral-700 hover:bg-[#FAF8F5]'
-              }`}
-            >
-              <span className={`w-3.5 h-3.5 rounded-sm border ${withMat ? 'bg-white border-amber-600' : 'bg-neutral-100 border-neutral-300'}`} />
-              <span>Passe-Partout Mat: {withMat ? 'ON (+₹100)' : 'OFF (+₹100)'}</span>
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => setShowFilters(true)}
+            className="px-3 py-1.5 bg-white border border-[#E9E5DF] hover:border-neutral-900 text-neutral-900 rounded-lg text-xs font-semibold flex items-center gap-1.5 shrink-0 transition-colors"
+          >
+            <SlidersHorizontal size={14} />
+            <span>Filter &amp; Sort</span>
+          </button>
         </div>
 
+        {/* Single Compact Controls Strip: Finish Dots + Sizes + Mat */}
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-3 bg-white border border-[#E9E5DF] rounded-xl px-2.5 py-2">
+          {/* 4 Color Swatch Dots (Compact) */}
+          <div className="flex items-center gap-1.5">
+            {[
+              { id: 'black', label: 'Black', color: '#171717' },
+              { id: 'wood', label: 'Oak', color: '#8B5E3C' },
+              { id: 'white', label: 'White', color: '#FFFFFF', border: true },
+              { id: 'gold', label: 'Gold', color: '#C69749' },
+            ].map(f => (
+              <button
+                key={f.id}
+                type="button"
+                title={f.label}
+                onClick={() => setGlobalFrameColor(f.id as any)}
+                className={`w-6 h-6 rounded-full flex items-center justify-center transition-transform ${
+                  globalFrameColor === f.id ? 'ring-2 ring-neutral-900 ring-offset-1 scale-105' : 'opacity-75 hover:opacity-100'
+                }`}
+                style={{
+                  backgroundColor: f.color,
+                  border: f.border ? '1px solid #E9E5DF' : 'none',
+                }}
+                aria-label={f.label}
+              />
+            ))}
+          </div>
 
-        {/* =========================================================================
-            DYNAMIC CATEGORIES HORIZONTAL PILLS BAR (All Folders from raw_posters!)
-            ========================================================================= */}
-        <div className="mb-8 overflow-x-auto pb-2 no-scrollbar">
-          <div className="flex items-center gap-2 min-w-max">
+          {/* 4 Sizes */}
+          <div className="inline-flex bg-[#F5F3EF] border border-neutral-200 rounded-lg p-0.5 gap-0.5">
+            {SIZES_LIST.map(sz => (
+              <button
+                key={sz}
+                type="button"
+                onClick={() => setGlobalSize(sz)}
+                className={`px-2 py-1 rounded-md text-[11px] font-bold transition-colors whitespace-nowrap ${
+                  globalSize === sz
+                    ? 'bg-neutral-900 text-white'
+                    : 'text-neutral-700 hover:bg-white'
+                }`}
+              >
+                {sz}
+              </button>
+            ))}
+          </div>
+
+          {/* Passe-Partout Mat Pill */}
+          <button
+            type="button"
+            onClick={() => setWithMat(!withMat)}
+            className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-colors whitespace-nowrap ${
+              withMat
+                ? 'bg-[#171717] border-[#171717] text-white'
+                : 'bg-[#F5F3EF] border-neutral-200 text-neutral-700'
+            }`}
+          >
+            Mat {withMat ? 'ON +₹100' : '+₹100'}
+          </button>
+        </div>
+
+        {/* Clean 1-Row Category Pills (Zero Duplicates) */}
+        <div className="mb-4 overflow-x-auto pb-1 no-scrollbar">
+          <div className="flex items-center gap-1.5 min-w-max">
             <button
               type="button"
               onClick={() => handleCategorySelect(null)}
-              className={`px-4 py-2 rounded-full text-xs font-bold transition-all ${!selectedCategory
-                ? 'bg-neutral-900 text-white shadow-md'
-                : 'bg-white border border-[#E8E2D8] text-neutral-700 hover:border-neutral-400'
+              className={`px-3 py-1.5 rounded-full text-[11px] font-bold transition-colors ${!selectedCategory
+                ? 'bg-neutral-900 text-white'
+                : 'bg-white border border-[#E9E5DF] text-neutral-700 hover:border-neutral-400'
                 }`}
             >
-              All Framed Categories ({allCatalogProducts.length})
+              All
             </button>
             {allAvailableCategories.map(cat => {
-              const count = getCategoryCount(cat);
               const isSelected = selectedCategory === cat;
               return (
                 <button
                   key={cat}
                   type="button"
                   onClick={() => handleCategorySelect(cat)}
-                  className={`px-4 py-2 rounded-full text-xs font-bold transition-all flex items-center gap-1.5 ${isSelected
-                    ? 'bg-neutral-900 text-white shadow-md'
-                    : 'bg-white border border-[#E8E2D8] text-neutral-700 hover:border-neutral-400'
+                  className={`px-3 py-1.5 rounded-full text-[11px] font-semibold transition-colors ${isSelected
+                    ? 'bg-neutral-900 text-white font-bold'
+                    : 'bg-white border border-[#E9E5DF] text-neutral-700 hover:border-neutral-400'
                     }`}
                 >
-                  <span>{cat}</span>
-                  <span
-                    className={`text-[10px] px-1.5 py-0.2 rounded-full ${isSelected ? 'bg-neutral-800 text-neutral-300' : 'bg-neutral-100 text-neutral-500'
-                      }`}
-                  >
-                    {count}
-                  </span>
+                  {cat}
                 </button>
               );
             })}
           </div>
         </div>
 
-        {/* =========================================================================
-            LAYOUT: DESKTOP SIDEBAR + FRAMED PRODUCTS GRID
-            ========================================================================= */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* Desktop Left Filter Sidebar */}
-          <aside className="hidden lg:block lg:col-span-3 space-y-6">
-            <div className="p-5 rounded-2xl bg-white border border-[#E8E2D8] shadow-sm space-y-6">
-              {/* Search Inside Catalog */}
-              <div>
-                <label className="text-xs font-bold uppercase tracking-wider text-neutral-800 block mb-2">
-                  Search Framed Art
-                </label>
-                <div className="relative">
-                  <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400" />
-                  <input
-                    type="text"
-                    value={localSearch}
-                    onChange={e => setLocalSearch(e.target.value)}
-                    placeholder="Search by movie, car, anime..."
-                    className="w-full pl-9 pr-3 py-2 bg-[#FAF8F5] border border-neutral-300 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-neutral-900"
-                  />
-                  {localSearch && (
-                    <button
-                      onClick={() => setLocalSearch('')}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-700"
-                    >
-                      <X size={14} />
-                    </button>
-                  )}
-                </div>
+        {/* Search / Sort / Categories Slide-Over Drawer */}
+        {showFilters && (
+          <div className="fixed inset-0 z-50 flex">
+            <div
+              className="fixed inset-0 bg-neutral-900/50 backdrop-blur-xs"
+              onClick={() => setShowFilters(false)}
+            />
+            <div className="relative ml-auto w-full max-w-xs bg-white h-full p-5 overflow-y-auto z-10 flex flex-col gap-5 shadow-2xl">
+              <div className="flex items-center justify-between pb-3 border-b border-neutral-200">
+                <h3 className="font-display text-lg font-bold">Filter &amp; Sort</h3>
+                <button type="button" onClick={() => setShowFilters(false)}>
+                  <X size={20} />
+                </button>
               </div>
 
-              {/* Categories List in Sidebar */}
-              <div>
-                <div className="flex items-center justify-between mb-3">
-                  <label className="text-xs font-bold uppercase tracking-wider text-neutral-800">
-                    Art Themes & Folders
-                  </label>
-                  {selectedCategory && (
-                    <button
-                      onClick={() => handleCategorySelect(null)}
-                      className="text-[11px] text-amber-800 hover:underline flex items-center gap-1 font-semibold"
-                    >
-                      <RotateCcw size={11} /> Reset
-                    </button>
-                  )}
-                </div>
-
-                <div className="space-y-1 max-h-96 overflow-y-auto pr-1">
+              <div className="relative">
+                <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400" />
+                <input
+                  type="text"
+                  value={localSearch}
+                  onChange={e => setLocalSearch(e.target.value)}
+                  placeholder="Search art..."
+                  className="w-full pl-9 pr-8 py-2 bg-[#F5F3EF] border border-neutral-300 rounded-lg text-xs focus:outline-none focus:border-neutral-900"
+                />
+                {localSearch && (
                   <button
+                    type="button"
+                    onClick={() => setLocalSearch('')}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-neutral-400"
+                  >
+                    <X size={13} />
+                  </button>
+                )}
+              </div>
+
+              <div>
+                <label className="text-[11px] font-bold uppercase tracking-wider text-neutral-600 block mb-1.5">
+                  Sort By
+                </label>
+                <select
+                  value={sortBy}
+                  onChange={e => setSortBy(e.target.value)}
+                  className="w-full py-2 px-3 bg-[#F5F3EF] border border-neutral-300 rounded-lg text-xs font-semibold text-neutral-800"
+                >
+                  <option value="default">Featured</option>
+                  <option value="rating">Highest Rated</option>
+                  <option value="reviews">Most Popular</option>
+                </select>
+              </div>
+
+              <div className="flex-1 overflow-y-auto">
+                <label className="text-[11px] font-bold uppercase tracking-wider text-neutral-600 block mb-2">
+                  Themes
+                </label>
+                <div className="space-y-1">
+                  <button
+                    type="button"
                     onClick={() => handleCategorySelect(null)}
-                    className={`w-full py-2 px-3 rounded-lg text-xs font-semibold text-left transition-colors flex items-center justify-between ${!selectedCategory
-                      ? 'bg-neutral-900 text-white'
-                      : 'text-neutral-700 hover:bg-[#FAF8F5]'
-                      }`}
+                    className={`w-full py-2 px-3 rounded-lg text-xs font-semibold text-left flex justify-between ${!selectedCategory ? 'bg-neutral-900 text-white' : 'text-neutral-700 hover:bg-neutral-100'}`}
                   >
                     <span>All Themes</span>
-                    <span className="text-[11px] opacity-75">{allCatalogProducts.length}</span>
+                    <span>{allCatalogProducts.length}</span>
                   </button>
-
-                  {allAvailableCategories.map(cat => {
-                    const count = getCategoryCount(cat);
-                    const isSelected = selectedCategory === cat;
-                    return (
-                      <button
-                        key={cat}
-                        onClick={() => handleCategorySelect(cat)}
-                        className={`w-full py-2 px-3 rounded-lg text-xs transition-colors flex items-center justify-between ${isSelected
-                          ? 'bg-neutral-900 text-white font-bold'
-                          : 'text-neutral-700 hover:bg-[#FAF8F5]'
-                          }`}
-                      >
-                        <span className="truncate pr-2">{cat}</span>
-                        <span className={`text-[10px] px-1.5 py-0.5 rounded-full ${isSelected ? 'bg-neutral-800 text-white' : 'bg-neutral-100 text-neutral-500'
-                          }`}>
-                          {count}
-                        </span>
-                      </button>
-                    );
-                  })}
+                  {allAvailableCategories.map(cat => (
+                    <button
+                      key={cat}
+                      type="button"
+                      onClick={() => handleCategorySelect(cat)}
+                      className={`w-full py-2 px-3 rounded-lg text-xs font-medium text-left flex justify-between ${selectedCategory === cat ? 'bg-neutral-900 text-white font-bold' : 'text-neutral-700 hover:bg-neutral-100'}`}
+                    >
+                      <span>{cat}</span>
+                      <span>{getCategoryCount(cat)}</span>
+                    </button>
+                  ))}
                 </div>
               </div>
 
-              {/* Reset All */}
               {(selectedCategory || localSearch) && (
                 <button
-                  onClick={clearAllFilters}
-                  className="w-full py-2.5 bg-[#FAF8F5] border border-neutral-300 hover:bg-neutral-200/60 rounded-xl text-xs font-bold text-neutral-800 transition-colors"
+                  type="button"
+                  onClick={() => {
+                    clearAllFilters();
+                    setShowFilters(false);
+                  }}
+                  className="w-full py-2.5 bg-[#F5F3EF] border border-neutral-300 rounded-lg text-xs font-bold"
                 >
-                  Clear All Filters
+                  Reset All
                 </button>
               )}
             </div>
-          </aside>
+          </div>
+        )}
 
-          {/* Mobile Filter Drawer */}
-          {showFilters && (
-            <div className="fixed inset-0 z-50 lg:hidden flex">
-              <div
-                className="fixed inset-0 bg-neutral-900/60 backdrop-blur-sm"
-                onClick={() => setShowFilters(false)}
+        {/* =========================================================================
+            FULL-WIDTH FRAMES SHOWCASE GRID (Maximum Focus on Frames!)
+            ========================================================================= */}
+        {filteredProducts.length === 0 ? (
+          <div className="p-12 text-center bg-white rounded-2xl border border-[#E9E5DF]">
+            <h3 className="font-display text-xl font-bold text-neutral-900 mb-2">
+              No framed art found
+            </h3>
+            <button
+              type="button"
+              onClick={clearAllFilters}
+              className="mt-2 px-5 py-2 bg-neutral-900 text-white rounded-lg text-xs font-semibold"
+            >
+              Show All Frames
+            </button>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+            {filteredProducts.map((product, idx) => (
+              <ProductCard
+                key={product.id}
+                product={product}
+                index={idx}
+                framed={true}
+                frameColor={globalFrameColor}
+                withMat={withMat}
+                size={globalSize}
               />
-              <div className="relative ml-auto w-full max-w-xs bg-white h-full p-6 overflow-y-auto z-10 flex flex-col justify-between">
-                <div>
-                  <div className="flex items-center justify-between pb-4 border-b border-neutral-200 mb-4">
-                    <h3 className="font-display text-lg font-bold">Categories</h3>
-                    <button onClick={() => setShowFilters(false)}>
-                      <X size={20} />
-                    </button>
-                  </div>
-
-                  <div className="space-y-1">
-                    <button
-                      onClick={() => handleCategorySelect(null)}
-                      className={`w-full py-2.5 px-3 rounded-lg text-xs font-semibold text-left ${!selectedCategory ? 'bg-neutral-900 text-white' : 'text-neutral-700 hover:bg-neutral-100'
-                        }`}
-                    >
-                      All Categories ({allCatalogProducts.length})
-                    </button>
-                    {allAvailableCategories.map(cat => (
-                      <button
-                        key={cat}
-                        onClick={() => handleCategorySelect(cat)}
-                        className={`w-full py-2.5 px-3 rounded-lg text-xs font-medium text-left flex justify-between ${selectedCategory === cat
-                          ? 'bg-neutral-900 text-white font-bold'
-                          : 'text-neutral-700 hover:bg-neutral-100'
-                          }`}
-                      >
-                        <span>{cat}</span>
-                        <span>{getCategoryCount(cat)}</span>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <button
-                  onClick={() => setShowFilters(false)}
-                  className="w-full py-3 bg-neutral-900 text-white rounded-xl text-xs font-bold mt-6"
-                >
-                  Apply Filters
-                </button>
-              </div>
-            </div>
-          )}
-
-          {/* =========================================================================
-              MAIN FRAMED PRODUCTS GRID ("yha pe frames aaynge, khali poster nahi")
-              ========================================================================= */}
-          <main className="lg:col-span-9">
-            {filteredProducts.length === 0 ? (
-              <div className="p-12 text-center bg-white rounded-3xl border border-[#E8E2D8]">
-                <h3 className="font-display text-xl font-bold text-neutral-900 mb-2">
-                  No framed art found
-                </h3>
-                <p className="text-xs text-neutral-500 mb-6 max-w-md mx-auto">
-                  We couldn&apos;t find any framed artworks matching your search or filters. Try choosing another category or reset filters.
-                </p>
-                <button
-                  onClick={clearAllFilters}
-                  className="px-6 py-2.5 bg-neutral-900 text-white rounded-xl text-xs font-semibold hover:bg-neutral-800 transition-colors"
-                >
-                  Show All Framed Artworks
-                </button>
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5 sm:gap-6">
-                {filteredProducts.map((product, idx) => (
-                  <ProductCard
-                    key={product.id}
-                    product={product}
-                    index={idx}
-                    framed={true}
-                    frameColor={globalFrameColor}
-                    withMat={withMat}
-                  />
-                ))}
-              </div>
-            )}
-          </main>
-        </div>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );

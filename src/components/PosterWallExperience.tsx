@@ -347,7 +347,7 @@ export const PosterWallExperience = ({
 
           {/* Mini Retro "With Love" Stamp */}
           <div
-            className="absolute bottom-28 left-8 sm:left-20 px-2.5 py-1 bg-amber-100/90 border border-amber-300 rounded text-[9px] font-serif text-amber-900 shadow-sm"
+            className="absolute bottom-28 left-8 sm:left-20 px-2.5 py-1 bg-neutral-100/90 border border-neutral-300 rounded text-[9px] font-serif text-neutral-900 shadow-sm"
             style={{ transform: 'rotate(-8deg)' }}
           >
             with love ♡
@@ -359,12 +359,12 @@ export const PosterWallExperience = ({
           CONTROLS HEADER BAR
           ========================================================================= */}
       {showControlsHeader && (
-        <div className="relative z-30 bg-white/95 backdrop-blur-md border-b border-[#E8E2D8] px-4 sm:px-8 py-4 shadow-sm">
+        <div className="relative z-30 bg-white/95 backdrop-blur-md border-b border-[#E5E5E5] px-4 sm:px-8 py-4 shadow-sm">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             {/* Title & Count Badge */}
             <div>
               <div className="flex items-center gap-2 mb-1">
-                <span className="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-bold uppercase tracking-wider flex items-center gap-1">
+                <span className="px-2.5 py-0.5 rounded-full bg-neutral-100 text-neutral-900 text-[10px] font-bold uppercase tracking-wider flex items-center gap-1">
                   <Sparkles size={11} /> Unframed Bedroom Wall
                 </span>
                 <span className="text-xs text-neutral-500 font-medium">
@@ -393,7 +393,7 @@ export const PosterWallExperience = ({
               </button>
 
               {/* 2. Poster Count: 16, 20, 24, 30 */}
-              <div className="flex items-center bg-[#FAF8F5] border border-neutral-300 rounded-xl p-0.5">
+              <div className="flex items-center bg-[#FAFAFA] border border-neutral-300 rounded-xl p-0.5">
                 <span className="text-[10px] font-bold text-neutral-500 uppercase px-2">Count:</span>
                 {[16, 20, 24, 30].map(cnt => (
                   <button
@@ -410,11 +410,11 @@ export const PosterWallExperience = ({
               </div>
 
               {/* 3. Room Vibe Switcher (The 5 reference photos) */}
-              <div className="flex items-center bg-[#FAF8F5] border border-neutral-300 rounded-xl p-0.5">
+              <div className="flex items-center bg-[#FAFAFA] border border-neutral-300 rounded-xl p-0.5">
                 <button
                   onClick={() => setRoomVibe('afternoon-sun')}
                   className={`px-2.5 py-1.5 rounded-lg font-bold transition-all flex items-center gap-1 ${roomVibe === 'afternoon-sun'
-                      ? 'bg-amber-500 text-white shadow-sm'
+                      ? 'bg-neutral-900 text-white shadow-sm'
                       : 'text-neutral-600 hover:text-neutral-900'
                     }`}
                   title="Warm Afternoon Sunlight Window Beam (Photo 1)"
@@ -425,7 +425,7 @@ export const PosterWallExperience = ({
                 <button
                   onClick={() => setRoomVibe('fairy-lights')}
                   className={`px-2.5 py-1.5 rounded-lg font-bold transition-all flex items-center gap-1 ${roomVibe === 'fairy-lights'
-                      ? 'bg-amber-600 text-white shadow-sm'
+                      ? 'bg-neutral-900 text-white shadow-sm'
                       : 'text-neutral-600 hover:text-neutral-900'
                     }`}
                   title="Ivy Vines & Fairy Lights (Photo 3)"
@@ -466,7 +466,7 @@ export const PosterWallExperience = ({
               </div>
 
               {/* 4. Layout Mode */}
-              <div className="flex items-center bg-[#FAF8F5] border border-neutral-300 rounded-xl p-0.5">
+              <div className="flex items-center bg-[#FAFAFA] border border-neutral-300 rounded-xl p-0.5">
                 <button
                   onClick={() => setLayoutMode('bedroom-collage')}
                   className={`px-2.5 py-1.5 rounded-lg font-bold transition-all ${layoutMode === 'bedroom-collage'
@@ -503,7 +503,7 @@ export const PosterWallExperience = ({
               <button
                 onClick={() => setShowAngles(!showAngles)}
                 className={`py-1.5 px-3 rounded-xl border text-[11px] font-bold transition-colors ${showAngles
-                    ? 'bg-amber-100 border-amber-300 text-amber-900'
+                    ? 'bg-neutral-100 border-neutral-300 text-neutral-900'
                     : 'bg-white border-neutral-300 text-neutral-600'
                   }`}
                 title="Toggle natural slight hand-placed angles"
@@ -515,7 +515,7 @@ export const PosterWallExperience = ({
               <button
                 onClick={() => setShowTape(!showTape)}
                 className={`py-1.5 px-3 rounded-xl border text-[11px] font-bold transition-colors ${showTape
-                    ? 'bg-amber-100 border-amber-300 text-amber-900'
+                    ? 'bg-neutral-100 border-neutral-300 text-neutral-900'
                     : 'bg-white border-neutral-300 text-neutral-600'
                   }`}
                 title="Toggle simulated wall mounting tape"
@@ -607,7 +607,7 @@ export const PosterWallExperience = ({
                   {/* Hover Tag */}
                   <div className="absolute bottom-2 inset-x-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-center justify-between text-white text-[11px] font-bold p-1.5 bg-neutral-950/90 backdrop-blur-md rounded shadow-md">
                     <span className="truncate pr-1">{poster.title}</span>
-                    <span className="text-amber-300 text-[10px] whitespace-nowrap">₹199 →</span>
+                    <span className="text-white text-[10px] whitespace-nowrap">₹199 →</span>
                   </div>
                 </div>
               </motion.div>
@@ -644,7 +644,7 @@ export const PosterWallExperience = ({
             <div
               className="w-full h-14 sm:h-16 rounded-t-xl shadow-2xl border-t-2 border-neutral-400/40 relative flex items-center justify-between px-6"
               style={{
-                background: 'linear-gradient(180deg, #FAF8F5 0%, #E8E2D8 100%)',
+                background: 'linear-gradient(180deg, #FAFAFA 0%, #E5E5E5 100%)',
                 boxShadow: '0 -6px 20px rgba(0,0,0,0.18)',
               }}
             >
@@ -661,7 +661,7 @@ export const PosterWallExperience = ({
             ========================================================================= */}
         <div className="mt-14 max-w-7xl mx-auto rounded-3xl p-6 sm:p-9 bg-neutral-900 text-white shadow-2xl border border-neutral-800 flex flex-col md:flex-row items-center justify-between gap-8 relative z-20">
           <div className="space-y-2.5 text-center md:text-left">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/20 border border-amber-500/30 text-amber-300 text-xs font-bold uppercase tracking-wider">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-neutral-900/20 border border-neutral-900/30 text-white text-xs font-bold uppercase tracking-wider">
               <PackageCheck size={14} />
               <span>Complete Room Wall Kit Deal</span>
             </div>
@@ -669,11 +669,11 @@ export const PosterWallExperience = ({
               Order This Complete {posterCount}-Poster Bedroom Wall
             </h3>
             <p className="text-xs sm:text-sm text-neutral-300 max-w-xl leading-relaxed">
-              Receive all <strong className="text-white">{posterCount} high-definition art prints</strong> on 300 GSM Archival Velvet Paper + <strong className="text-amber-300">Free Wall-Safe Nano Mounting Tape</strong>. Dispatched in heavy-duty protective packaging!
+              Receive all <strong className="text-white">{posterCount} high-definition art prints</strong> on 300 GSM Archival Velvet Paper + <strong className="text-white">Free Wall-Safe Nano Mounting Tape</strong>. Dispatched in heavy-duty protective packaging!
             </p>
 
             <div className="flex items-baseline justify-center md:justify-start gap-3 pt-1">
-              <span className="text-3xl sm:text-4xl font-extrabold text-amber-400">
+              <span className="text-3xl sm:text-4xl font-extrabold text-neutral-300">
                 ₹{bundleInfo.price}
               </span>
               <span className="text-base text-neutral-400 line-through">
@@ -698,7 +698,7 @@ export const PosterWallExperience = ({
             {/* Add Complete Kit to Cart */}
             <button
               onClick={handleAddKitToCart}
-              className="w-full sm:w-auto py-3.5 px-5 bg-amber-500 hover:bg-amber-400 text-neutral-950 font-bold rounded-xl text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md transition-colors whitespace-nowrap active:scale-95"
+              className="w-full sm:w-auto py-3.5 px-5 bg-neutral-900 hover:bg-neutral-900 text-neutral-950 font-bold rounded-xl text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md transition-colors whitespace-nowrap active:scale-95"
             >
               <ShoppingBag size={16} />
               <span>{kitAddedToast ? 'Wall Kit in Cart ✓' : 'Add Kit to Cart'}</span>
@@ -748,7 +748,7 @@ export const PosterWallExperience = ({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 sm:gap-8 items-center">
                 {/* Poster Display */}
-                <div className="flex justify-center p-3 bg-[#FAF8F5] rounded-2xl border border-neutral-200/70">
+                <div className="flex justify-center p-3 bg-[#FAFAFA] rounded-2xl border border-neutral-200/70">
                   <div
                     className="relative aspect-[3/4] max-w-[240px] w-full rounded-[2px] overflow-hidden shadow-2xl"
                     style={{
@@ -769,7 +769,7 @@ export const PosterWallExperience = ({
                 {/* Configurations & WhatsApp Action */}
                 <div className="space-y-4">
                   <div>
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-amber-800 bg-amber-100 px-2 py-0.5 rounded">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-900 bg-neutral-100 px-2 py-0.5 rounded">
                       Unframed Poster Wall Piece
                     </span>
                     <h3 className="font-display text-2xl font-bold text-neutral-900 mt-1 line-clamp-2">
@@ -809,7 +809,7 @@ export const PosterWallExperience = ({
                             }`}
                         >
                           <div>{sz}</div>
-                          <div className={`text-[10px] ${modalSize === sz ? 'text-amber-300' : 'text-neutral-500'}`}>
+                          <div className={`text-[10px] ${modalSize === sz ? 'text-white' : 'text-neutral-500'}`}>
                             ₹{calculatePrice(sz, false)}
                           </div>
                         </button>

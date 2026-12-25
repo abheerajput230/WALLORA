@@ -84,7 +84,7 @@ export const DeskPosterCard = ({ product, index = 0 }: DeskPosterCardProps) => {
             Sale
           </span>
           {product.isBestSeller && (
-            <span className="px-2 py-0.5 rounded bg-amber-600 text-white text-[10px] font-bold uppercase tracking-wider shadow-sm">
+            <span className="px-2 py-0.5 rounded bg-neutral-900 text-white text-[10px] font-bold uppercase tracking-wider shadow-sm">
               Best Seller
             </span>
           )}
@@ -118,7 +118,7 @@ export const DeskPosterCard = ({ product, index = 0 }: DeskPosterCardProps) => {
         <div>
           {/* Title */}
           <Link to={`/product/${product.id}`} className="block">
-            <h3 className="font-display font-bold text-neutral-900 text-sm line-clamp-1 hover:text-amber-800 transition-colors">
+            <h3 className="font-display font-bold text-neutral-900 text-sm line-clamp-1 hover:text-neutral-900 transition-colors">
               {product.title}
             </h3>
           </Link>
@@ -152,8 +152,8 @@ export const DeskPosterCard = ({ product, index = 0 }: DeskPosterCardProps) => {
           </div>
 
           {/* Promo Callout (matching Image 4) */}
-          <div className="text-[10px] text-amber-900 font-semibold text-center py-0.5 bg-amber-50 rounded border border-amber-200/60 mb-3">
-            Min order ₹259 • <strong className="text-amber-950 font-bold">Buy 4 Get 3 FREE</strong>
+          <div className="text-[10px] text-neutral-900 font-semibold text-center py-0.5 bg-neutral-100 rounded border border-amber-200/60 mb-3">
+            Min order ₹259 • <strong className="text-neutral-950 font-bold">Buy 4 Get 3 FREE</strong>
           </div>
         </div>
 

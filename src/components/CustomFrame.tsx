@@ -358,7 +358,7 @@ export default function FramePreview() {
   // Room / Wall Background States
   const [bgMode, setBgMode] = useState<BgMode>('room-preset');
   const [selectedRoomPreset, setSelectedRoomPreset] = useState<RoomPreset>(ROOM_PRESETS[0]);
-  const [bgColor, setBgColor] = useState<string>('#FAF8F5');
+  const [bgColor, setBgColor] = useState<string>('#FAFAFA');
   const [customRoomBg, setCustomRoomBg] = useState<string>('');
   const [roomBgFit, setRoomBgFit] = useState<'cover' | 'contain'>('cover');
   const [roomBrightness, setRoomBrightness] = useState<number>(100);
@@ -878,11 +878,11 @@ export default function FramePreview() {
           ctx.fillStyle = bgColor;
           ctx.fillRect(0, 0, W, H);
         } else {
-          ctx.fillStyle = selectedRoomPreset.id === 'dark-gallery' ? '#1b1d22' : '#EFE8DC';
+          ctx.fillStyle = selectedRoomPreset.id === 'dark-gallery' ? '#1b1d22' : '#F3F3F3';
           ctx.fillRect(0, 0, W, H);
         }
       } else {
-        ctx.fillStyle = '#FAF8F5';
+        ctx.fillStyle = '#FAFAFA';
         ctx.fillRect(0, 0, W, H);
       }
 
@@ -925,7 +925,7 @@ export default function FramePreview() {
           ctx.shadowColor = 'transparent';
 
           if (withMat) {
-            ctx.fillStyle = '#FAF7F2';
+            ctx.fillStyle = '#FFFFFF';
             ctx.fillRect(fx + border, fy + border, fw - border * 2, fh - border * 2);
           }
 
@@ -976,7 +976,7 @@ export default function FramePreview() {
         ctx.shadowColor = 'transparent';
 
         if (withMat) {
-          ctx.fillStyle = '#FAF7F2';
+          ctx.fillStyle = '#FFFFFF';
           ctx.fillRect(
             -groupW / 2 + border,
             -groupH / 2 + border,
@@ -1243,7 +1243,7 @@ export default function FramePreview() {
         }}
       >
         <div
-          className={`relative w-full h-full overflow-hidden transition-all ${isSelected && activeSheet === 'photo' ? 'ring-2 ring-amber-500' : ''
+          className={`relative w-full h-full overflow-hidden transition-all ${isSelected && activeSheet === 'photo' ? 'ring-2 ring-neutral-900' : ''
             }`}
           style={{
             borderRadius: box.isHeart ? '0px' : studioMode === 'collage' && collageRounded ? '3px' : '1px',
@@ -1288,16 +1288,16 @@ export default function FramePreview() {
       {/* =====================================================================
           MOBILE-FIRST FULL-SCREEN VISUAL APP SHELL
           ===================================================================== */}
-      <div className="w-full max-w-[460px] h-full bg-[#FAF8F5] text-neutral-900 shadow-2xl flex flex-col relative overflow-hidden">
+      <div className="w-full max-w-[460px] h-full bg-[#FAFAFA] text-neutral-900 shadow-2xl flex flex-col relative overflow-hidden">
         {/* -------------------------------------------------------------------
             1. ULTRA-SLIM TOP APP BAR (Minimal Text, Instant Camera/Wall Actions)
             ------------------------------------------------------------------- */}
-        <header className="z-20 bg-white/95 backdrop-blur-md border-b border-[#E8E2D8] px-3 py-2 flex items-center justify-between gap-2 shrink-0">
+        <header className="z-20 bg-white/95 backdrop-blur-md border-b border-[#E5E5E5] px-3 py-2 flex items-center justify-between gap-2 shrink-0">
           <div className="flex items-center gap-2">
             <img
               src="/wallora-emblem.png"
               alt="Logo"
-              className="w-7 h-7 rounded-lg border border-[#E8E2D8] object-contain bg-white"
+              className="w-7 h-7 rounded-lg border border-[#E5E5E5] object-contain bg-white"
               onError={(e) => {
                 (e.target as HTMLImageElement).src = '/wallora-logo.jpg';
               }}
@@ -1312,7 +1312,7 @@ export default function FramePreview() {
               htmlFor="quick-photo-upload"
               className="cursor-pointer inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-neutral-900 active:scale-95 text-white text-[11px] font-bold transition-transform"
             >
-              <Camera size={12} className="text-amber-300" />
+              <Camera size={12} className="text-white" />
               <span>Photo</span>
             </label>
             <input
@@ -1326,9 +1326,9 @@ export default function FramePreview() {
 
             <label
               htmlFor="quick-room-upload"
-              className="cursor-pointer inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-amber-600 active:scale-95 text-white text-[11px] font-bold transition-transform"
+              className="cursor-pointer inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-neutral-900 active:scale-95 text-white text-[11px] font-bold transition-transform"
             >
-              <Home size={12} className="text-amber-100" />
+              <Home size={12} className="text-neutral-200" />
               <span>Wall</span>
             </label>
             <input
@@ -1346,7 +1346,7 @@ export default function FramePreview() {
                 setRotation(0);
               }}
               aria-label="Center Frame"
-              className="p-1.5 rounded-full bg-[#FAF8F5] border border-[#E8E2D8] text-neutral-700"
+              className="p-1.5 rounded-full bg-[#FAFAFA] border border-[#E5E5E5] text-neutral-700"
             >
               <RotateCcw size={13} />
             </button>
@@ -1418,7 +1418,7 @@ export default function FramePreview() {
           {/* Processing Overlay */}
           {isProcessingUpload && (
             <div className="absolute inset-0 z-30 bg-black/50 backdrop-blur-xs flex flex-col items-center justify-center text-white gap-2">
-              <Loader2 size={28} className="animate-spin text-amber-300" />
+              <Loader2 size={28} className="animate-spin text-white" />
             </div>
           )}
 
@@ -1456,7 +1456,7 @@ export default function FramePreview() {
                         setActiveSheet('photo');
                       }
                     }}
-                    className={`absolute rounded-[2px] ${isSelected && activeSheet === 'photo' ? 'ring-2 ring-amber-400 z-20' : ''
+                    className={`absolute rounded-[2px] ${isSelected && activeSheet === 'photo' ? 'ring-2 ring-neutral-900 z-20' : ''
                       }`}
                     style={{
                       left: `${fx}px`,
@@ -1517,7 +1517,7 @@ export default function FramePreview() {
                 <div
                   className="relative w-full h-full overflow-hidden"
                   style={{
-                    backgroundColor: withMat ? '#FAF7F2' : '#111111',
+                    backgroundColor: withMat ? '#FFFFFF' : '#111111',
                     padding: `${matBorderPx}px`,
                     boxShadow: 'inset 1px 1px 4px rgba(0,0,0,0.45)',
                   }}
@@ -1853,7 +1853,7 @@ export default function FramePreview() {
         {/* -------------------------------------------------------------------
             3. MINIMAL BOTTOM APP DOCK (Tool Icons + Order CTA)
             ------------------------------------------------------------------- */}
-        <footer className="z-20 bg-white border-t border-[#E8E2D8] px-3 pt-2 pb-2.5 shrink-0 space-y-2 shadow-[0_-4px_20px_rgba(0,0,0,0.06)]">
+        <footer className="z-20 bg-white border-t border-[#E5E5E5] px-3 pt-2 pb-2.5 shrink-0 space-y-2 shadow-[0_-4px_20px_rgba(0,0,0,0.06)]">
           {/* 4 Modal Trigger Buttons */}
           <div className="grid grid-cols-4 gap-1.5">
             {(
@@ -1873,7 +1873,7 @@ export default function FramePreview() {
                   onClick={() => openSheet(btn.id)}
                   className={`py-1.5 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold transition-all ${active
                       ? 'bg-neutral-900 text-white'
-                      : 'bg-[#FAF8F5] text-neutral-800 border border-[#EAE3D8]'
+                      : 'bg-[#FAFAFA] text-neutral-800 border border-[#E5E5E5]'
                     }`}
                 >
                   <Icon size={15} />
@@ -1889,7 +1889,7 @@ export default function FramePreview() {
               <span className="text-base font-black text-neutral-950 leading-none">
                 ₹{pricingSummary.totalPrice}
               </span>
-              <span className="text-[10px] font-bold text-amber-800 whitespace-nowrap">
+              <span className="text-[10px] font-bold text-neutral-900 whitespace-nowrap">
                 +Ship
               </span>
               <span className="text-[10px] text-neutral-400 truncate">
@@ -1902,7 +1902,7 @@ export default function FramePreview() {
                 type="button"
                 onClick={() => openSheet('save')}
                 aria-label="Save Image"
-                className="p-2 rounded-xl bg-[#FAF8F5] border border-neutral-200 text-neutral-800"
+                className="p-2 rounded-xl bg-[#FAFAFA] border border-neutral-200 text-neutral-800"
               >
                 <Download size={15} />
               </button>
@@ -1987,13 +1987,13 @@ export default function FramePreview() {
                             onClick={() => handleModeSwitch(m.id)}
                             className={`p-2.5 rounded-xl border text-left flex items-center gap-2 ${active
                                 ? 'bg-neutral-900 text-white border-neutral-900'
-                                : 'bg-[#FAF8F5] text-neutral-800 border-neutral-200'
+                                : 'bg-[#FAFAFA] text-neutral-800 border-neutral-200'
                               }`}
                           >
-                            <Icon size={16} className={active ? 'text-amber-300' : 'text-neutral-600'} />
+                            <Icon size={16} className={active ? 'text-white' : 'text-neutral-600'} />
                             <div className="min-w-0">
                               <p className="text-xs font-bold truncate">{m.label}</p>
-                              <p className={`text-[10px] ${active ? 'text-amber-300' : 'text-neutral-500'}`}>
+                              <p className={`text-[10px] ${active ? 'text-white' : 'text-neutral-500'}`}>
                                 {m.sub}
                               </p>
                             </div>
@@ -2015,16 +2015,16 @@ export default function FramePreview() {
                                 onClick={() => handleSelectCollageLayout(lay)}
                                 className={`p-2.5 rounded-xl border text-left flex items-center justify-between ${active
                                     ? 'border-neutral-900 bg-neutral-900 text-white'
-                                    : 'border-neutral-200 bg-[#FAF8F5]'
+                                    : 'border-neutral-200 bg-[#FAFAFA]'
                                   }`}
                               >
                                 <div>
                                   <p className="text-xs font-bold">{lay.name}</p>
-                                  <p className={`text-[10px] ${active ? 'text-amber-300' : 'text-neutral-500'}`}>
+                                  <p className={`text-[10px] ${active ? 'text-white' : 'text-neutral-500'}`}>
                                     {lay.photoCount} Photos
                                   </p>
                                 </div>
-                                {active && <Check size={13} className="text-amber-300" />}
+                                {active && <Check size={13} className="text-white" />}
                               </button>
                             );
                           })}
@@ -2036,7 +2036,7 @@ export default function FramePreview() {
                               key={bg.name}
                               type="button"
                               onClick={() => setCollageInnerBg(bg)}
-                              className={`px-2.5 py-1 rounded-lg border text-[11px] font-bold flex items-center gap-1.5 ${collageInnerBg.name === bg.name ? 'border-neutral-900 bg-[#FAF8F5]' : 'border-neutral-200'
+                              className={`px-2.5 py-1 rounded-lg border text-[11px] font-bold flex items-center gap-1.5 ${collageInnerBg.name === bg.name ? 'border-neutral-900 bg-[#FAFAFA]' : 'border-neutral-200'
                                 }`}
                             >
                               <span
@@ -2056,7 +2056,7 @@ export default function FramePreview() {
                             <button
                               type="button"
                               onClick={() => setShowCollageCaption(!showCollageCaption)}
-                              className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${showCollageCaption ? 'bg-amber-100 text-amber-900' : 'bg-neutral-100'
+                              className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${showCollageCaption ? 'bg-neutral-100 text-neutral-900' : 'bg-neutral-100'
                                 }`}
                             >
                               {showCollageCaption ? 'ON' : 'OFF'}
@@ -2068,7 +2068,7 @@ export default function FramePreview() {
                               value={collageCaption}
                               onChange={(e) => setCollageCaption(e.target.value)}
                               maxLength={65}
-                              className="w-full px-3 py-2 bg-[#FAF8F5] border border-neutral-300 rounded-xl text-xs"
+                              className="w-full px-3 py-2 bg-[#FAFAFA] border border-neutral-300 rounded-xl text-xs"
                             />
                           )}
                         </div>
@@ -2091,7 +2091,7 @@ export default function FramePreview() {
                           <button
                             type="button"
                             onClick={() => setCollageRounded(!collageRounded)}
-                            className={`py-2 rounded-xl text-xs font-bold border ${collageRounded ? 'bg-neutral-900 text-white' : 'bg-[#FAF8F5]'
+                            className={`py-2 rounded-xl text-xs font-bold border ${collageRounded ? 'bg-neutral-900 text-white' : 'bg-[#FAFAFA]'
                               }`}
                           >
                             Rounded: {collageRounded ? 'ON' : 'OFF'}
@@ -2118,10 +2118,10 @@ export default function FramePreview() {
                                 key={c.id}
                                 type="button"
                                 onClick={() => handleSelectOccasionCategory(c.id)}
-                                className={`py-2 px-2 rounded-xl border text-xs font-bold flex items-center justify-center gap-1 ${active ? 'bg-neutral-900 text-white' : 'bg-[#FAF8F5]'
+                                className={`py-2 px-2 rounded-xl border text-xs font-bold flex items-center justify-center gap-1 ${active ? 'bg-neutral-900 text-white' : 'bg-[#FAFAFA]'
                                   }`}
                               >
-                                <Icon size={13} className={active ? 'text-amber-300' : ''} />
+                                <Icon size={13} className={active ? 'text-white' : ''} />
                                 <span>{c.label}</span>
                               </button>
                             );
@@ -2136,11 +2136,11 @@ export default function FramePreview() {
                                 key={tpl.id}
                                 type="button"
                                 onClick={() => handleSelectOccasionTemplate(tpl)}
-                                className={`p-2.5 rounded-xl border text-left ${active ? 'bg-neutral-900 text-white' : 'bg-[#FAF8F5]'
+                                className={`p-2.5 rounded-xl border text-left ${active ? 'bg-neutral-900 text-white' : 'bg-[#FAFAFA]'
                                   }`}
                               >
                                 <p className="text-xs font-bold truncate">{tpl.name}</p>
-                                <p className={`text-[10px] truncate ${active ? 'text-amber-300' : 'text-neutral-500'}`}>
+                                <p className={`text-[10px] truncate ${active ? 'text-white' : 'text-neutral-500'}`}>
                                   {tpl.tag}
                                 </p>
                               </button>
@@ -2154,7 +2154,7 @@ export default function FramePreview() {
                               key={pal.id}
                               type="button"
                               onClick={() => setTplPalette(pal)}
-                              className={`px-2 py-1 rounded-lg border text-[10px] font-bold flex items-center gap-1 ${tplPalette.id === pal.id ? 'border-neutral-900 bg-[#FAF8F5]' : 'border-neutral-200'
+                              className={`px-2 py-1 rounded-lg border text-[10px] font-bold flex items-center gap-1 ${tplPalette.id === pal.id ? 'border-neutral-900 bg-[#FAFAFA]' : 'border-neutral-200'
                                 }`}
                             >
                               <span className="w-3 h-3 rounded-full" style={{ backgroundColor: pal.accent }} />
@@ -2169,14 +2169,14 @@ export default function FramePreview() {
                             value={tplTitle}
                             onChange={(e) => setTplTitle(e.target.value)}
                             placeholder="Heading"
-                            className="px-2.5 py-2 bg-[#FAF8F5] border border-neutral-300 rounded-xl text-xs"
+                            className="px-2.5 py-2 bg-[#FAFAFA] border border-neutral-300 rounded-xl text-xs"
                           />
                           <input
                             type="text"
                             value={tplSubtitle}
                             onChange={(e) => setTplSubtitle(e.target.value)}
                             placeholder="Name"
-                            className="px-2.5 py-2 bg-[#FAF8F5] border border-neutral-300 rounded-xl text-xs"
+                            className="px-2.5 py-2 bg-[#FAFAFA] border border-neutral-300 rounded-xl text-xs"
                           />
                         </div>
                         <div className="grid grid-cols-2 gap-2">
@@ -2185,7 +2185,7 @@ export default function FramePreview() {
                             value={tplDate}
                             onChange={(e) => setTplDate(e.target.value)}
                             placeholder="Date / Month"
-                            className="px-2.5 py-2 bg-[#FAF8F5] border border-neutral-300 rounded-xl text-xs"
+                            className="px-2.5 py-2 bg-[#FAFAFA] border border-neutral-300 rounded-xl text-xs"
                           />
                           {activeTemplateSpec.styleVariant === 'calendar-heart' && (
                             <input
@@ -2197,7 +2197,7 @@ export default function FramePreview() {
                                 setTplHighlightDay(Math.min(31, Math.max(1, Number(e.target.value) || 1)))
                               }
                               placeholder="Day"
-                              className="px-2.5 py-2 bg-[#FAF8F5] border border-neutral-300 rounded-xl text-xs"
+                              className="px-2.5 py-2 bg-[#FAFAFA] border border-neutral-300 rounded-xl text-xs"
                             />
                           )}
                         </div>
@@ -2207,7 +2207,7 @@ export default function FramePreview() {
                             value={tplWish}
                             onChange={(e) => setTplWish(e.target.value)}
                             placeholder="Wish message..."
-                            className="w-full px-2.5 py-2 bg-[#FAF8F5] border border-neutral-300 rounded-xl text-xs resize-none"
+                            className="w-full px-2.5 py-2 bg-[#FAFAFA] border border-neutral-300 rounded-xl text-xs resize-none"
                           />
                         )}
                       </div>
@@ -2224,16 +2224,16 @@ export default function FramePreview() {
                                 key={tpl.id}
                                 type="button"
                                 onClick={() => handleSelectGalleryTpl(tpl)}
-                                className={`p-2.5 rounded-xl border text-left flex items-center justify-between ${active ? 'bg-neutral-900 text-white' : 'bg-[#FAF8F5]'
+                                className={`p-2.5 rounded-xl border text-left flex items-center justify-between ${active ? 'bg-neutral-900 text-white' : 'bg-[#FAFAFA]'
                                   }`}
                               >
                                 <div className="min-w-0">
                                   <p className="text-xs font-bold truncate">{tpl.name}</p>
-                                  <p className={`text-[10px] ${active ? 'text-amber-300' : 'text-neutral-500'}`}>
+                                  <p className={`text-[10px] ${active ? 'text-white' : 'text-neutral-500'}`}>
                                     {tpl.tag}
                                   </p>
                                 </div>
-                                {active && <Check size={13} className="text-amber-300" />}
+                                {active && <Check size={13} className="text-white" />}
                               </button>
                             );
                           })}
@@ -2244,7 +2244,7 @@ export default function FramePreview() {
                             onClick={() =>
                               setWallSlots((prev) => prev.map((s) => ({ ...s, size: 'A4' })))
                             }
-                            className="py-2 rounded-xl bg-[#FAF8F5] border border-neutral-300 text-xs font-bold"
+                            className="py-2 rounded-xl bg-[#FAFAFA] border border-neutral-300 text-xs font-bold"
                           >
                             All A4 (₹150)
                           </button>
@@ -2253,7 +2253,7 @@ export default function FramePreview() {
                             onClick={() =>
                               setWallSlots((prev) => prev.map((s) => ({ ...s, size: 'A3' })))
                             }
-                            className="py-2 rounded-xl bg-[#FAF8F5] border border-neutral-300 text-xs font-bold"
+                            className="py-2 rounded-xl bg-[#FAFAFA] border border-neutral-300 text-xs font-bold"
                           >
                             All A3 (₹350)
                           </button>
@@ -2279,7 +2279,7 @@ export default function FramePreview() {
                             }
                             className={`px-2.5 py-1 rounded-full text-[11px] font-bold shrink-0 ${idx === currentSlotIdx
                                 ? 'bg-neutral-900 text-white'
-                                : 'bg-[#FAF8F5] border border-neutral-200'
+                                : 'bg-[#FAFAFA] border border-neutral-200'
                               }`}
                           >
                             #{idx + 1}
@@ -2296,7 +2296,7 @@ export default function FramePreview() {
                       }}
                       onDragLeave={() => setIsDraggingPhoto(false)}
                       onDrop={handlePhotoDrop}
-                      className={`flex flex-col items-center justify-center text-center p-4 rounded-2xl border-2 border-dashed cursor-pointer ${isDraggingPhoto ? 'border-amber-600 bg-amber-50' : 'border-neutral-300 bg-[#FAF8F5]'
+                      className={`flex flex-col items-center justify-center text-center p-4 rounded-2xl border-2 border-dashed cursor-pointer ${isDraggingPhoto ? 'border-neutral-900 bg-neutral-100' : 'border-neutral-300 bg-[#FAFAFA]'
                         }`}
                     >
                       <Upload size={20} className="text-neutral-900 mb-1.5" />
@@ -2322,7 +2322,7 @@ export default function FramePreview() {
                         onChange={(e) => setCustomImageUrl(e.target.value)}
                         onKeyDown={(e) => e.key === 'Enter' && handleApplyUrl()}
                         placeholder="Image URL (https://...)"
-                        className="flex-1 px-3 py-2 bg-[#FAF8F5] border border-neutral-300 rounded-xl text-xs"
+                        className="flex-1 px-3 py-2 bg-[#FAFAFA] border border-neutral-300 rounded-xl text-xs"
                       />
                       <button
                         type="button"
@@ -2342,7 +2342,7 @@ export default function FramePreview() {
                           value={catalogSearch}
                           onChange={(e) => setCatalogSearch(e.target.value)}
                           placeholder="Search sample art..."
-                          className="w-full pl-8 pr-7 py-2 bg-[#FAF8F5] border border-neutral-200 rounded-xl text-xs"
+                          className="w-full pl-8 pr-7 py-2 bg-[#FAFAFA] border border-neutral-200 rounded-xl text-xs"
                         />
                         {catalogSearch && (
                           <button
@@ -2363,7 +2363,7 @@ export default function FramePreview() {
                             onClick={() => setSelectedCategory(cat)}
                             className={`px-2.5 py-1 rounded-full text-[10px] font-bold whitespace-nowrap ${selectedCategory === cat
                                 ? 'bg-neutral-900 text-white'
-                                : 'bg-[#FAF8F5] border border-neutral-200'
+                                : 'bg-[#FAFAFA] border border-neutral-200'
                               }`}
                           >
                             {cat}
@@ -2385,7 +2385,7 @@ export default function FramePreview() {
                               setActiveSheet(null);
                             }}
                             className={`aspect-[3/4] rounded-lg overflow-hidden border-2 ${activePhotoItem.imageSrc === poster.imageSrc
-                                ? 'border-amber-600'
+                                ? 'border-neutral-900'
                                 : 'border-transparent'
                               }`}
                           >
@@ -2415,10 +2415,10 @@ export default function FramePreview() {
                       }}
                       onDragLeave={() => setIsDraggingRoom(false)}
                       onDrop={handleRoomDrop}
-                      className={`flex flex-col items-center justify-center text-center p-4 rounded-2xl border-2 border-dashed cursor-pointer ${isDraggingRoom ? 'border-amber-600 bg-amber-50' : 'border-amber-400 bg-amber-50/40'
+                      className={`flex flex-col items-center justify-center text-center p-4 rounded-2xl border-2 border-dashed cursor-pointer ${isDraggingRoom ? 'border-neutral-900 bg-neutral-100' : 'border-neutral-900 bg-neutral-100/40'
                         }`}
                     >
-                      <Home size={20} className="text-amber-700 mb-1.5" />
+                      <Home size={20} className="text-neutral-700 mb-1.5" />
                       <p className="text-xs font-bold text-neutral-900">
                         Upload Your Room / Wall Photo
                       </p>
@@ -2432,7 +2432,7 @@ export default function FramePreview() {
                     />
 
                     {bgMode === 'custom-room' && customRoomBg && (
-                      <div className="p-3 rounded-xl bg-[#FAF8F5] border border-neutral-200 space-y-2">
+                      <div className="p-3 rounded-xl bg-[#FAFAFA] border border-neutral-200 space-y-2">
                         <div className="flex items-center justify-between">
                           <div className="inline-flex rounded-lg border border-neutral-300 overflow-hidden text-[10px] font-bold">
                             <button
@@ -2466,7 +2466,7 @@ export default function FramePreview() {
                         </div>
 
                         <div className="flex items-center gap-2">
-                          <Sun size={13} className="text-amber-700" />
+                          <Sun size={13} className="text-neutral-700" />
                           <input
                             type="range"
                             min={55}
@@ -2491,7 +2491,7 @@ export default function FramePreview() {
                             setActiveSheet(null);
                           }}
                           className={`p-2 rounded-xl border text-left flex items-center gap-2 ${bgMode === 'room-preset' && selectedRoomPreset.id === room.id
-                              ? 'border-neutral-900 bg-[#FAF8F5]'
+                              ? 'border-neutral-900 bg-[#FAFAFA]'
                               : 'border-neutral-200'
                             }`}
                         >
@@ -2539,7 +2539,7 @@ export default function FramePreview() {
                         <span
                           className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
                             selectedFrameDesign.hasWhitePati
-                              ? 'bg-amber-100 text-amber-900 border border-amber-300'
+                              ? 'bg-neutral-100 text-neutral-900 border border-neutral-300'
                               : 'bg-neutral-900 text-white'
                           }`}
                         >
@@ -2558,7 +2558,7 @@ export default function FramePreview() {
                               className={`p-2 rounded-xl border-2 text-left flex items-center gap-2 transition-all ${
                                 isAct
                                   ? 'border-neutral-900 bg-neutral-900 text-white'
-                                  : 'border-neutral-200 bg-[#FAF8F5] text-neutral-900'
+                                  : 'border-neutral-200 bg-[#FAFAFA] text-neutral-900'
                               }`}
                             >
                               <img
@@ -2572,8 +2572,8 @@ export default function FramePreview() {
                                   className={`text-[10px] font-bold ${
                                     design.hasWhitePati
                                       ? isAct
-                                        ? 'text-amber-300'
-                                        : 'text-amber-700'
+                                        ? 'text-white'
+                                        : 'text-neutral-700'
                                       : isAct
                                         ? 'text-emerald-300'
                                         : 'text-emerald-700'
@@ -2619,16 +2619,16 @@ export default function FramePreview() {
                                 setSingleSize(sz);
                               }
                             }}
-                            className={`p-3 rounded-xl border-2 text-left ${active ? 'border-neutral-900 bg-neutral-900 text-white' : 'border-neutral-200 bg-[#FAF8F5]'
+                            className={`p-3 rounded-xl border-2 text-left ${active ? 'border-neutral-900 bg-neutral-900 text-white' : 'border-neutral-200 bg-[#FAFAFA]'
                               }`}
                           >
                             <div className="flex justify-between items-center">
                               <span className="text-sm font-black">{opt.label}</span>
-                              <span className={`text-sm font-black ${active ? 'text-amber-300' : 'text-emerald-700'}`}>
+                              <span className={`text-sm font-black ${active ? 'text-white' : 'text-emerald-700'}`}>
                                 ₹{opt.basePrice + addon + selectedFrameDesign.premiumAddon}
                               </span>
                             </div>
-                            <p className={`text-[10px] ${active ? 'text-amber-200' : 'text-amber-800'}`}>
+                            <p className={`text-[10px] ${active ? 'text-neutral-200' : 'text-neutral-900'}`}>
                               + Shipping Extra
                             </p>
                           </button>
@@ -2659,7 +2659,7 @@ export default function FramePreview() {
                                     setSingleOrientation(orient);
                                   }
                                 }}
-                                className={`py-2 rounded-lg text-[11px] font-bold border ${isAct ? 'bg-neutral-900 text-white' : 'bg-[#FAF8F5]'
+                                className={`py-2 rounded-lg text-[11px] font-bold border ${isAct ? 'bg-neutral-900 text-white' : 'bg-[#FAFAFA]'
                                   }`}
                               >
                                 {orient === 'portrait' ? 'Vertical' : 'Wide'}
@@ -2673,7 +2673,7 @@ export default function FramePreview() {
                         <button
                           type="button"
                           onClick={() => updateCurrentSlotPhoto({ fitMode: 'cover' })}
-                          className={`py-2 rounded-lg text-[11px] font-bold border ${activePhotoItem.fitMode === 'cover' ? 'bg-neutral-900 text-white' : 'bg-[#FAF8F5]'
+                          className={`py-2 rounded-lg text-[11px] font-bold border ${activePhotoItem.fitMode === 'cover' ? 'bg-neutral-900 text-white' : 'bg-[#FAFAFA]'
                             }`}
                         >
                           Fill
@@ -2681,7 +2681,7 @@ export default function FramePreview() {
                         <button
                           type="button"
                           onClick={() => updateCurrentSlotPhoto({ fitMode: 'contain' })}
-                          className={`py-2 rounded-lg text-[11px] font-bold border ${activePhotoItem.fitMode === 'contain' ? 'bg-neutral-900 text-white' : 'bg-[#FAF8F5]'
+                          className={`py-2 rounded-lg text-[11px] font-bold border ${activePhotoItem.fitMode === 'contain' ? 'bg-neutral-900 text-white' : 'bg-[#FAFAFA]'
                             }`}
                         >
                           Full Photo
@@ -2692,7 +2692,7 @@ export default function FramePreview() {
                     <button
                       type="button"
                       onClick={() => setShowGlassSheen(!showGlassSheen)}
-                      className={`w-full py-2 rounded-xl text-xs font-bold border ${showGlassSheen ? 'bg-neutral-900 text-white' : 'bg-[#FAF8F5]'
+                      className={`w-full py-2 rounded-xl text-xs font-bold border ${showGlassSheen ? 'bg-neutral-900 text-white' : 'bg-[#FAFAFA]'
                         }`}
                     >
                       Glass Reflection: {showGlassSheen ? 'ON' : 'OFF'}
@@ -2746,7 +2746,7 @@ export default function FramePreview() {
                       type="button"
                       disabled={isExporting}
                       onClick={() => handleDownloadPreview(false)}
-                      className="py-3 rounded-xl bg-[#FAF8F5] border border-neutral-300 text-neutral-900 text-xs font-bold flex items-center justify-center gap-1.5"
+                      className="py-3 rounded-xl bg-[#FAFAFA] border border-neutral-300 text-neutral-900 text-xs font-bold flex items-center justify-center gap-1.5"
                     >
                       <Download size={14} />
                       <span>Save Frame Only</span>

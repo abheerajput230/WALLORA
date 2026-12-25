@@ -34,6 +34,16 @@ import { useCart } from '@/context/CartContext';
 import ProductCard from '@/components/ProductCard';
 import RealisticFrame from '@/components/RealisticFrame';
 
+const SIZE_PREVIEW_SCALE: Record<
+  PosterSize,
+  { widthPct: number; aspectClass: string; rulerLabel: string }
+> = {
+  'A4': { widthPct: 54, aspectClass: 'aspect-[21/30]', rulerLabel: 'A4 • 21 × 29.7 cm' },
+  'A3': { widthPct: 70, aspectClass: 'aspect-[30/42]', rulerLabel: 'A3 • 29.7 × 42 cm' },
+  '12 × 18': { widthPct: 80, aspectClass: 'aspect-[2/3]', rulerLabel: '12 × 18 in • 30.5 × 45.7 cm' },
+  '18 × 24': { widthPct: 96, aspectClass: 'aspect-[3/4]', rulerLabel: '18 × 24 in • 45.7 × 61 cm' },
+};
+
 const ProductDetail = () => {
   const { id } = useParams();
   const [searchParams] = useSearchParams();
@@ -52,13 +62,21 @@ const ProductDetail = () => {
 
   const { addItem } = useCart();
 
-  const [selectedSize, setSelectedSize] = useState<PosterSize>('A4');
-  const [isFramed, setIsFramed] = useState<boolean>(searchParams.get('mat') === '1');
+  const initialSizeParam = searchParams.get('size') as PosterSize | null;
+  const validInitialSize: PosterSize =
+    initialSizeParam && SIZES_LIST.includes(initialSizeParam) ? initialSizeParam : 'A4';
+
+  const [selectedSize, setSelectedSize] = useState<PosterSize>(validInitialSize);
+  const [isFramed, setIsFramed] = useState<boolean>(
+    searchParams.get('mat') === '1' || Boolean(initialSizeParam)
+  );
   const [withMat, setWithMat] = useState<boolean>(searchParams.get('mat') === '1');
   const [selectedFrameColor, setSelectedFrameColor] = useState<string>('Matte Black');
   const [quantity, setQuantity] = useState<number>(1);
   const [liked, setLiked] = useState<boolean>(false);
   const [addedToast, setAddedToast] = useState<boolean>(false);
+
+  const activeSizeScale = SIZE_PREVIEW_SCALE[selectedSize] || SIZE_PREVIEW_SCALE['A4'];
 
   if (!product) {
     return (
@@ -133,7 +151,7 @@ const ProductDetail = () => {
   const frameColorObj = FRAME_OPTIONS.find(f => f.label === selectedFrameColor);
 
   return (
-    <div className="pt-6 pb-20 bg-[#FAF8F5]">
+    <div className="pt-6 pb-20 bg-[#FAFAFA]">
       <div className="container mx-auto px-4 lg:px-8">
         {/* Breadcrumb Navigation */}
         <nav className="flex items-center gap-2 text-xs font-medium text-neutral-500 mb-8 py-2 overflow-x-auto whitespace-nowrap">
@@ -143,7 +161,7 @@ const ProductDetail = () => {
           <ChevronRight size={13} className="text-neutral-400" />
           <Link
             to={`/products?category=${encodeURIComponent(product.category)}`}
-            className="hover:text-neutral-900 transition-colors text-amber-800 font-semibold"
+            className="hover:text-neutral-900 transition-colors text-neutral-900 font-semibold"
           >
             {product.category}
           </Link>
@@ -161,40 +179,52 @@ const ProductDetail = () => {
               initial={{ opacity: 0, scale: 0.98 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.4 }}
-              className="bg-white rounded-3xl p-6 sm:p-8 border border-[#E8E2D8] shadow-sm relative"
+              className="bg-white rounded-3xl p-6 sm:p-8 border border-[#E5E5E5] shadow-sm relative"
             >
-              {/* Frame Simulation Mockup */}
-              <div className="relative aspect-[3/4] max-w-md mx-auto flex items-center justify-center">
-                {isFramed ? (
-                  <RealisticFrame
-                    imageSrc={product.image}
-                    alt={product.title}
-                    frameColor={
-                      selectedFrameColor === 'Natural Oak Wood'
-                        ? 'wood'
-                        : selectedFrameColor === 'Studio White'
-                        ? 'white'
-                        : selectedFrameColor === 'Champagne Gold'
-                        ? 'gold'
-                        : 'black'
-                    }
-                    sizeLabel={selectedSize}
-                    withMat={withMat}
-                    className="w-full h-full max-h-[460px] flex items-center justify-center"
-                  />
-                ) : (
-                  // Unframed Rolled Paper View
-                  <div className="w-full h-full rounded-xl overflow-hidden shadow-xl border border-neutral-200/80 bg-neutral-100 relative group">
-                    <img
-                      src={product.image}
+              {/* Live Size-Proportional Frame & Photo Simulation Stage */}
+              <div className="relative h-[400px] sm:h-[470px] w-full max-w-[380px] mx-auto bg-[#F5F5F5] rounded-2xl border border-[#E5E5E5] p-5 flex flex-col items-center justify-center overflow-hidden">
+                <span className="absolute top-3 left-3 z-10 px-2.5 py-1 bg-white/95 border border-[#E5E5E5] text-[10px] font-bold text-[#0A0A0A] rounded-full shadow-xs">
+                  {activeSizeScale.rulerLabel}
+                </span>
+
+                <div
+                  className="transition-all duration-300 ease-out flex items-center justify-center"
+                  style={{ width: `${activeSizeScale.widthPct}%` }}
+                >
+                  {isFramed ? (
+                    <RealisticFrame
+                      imageSrc={product.image}
                       alt={product.title}
-                      className="w-full h-full object-cover"
+                      frameColor={
+                        selectedFrameColor === 'Natural Oak Wood'
+                          ? 'wood'
+                          : selectedFrameColor === 'Studio White'
+                          ? 'white'
+                          : selectedFrameColor === 'Champagne Gold'
+                          ? 'gold'
+                          : 'black'
+                      }
+                      aspectRatio={activeSizeScale.aspectClass}
+                      sizeLabel={selectedSize}
+                      withMat={withMat}
+                      className="w-full flex items-center justify-center"
                     />
-                    <div className="absolute bottom-3 left-3 bg-neutral-900/80 backdrop-blur-md text-white text-[11px] font-semibold px-3 py-1 rounded-full">
-                      Unframed 300 GSM Print ({selectedSize})
+                  ) : (
+                    // Unframed Rolled Paper View Scaled Proportionally
+                    <div
+                      className={`w-full ${activeSizeScale.aspectClass} rounded-lg overflow-hidden shadow-xl border border-neutral-200/80 bg-neutral-100 relative group transition-all duration-300`}
+                    >
+                      <img
+                        src={product.image}
+                        alt={product.title}
+                        className="w-full h-full object-cover"
+                      />
+                      <div className="absolute bottom-2.5 left-2.5 bg-neutral-900/80 backdrop-blur-md text-white text-[10px] font-semibold px-2.5 py-0.5 rounded-full">
+                        {selectedSize} Print
+                      </div>
                     </div>
-                  </div>
-                )}
+                  )}
+                </div>
               </div>
 
               {/* Framing Mode Toggle Buttons */}
@@ -239,7 +269,7 @@ const ProductDetail = () => {
             {/* Title & Rating */}
             <div>
               <div className="flex items-center gap-2 mb-2">
-                <span className="text-xs font-bold uppercase tracking-widest text-amber-800 bg-amber-100/70 px-2.5 py-1 rounded-md">
+                <span className="text-xs font-bold uppercase tracking-widest text-neutral-900 bg-neutral-100/70 px-2.5 py-1 rounded-md">
                   {product.category}
                 </span>
                 <span className="text-xs text-neutral-500">• {product.subcategory}</span>
@@ -251,12 +281,12 @@ const ProductDetail = () => {
 
               {/* Rating */}
               <div className="flex items-center gap-3 text-sm">
-                <div className="flex items-center gap-1 text-amber-500">
+                <div className="flex items-center gap-1 text-neutral-900">
                   {Array.from({ length: 5 }).map((_, i) => (
                     <Star
                       key={i}
                       size={15}
-                      className={i < Math.floor(product.rating) ? 'fill-amber-400 text-amber-400' : 'text-neutral-300'}
+                      className={i < Math.floor(product.rating) ? 'fill-neutral-900 text-neutral-300' : 'text-neutral-300'}
                     />
                   ))}
                 </div>
@@ -266,7 +296,7 @@ const ProductDetail = () => {
             </div>
 
             {/* Dynamic Calculated Price Box */}
-            <div className="p-4 sm:p-5 rounded-2xl bg-white border border-[#E8E2D8] shadow-sm">
+            <div className="p-4 sm:p-5 rounded-2xl bg-white border border-[#E5E5E5] shadow-sm">
               <div className="flex items-baseline gap-3">
                 <span className="text-3xl sm:text-4xl font-extrabold text-neutral-900 tracking-tight">
                   ₹{unitPrice}
@@ -317,13 +347,13 @@ const ProductDetail = () => {
                       className={`p-3 rounded-xl border text-left transition-all ${
                         isSelected
                           ? 'border-neutral-900 bg-neutral-900 text-white shadow-md'
-                          : 'border-[#E8E2D8] bg-white text-neutral-800 hover:border-neutral-400'
+                          : 'border-[#E5E5E5] bg-white text-neutral-800 hover:border-neutral-400'
                       }`}
                     >
                       <div className="font-bold text-sm">{size}</div>
                       <div
                         className={`text-xs mt-1 font-semibold ${
-                          isSelected ? 'text-amber-300' : 'text-neutral-900'
+                          isSelected ? 'text-white' : 'text-neutral-900'
                         }`}
                       >
                         ₹{sizePrice}
@@ -348,7 +378,7 @@ const ProductDetail = () => {
                   className={`p-4 rounded-xl border text-left transition-all relative ${
                     !isFramed
                       ? 'border-neutral-900 bg-white ring-2 ring-neutral-900/10 shadow-sm'
-                      : 'border-[#E8E2D8] bg-white/70 hover:border-neutral-300 text-neutral-600'
+                      : 'border-[#E5E5E5] bg-white/70 hover:border-neutral-300 text-neutral-600'
                   }`}
                 >
                   <div className="flex items-center justify-between mb-1">
@@ -376,7 +406,7 @@ const ProductDetail = () => {
                   className={`p-4 rounded-xl border text-left transition-all relative ${
                     isFramed
                       ? 'border-neutral-900 bg-white ring-2 ring-neutral-900/10 shadow-sm'
-                      : 'border-[#E8E2D8] bg-white/70 hover:border-neutral-300 text-neutral-600'
+                      : 'border-[#E5E5E5] bg-white/70 hover:border-neutral-300 text-neutral-600'
                   }`}
                 >
                   <div className="flex items-center justify-between mb-1">
@@ -426,7 +456,7 @@ const ProductDetail = () => {
                         className={`p-2.5 rounded-xl border flex items-center gap-2.5 transition-all ${
                           isSelected
                             ? 'border-neutral-900 bg-white shadow-sm ring-1 ring-neutral-900'
-                            : 'border-[#E8E2D8] bg-white hover:border-neutral-300'
+                            : 'border-[#E5E5E5] bg-white hover:border-neutral-300'
                         }`}
                       >
                         <span
@@ -446,8 +476,8 @@ const ProductDetail = () => {
                   onClick={() => setWithMat(!withMat)}
                   className={`w-full mt-2 px-4 py-2.5 rounded-xl border text-xs font-semibold flex items-center justify-between transition-all ${
                     withMat
-                      ? 'border-amber-400 bg-amber-50 text-amber-950'
-                      : 'border-[#E8E2D8] bg-white text-neutral-700 hover:border-neutral-300'
+                      ? 'border-neutral-900 bg-neutral-100 text-neutral-950'
+                      : 'border-[#E5E5E5] bg-white text-neutral-700 hover:border-neutral-300'
                   }`}
                 >
                   <span>Passe-Partout White Mat Border</span>
@@ -522,9 +552,9 @@ const ProductDetail = () => {
             </div>
 
             {/* Delivery & Shipping Info Card */}
-            <div className="p-4 rounded-2xl bg-white border border-[#E8E2D8] space-y-3 text-xs text-neutral-700">
+            <div className="p-4 rounded-2xl bg-white border border-[#E5E5E5] space-y-3 text-xs text-neutral-700">
               <div className="flex items-center gap-2.5 font-semibold text-neutral-900">
-                <Truck size={17} className="text-amber-700" />
+                <Truck size={17} className="text-neutral-700" />
                 <span>
                   {totalPrice >= FREE_SHIPPING_THRESHOLD
                     ? '🎉 Free Express Shipping unlocked on this order!'
@@ -532,13 +562,13 @@ const ProductDetail = () => {
                 </span>
               </div>
               <div className="flex items-center gap-2.5">
-                <Package size={17} className="text-amber-700" />
+                <Package size={17} className="text-neutral-700" />
                 <span>
                   Dispatched within 24–48 hours in rigid shock-proof packing.
                 </span>
               </div>
               <div className="flex items-center gap-2.5">
-                <ShieldCheck size={17} className="text-amber-700" />
+                <ShieldCheck size={17} className="text-neutral-700" />
                 <span>
                   Zero-Damage Guarantee: Instant free replacement if damaged in transit.
                 </span>
@@ -546,7 +576,7 @@ const ProductDetail = () => {
             </div>
 
             {/* Description & Specifications Tabs */}
-            <div className="pt-4 border-t border-[#E8E2D8] space-y-4">
+            <div className="pt-4 border-t border-[#E5E5E5] space-y-4">
               <div>
                 <h3 className="font-display text-base font-bold text-neutral-900 mb-2">
                   About this Artwork
@@ -557,11 +587,11 @@ const ProductDetail = () => {
               </div>
 
               <div className="grid grid-cols-2 gap-3 pt-2 text-xs">
-                <div className="p-3 rounded-xl bg-white border border-[#E8E2D8]">
+                <div className="p-3 rounded-xl bg-white border border-[#E5E5E5]">
                   <span className="font-bold text-neutral-800 block mb-1">Paper Quality</span>
                   <span className="text-neutral-600">{product.paperQuality}</span>
                 </div>
-                <div className="p-3 rounded-xl bg-white border border-[#E8E2D8]">
+                <div className="p-3 rounded-xl bg-white border border-[#E5E5E5]">
                   <span className="font-bold text-neutral-800 block mb-1">Framing Spec</span>
                   <span className="text-neutral-600">
                     1" engineered pine moulding with 1.5mm acrylic glass.
@@ -574,10 +604,10 @@ const ProductDetail = () => {
 
         {/* Related Posters */}
         {related.length > 0 && (
-          <div className="mt-24 pt-12 border-t border-[#E8E2D8]">
+          <div className="mt-24 pt-12 border-t border-[#E5E5E5]">
             <div className="flex items-center justify-between mb-8">
               <div>
-                <span className="text-xs font-bold uppercase tracking-wider text-amber-800">
+                <span className="text-xs font-bold uppercase tracking-wider text-neutral-900">
                   More in this Category
                 </span>
                 <h2 className="font-display text-2xl sm:text-3xl font-bold text-neutral-900 mt-1">
@@ -586,7 +616,7 @@ const ProductDetail = () => {
               </div>
               <Link
                 to={`/products?category=${encodeURIComponent(product.category)}`}
-                className="text-xs font-semibold text-neutral-800 hover:text-amber-800 flex items-center gap-1"
+                className="text-xs font-semibold text-neutral-800 hover:text-neutral-900 flex items-center gap-1"
               >
                 View Category <ArrowRight size={14} />
               </Link>

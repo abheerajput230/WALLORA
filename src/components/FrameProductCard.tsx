@@ -1,6 +1,6 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Heart, ShoppingBag, Star } from 'lucide-react';
+import { Heart, Check } from 'lucide-react';
 import { FrameCatalogItem } from '@/data/frameCatalog';
 import { useCart } from '@/context/CartContext';
 import { useWishlist } from '@/context/WishlistContext';
@@ -11,19 +11,22 @@ interface FrameProductCardProps {
 }
 
 const COLOR_DOTS: Record<string, string> = {
-  'Matte Black': '#191919',
+  'Matte Black': '#171717',
   'Dark Chocolate': '#3B2316',
   'Warm Oak': '#A6784B',
   'Champagne Gold': '#C69749',
-  'Ivory White': '#F5F1E8',
+  'Ivory White': '#F5F3EF',
 };
 
 export const FrameProductCard: React.FC<FrameProductCardProps> = ({ item }) => {
   const { addItem } = useCart();
   const { isWishlisted, toggleWishlist } = useWishlist();
-  const wishlisted = isWishlisted(item.id);
+  const [added, setAdded] = useState(false);
 
-  const handleAdd = (e: React.MouseEvent) => {
+  const wishlisted = isWishlisted(item.id);
+  const altImage = item.galleryImages[1];
+
+  const handleQuickAdd = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
     addItem(
@@ -47,6 +50,8 @@ export const FrameProductCard: React.FC<FrameProductCardProps> = ({ item }) => {
       item.price,
       item.dimensions
     );
+    setAdded(true);
+    setTimeout(() => setAdded(false), 1800);
   };
 
   const handleWishlist = (e: React.MouseEvent) => {
@@ -64,114 +69,114 @@ export const FrameProductCard: React.FC<FrameProductCardProps> = ({ item }) => {
   };
 
   return (
-    <div className="group bg-white border border-[#E5DCCD] hover:border-[#C69749] transition-all duration-300 flex flex-col">
+    <div className="group flex flex-col">
       <Link
         to={`/frame/${item.id}`}
-        className="relative block aspect-[4/5] bg-[#F3EDE3] overflow-hidden p-5 sm:p-6 flex items-center justify-center"
+        className="relative aspect-[4/5] bg-[#F5F3EF] rounded-[2px] overflow-hidden flex items-center justify-center p-5 sm:p-7"
       >
-        {/* Authentic PNG Frame Mockup for Matte Black / Designated PNG Frames, or Moulding Frame */}
-        {item.frameDesignId ? (
-          <FrameAssetMockup
-            designId={item.frameDesignId}
-            imageSrc={item.image}
-            alt={item.title}
-            className="w-full h-full transition-transform duration-500 group-hover:scale-[1.03]"
-          />
-        ) : (
-          <div
-            className="w-full h-full p-2.5 shadow-[8px_14px_24px_rgba(32,18,10,0.22)] transition-transform duration-500 group-hover:scale-[1.03]"
-            style={{
-              backgroundColor: COLOR_DOTS[item.color] || '#191919',
-            }}
-          >
+        {/* Primary Frame Presentation */}
+        <div
+          className={`w-full h-full flex items-center justify-center transition-all duration-500 group-hover:scale-[1.03] ${
+            altImage ? 'group-hover:opacity-0' : ''
+          }`}
+        >
+          {item.frameDesignId ? (
+            <FrameAssetMockup
+              designId={item.frameDesignId}
+              imageSrc={item.image}
+              alt={item.title}
+              className="w-full h-full !shadow-none"
+            />
+          ) : (
             <div
-              className="w-full h-full overflow-hidden"
-              style={{
-                backgroundColor: item.hasWhitePati ? '#FAF7F2' : '#111111',
-                padding: item.hasWhitePati ? '10px' : '0px',
-              }}
+              className="w-full h-full p-2.5"
+              style={{ backgroundColor: COLOR_DOTS[item.color] || '#171717' }}
             >
-              <img
-                src={item.image}
-                alt={item.title}
-                loading="lazy"
-                className="w-full h-full object-cover"
-              />
+              <div
+                className="w-full h-full overflow-hidden"
+                style={{
+                  backgroundColor: item.hasWhitePati ? '#FFFFFF' : '#171717',
+                  padding: item.hasWhitePati ? '10px' : '0px',
+                }}
+              >
+                <img
+                  src={item.image}
+                  alt={item.title}
+                  loading="lazy"
+                  className="w-full h-full object-cover"
+                />
+              </div>
             </div>
-          </div>
+          )}
+        </div>
+
+        {/* Alternate Interior Image on Hover */}
+        {altImage && (
+          <img
+            src={altImage}
+            alt={`${item.title} interior view`}
+            loading="lazy"
+            className="absolute inset-0 w-full h-full object-cover opacity-0 group-hover:opacity-100 group-hover:scale-[1.03] transition-all duration-500 pointer-events-none"
+          />
         )}
 
-        {/* Wishlist Heart */}
+        {/* Minimal Bestseller Text Label (No colorful badges) */}
+        {item.isBestSeller && (
+          <span className="absolute top-3 left-3 z-10 text-[10px] font-medium uppercase tracking-[0.18em] text-[#171717] bg-white/90 px-2 py-0.5 rounded-[2px]">
+            Bestseller
+          </span>
+        )}
+
+        {/* Minimal Wishlist Button */}
         <button
           type="button"
           onClick={handleWishlist}
           aria-label="Save to Wishlist"
-          className={`absolute top-3 right-3 z-10 p-2 border transition-colors ${
+          className={`absolute top-3 right-3 z-10 p-1.5 rounded-[2px] transition-colors ${
             wishlisted
-              ? 'bg-[#2A1810] border-[#2A1810] text-[#DFB871]'
-              : 'bg-white/90 border-[#E5DCCD] text-[#3D2518] hover:border-[#2A1810]'
+              ? 'bg-[#171717] text-white'
+              : 'bg-white/90 text-[#171717] hover:bg-[#171717] hover:text-white'
           }`}
         >
-          <Heart size={15} className={wishlisted ? 'fill-current' : ''} />
+          <Heart size={14} strokeWidth={1.6} className={wishlisted ? 'fill-current' : ''} />
         </button>
 
-        {item.hasWhitePati ? (
-          <span className="absolute top-3 left-3 z-10 px-2.5 py-1 bg-[#C69749] text-[#2A1810] text-[10px] font-bold uppercase tracking-widest">
-            White Pati • Premium
-          </span>
-        ) : item.isBestSeller ? (
-          <span className="absolute top-3 left-3 z-10 px-2.5 py-1 bg-[#2A1810] text-[#FAF7F2] text-[10px] font-semibold uppercase tracking-widest">
-            Best Seller
-          </span>
-        ) : null}
+        {/* Quick Add Slide-Up Strip */}
+        <button
+          type="button"
+          onClick={handleQuickAdd}
+          className="absolute inset-x-3 bottom-3 z-10 py-2.5 bg-[#171717]/95 hover:bg-[#171717] text-white text-[11px] font-medium uppercase tracking-[0.16em] rounded-[2px] opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300 flex items-center justify-center gap-1.5"
+        >
+          {added ? (
+            <>
+              <Check size={13} />
+              <span>Added to Bag</span>
+            </>
+          ) : (
+            <span>Quick Add</span>
+          )}
+        </button>
       </Link>
 
-      <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between space-y-3">
-        <div>
-          <div className="flex items-center justify-between text-[11px] text-[#7A6A5C] uppercase tracking-wider mb-1">
-            <span>{item.size} Frame</span>
-            <span className="inline-flex items-center gap-1 text-[#2A1810] font-semibold">
-              <Star size={11} className="fill-[#C69749] text-[#C69749]" />
-              {item.rating}
-            </span>
-          </div>
-
-          <Link
-            to={`/frame/${item.id}`}
-            className="font-display text-base sm:text-lg font-semibold text-[#2A1810] group-hover:text-[#A87B34] transition-colors line-clamp-1"
-          >
+      {/* Clean Minimal Product Metadata */}
+      <Link to={`/frame/${item.id}`} className="pt-3.5 space-y-1">
+        <div className="flex items-baseline justify-between gap-2">
+          <h3 className="text-sm font-medium text-[#171717] group-hover:text-[#B69A78] transition-colors truncate">
             {item.title}
-          </Link>
-
-          <div className="flex items-center gap-2 mt-1.5 text-xs text-[#6E5E50]">
-            <span
-              className="w-3 h-3 rounded-full border border-black/20 shrink-0"
-              style={{ backgroundColor: COLOR_DOTS[item.color] || '#191919' }}
-            />
-            <span className="truncate">
-              {item.color} • {item.dimensions}
-            </span>
+          </h3>
+          <div className="flex items-baseline gap-1.5 shrink-0 text-sm">
+            <span className="font-medium text-[#171717]">₹{item.price}</span>
+            {item.originalPrice > item.price && (
+              <span className="text-xs text-[#777777] line-through font-light">
+                ₹{item.originalPrice}
+              </span>
+            )}
           </div>
         </div>
-
-        <div className="pt-3 border-t border-[#EFE7DA] flex items-center justify-between gap-2">
-          <div>
-            <span className="text-base sm:text-lg font-bold text-[#2A1810]">₹{item.price}</span>
-            <span className="text-xs text-[#9C8D7E] line-through ml-1.5">
-              ₹{item.originalPrice}
-            </span>
-          </div>
-
-          <button
-            type="button"
-            onClick={handleAdd}
-            className="px-3.5 py-2 bg-[#2A1810] hover:bg-[#3F261A] text-[#FAF7F2] text-xs font-semibold tracking-wide flex items-center gap-1.5 transition-colors"
-          >
-            <ShoppingBag size={13} />
-            <span>Add</span>
-          </button>
-        </div>
-      </div>
+        <p className="text-xs text-[#777777] font-light">
+          {item.size} Frame • {item.color}
+        </p>
+      </Link>
     </div>
   );
 };

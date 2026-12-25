@@ -31,22 +31,21 @@ export const formatCategoryName = (folder: string): string => {
 
   // Smart friendly display names for all poster folders
   if (lower === 'gods' || lower === 'god' || lower === 'devotional') return 'Gods & Devotional';
-  if (lower === 'sports' || lower === 'sport') return 'Sports';
-  if (lower === 'cars' || lower === 'car') return 'Cars & Garage';
-  if (lower === 'bikes' || lower === 'bike') return 'Bikes';
-  if (lower === 'anime') return 'Anime';
-  if (lower === 'marvel' || lower === 'avengers') return 'Marvel';
-  if (lower === 'dc' || lower === 'batman') return 'DC Universe';
+  if (lower === 'sports' || lower === 'sport') return 'Sports & Legends';
+  if (lower === 'cars' || lower === 'car') return 'Cars & Supercars';
+  if (lower === 'bikes' || lower === 'bike') return 'Bikes & Superbikes';
+  if (lower === 'anime') return 'Anime & Manga';
+  if (lower === 'marvel' || lower === 'avengers' || lower === 'dc' || lower === 'batman') return 'Marvel & DC';
   if (lower === 'movie poster' || lower === 'movies' || lower === 'cinema') return 'Movies & Cinema';
   if (lower === 'cartoon' || lower === 'cartoons') return 'Cartoon & Toons';
   if (lower === 'india graphic' || lower === 'indian' || lower === 'desi') return 'India Graphic';
-  if (lower === 'gym' || lower === 'fitness') return 'Gym & Fitness';
-  if (lower === 'music' || lower === 'bands') return 'Music & Artists';
-  if (lower === 'gaming' || lower === 'games') return 'Gaming';
+  if (lower === 'gym' || lower === 'fitness') return 'Gym & Motivational';
+  if (lower === 'music' || lower === 'bands') return 'Music & Pop Culture';
+  if (lower === 'gaming' || lower === 'games') return 'Gaming & Cyberpunk';
   if (lower === 'quotes' || lower === 'typography') return 'Quotes & Typography';
   if (lower === 'vintage aesthetic' || lower === 'vintage' || lower === 'retro') return 'Vintage & Retro';
   if (lower === 'nature and travel' || lower === 'travel') return 'Nature & Travel';
-  if (lower === 'others' || lower === 'other') return 'Aesthetic & Misc';
+  if (lower === 'others' || lower === 'other') return 'Aesthetic & Minimalist';
 
   // Capitalize every word nicely for any new folder created by user:
   // e.g. "gym motivation" -> "Gym Motivation", "aesthetic vibes" -> "Aesthetic Vibes"
@@ -73,7 +72,7 @@ const detectCategoryFromKeywords = (filename: string, title: string): string => 
     t.includes('porsche') ||
     t.includes('bmw')
   ) {
-    return 'Cars & Garage';
+    return 'Cars & Supercars';
   }
 
   if (
@@ -85,7 +84,7 @@ const detectCategoryFromKeywords = (filename: string, title: string): string => 
     fn.includes('penigale') ||
     fn.includes('bike')
   ) {
-    return 'Bikes';
+    return 'Bikes & Superbikes';
   }
 
   if (
@@ -108,7 +107,7 @@ const detectCategoryFromKeywords = (filename: string, title: string): string => 
     fn.includes('shinchan') ||
     fn.includes('anime')
   ) {
-    return 'Anime';
+    return 'Anime & Manga';
   }
 
   if (
@@ -121,7 +120,7 @@ const detectCategoryFromKeywords = (filename: string, title: string): string => 
     fn.includes('brave') ||
     fn.includes('quit')
   ) {
-    return 'Sports';
+    return 'Sports & Legends';
   }
 
   if (
@@ -136,10 +135,10 @@ const detectCategoryFromKeywords = (filename: string, title: string): string => 
     t.includes('spider') ||
     t.includes('iron man')
   ) {
-    return 'Superheroes';
+    return 'Marvel & DC';
   }
 
-  return 'Movie & Cartoon';
+  return 'Movies & Cinema';
 };
 
 // Retrieve all raw posters with dynamic folder & category detection
@@ -191,11 +190,11 @@ export const getRawPosters = (): RawPoster[] => {
     }
 
     // Dynamic category resolution:
-    // If the image is inside a folder, that folder name determines the category!
-    // Otherwise fallback to keyword detection for root files.
-    const category = folderName
-      ? formatCategoryName(folderName)
-      : detectCategoryFromKeywords(filenameWithExt, cleanTitle);
+    // Classify files in generic "all poster" root folder by keywords so no redundant "All Poster" bucket is shown
+    const category =
+      folderName && folderName.toLowerCase() !== 'all poster'
+        ? formatCategoryName(folderName)
+        : detectCategoryFromKeywords(filenameWithExt, cleanTitle);
 
     posters.push({
       id: uniqueId,
@@ -246,8 +245,9 @@ export const getThemedRawPosters = (category: string): RawPoster[] => {
   if (!category || category === 'All') return all;
 
   const catLower = category.toLowerCase().trim();
+  const primaryWord = catLower.split('&')[0].trim();
 
-  // 1. Direct match on poster.category or poster.folder
+  // 1. Direct match or primary-word match on poster.category or poster.folder
   const matches = all.filter(p => {
     const pCat = p.category.toLowerCase();
     const pFold = p.folder.toLowerCase();
@@ -256,6 +256,9 @@ export const getThemedRawPosters = (category: string): RawPoster[] => {
       return true;
     }
     if (pCat === catLower || pCat.includes(catLower) || catLower.includes(pCat)) {
+      return true;
+    }
+    if (primaryWord.length >= 3 && pCat.includes(primaryWord)) {
       return true;
     }
     return false;

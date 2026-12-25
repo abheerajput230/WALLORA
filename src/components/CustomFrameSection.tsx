@@ -1,7 +1,7 @@
 import React, { useState, useMemo, type ChangeEvent } from 'react';
-import { Upload, ShoppingBag, Check, Ruler } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Upload, Check } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
-import { FRAME_OPTIONS } from '@/data/products';
 import FrameAssetMockup from '@/components/FrameAssetMockup';
 import {
   WALLORA_FRAME_DESIGNS,
@@ -11,18 +11,12 @@ import {
 
 type MeasureUnit = 'cm' | 'in';
 
-const MATERIAL_OPTIONS = [
-  { id: 'teak', label: 'Solid Teak Wood', multiplier: 1.25, desc: 'Hand-finished hardwood' },
-  { id: 'engineered', label: 'Engineered Matte Wood', multiplier: 1.0, desc: 'Lightweight & warp-proof' },
-  { id: 'aluminum', label: 'Anodized Aluminum', multiplier: 1.35, desc: 'Ultra-slim metallic edge' },
-] as const;
-
-const CUSTOM_COLORS = [
-  { name: 'Dark Chocolate', hex: '#3B2316' },
-  { name: 'Matte Black', hex: '#161616' },
-  { name: 'Warm Oak', hex: '#A6784B' },
-  { name: 'Champagne Gold', hex: '#C69749' },
-  { name: 'Ivory White', hex: '#F5F1E8' },
+const CUSTOM_FINISHES = [
+  { name: 'Matte Black', hex: '#171717' },
+  { name: 'Dark Walnut', hex: '#3B2316' },
+  { name: 'Natural Oak', hex: '#A6784B' },
+  { name: 'Brushed Brass', hex: '#B69A78' },
+  { name: 'Studio White', hex: '#F5F3EF' },
 ];
 
 export const CustomFrameSection: React.FC = () => {
@@ -31,15 +25,12 @@ export const CustomFrameSection: React.FC = () => {
   const [unit, setUnit] = useState<MeasureUnit>('cm');
   const [widthVal, setWidthVal] = useState<number>(30);
   const [heightVal, setHeightVal] = useState<number>(40);
-  const [selectedColor, setSelectedColor] = useState(CUSTOM_COLORS[0]);
-  const [selectedMaterial, setSelectedMaterial] = useState<(typeof MATERIAL_OPTIONS)[number]>(
-    MATERIAL_OPTIONS[0]
-  );
+  const [selectedColor, setSelectedColor] = useState(CUSTOM_FINISHES[0]);
   const [selectedDesignId, setSelectedDesignId] = useState<FrameDesignId>('classic-borderless');
   const [uploadedPreview, setUploadedPreview] = useState<string>(
-    'https://images.unsplash.com/photo-1518998053901-5348d3961a04?w=800&auto=format&fit=crop&q=80'
+    'https://images.unsplash.com/photo-1518998053901-5348d3961a04?w=900&auto=format&fit=crop&q=80'
   );
-  const [uploadName, setUploadName] = useState<string>('Default Architectural Artwork');
+  const [uploadName, setUploadName] = useState<string>('Custom Frame Preview');
   const [addedToast, setAddedToast] = useState(false);
 
   const handleUnitChange = (nextUnit: MeasureUnit) => {
@@ -54,10 +45,8 @@ export const CustomFrameSection: React.FC = () => {
     setUnit(nextUnit);
   };
 
-  // Convert safely to cm for pricing and proportion preview
   const widthCm = unit === 'in' ? widthVal * 2.54 : widthVal;
   const heightCm = unit === 'in' ? heightVal * 2.54 : heightVal;
-
   const clampedW = Math.min(150, Math.max(10, Number(widthCm) || 20));
   const clampedH = Math.min(180, Math.max(10, Number(heightCm) || 30));
 
@@ -66,9 +55,8 @@ export const CustomFrameSection: React.FC = () => {
   const estimatedPrice = useMemo(() => {
     const areaSqCm = clampedW * clampedH;
     const base = 180 + areaSqCm * 0.24;
-    const patiAdd = selectedDesign.premiumAddon;
-    return Math.round((base * selectedMaterial.multiplier + patiAdd) / 10) * 10;
-  }, [clampedW, clampedH, selectedMaterial, selectedDesign.premiumAddon]);
+    return Math.round((base + selectedDesign.premiumAddon) / 10) * 10;
+  }, [clampedW, clampedH, selectedDesign.premiumAddon]);
 
   const handleFileUpload = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -92,13 +80,13 @@ export const CustomFrameSection: React.FC = () => {
         title: `Custom Framed Print (${sizeLabel})`,
         slug: 'custom-frames',
         category: 'Custom Photo Frames',
-        subcategory: selectedMaterial.label,
-        tags: [sizeLabel, selectedColor.name, selectedMaterial.label],
+        subcategory: selectedDesign.shortName,
+        tags: [sizeLabel, selectedColor.name, selectedDesign.shortName],
         image: uploadedPreview.startsWith('data:')
           ? 'https://images.unsplash.com/photo-1518998053901-5348d3961a04?w=500&auto=format&fit=crop&q=80'
           : uploadedPreview,
-        description: `Custom made-to-measure frame (${sizeLabel}) in ${selectedColor.name} ${selectedMaterial.label}.`,
-        paperQuality: `${selectedMaterial.label} • Shatterproof Acrylic`,
+        description: `Custom made-to-measure frame (${sizeLabel}) in ${selectedColor.name}.`,
+        paperQuality: `Solid Hardwood • ${selectedDesign.shortName}`,
         rating: 5.0,
         reviews: 95,
       },
@@ -107,52 +95,28 @@ export const CustomFrameSection: React.FC = () => {
       selectedColor.name,
       1,
       estimatedPrice,
-      `${selectedMaterial.label} • ${selectedDesign.shortName}`
+      selectedDesign.shortName
     );
     setAddedToast(true);
-    setTimeout(() => setAddedToast(false), 2500);
+    setTimeout(() => setAddedToast(false), 2200);
   };
 
   return (
-    <section
-      id="custom-frames"
-      className="py-20 bg-[#F3EDE3] border-y border-[#E5DCCD]"
-    >
-      <div className="container mx-auto px-4 lg:px-8 max-w-6xl">
-        <div className="max-w-2xl mb-12">
-          <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-[#A87B34] mb-2">
-            <Ruler size={14} /> Made-to-Measure Craftsmanship
-          </span>
-          <h2 className="font-display text-3xl sm:text-4xl font-semibold text-[#2A1810] tracking-tight">
-            Custom Sized Photo Frames
-          </h2>
-          <p className="text-sm text-[#6E5E50] mt-2 leading-relaxed">
-            Have an heirloom painting, panoramic travel print, or bespoke photograph? Specify exact width and height, select your moulding finish, and preview your image inside the frame.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center bg-[#FAF7F2] border border-[#E5DCCD] p-6 sm:p-10">
-          {/* Left: Live Proportional Frame Mockup */}
-          <div className="lg:col-span-6 flex flex-col items-center justify-center bg-[#EFE8DC] border border-[#E2D8C8] p-8 sm:p-10 min-h-[380px] relative">
-            <div className="absolute top-3 left-3 z-10 text-[11px] font-semibold text-[#5C4938] bg-[#FAF7F2]/90 px-2.5 py-1 border border-[#E2D8C8]">
-              Live Proportion: {widthVal} × {heightVal} {unit}
-            </div>
-            <div
-              className={`absolute top-3 right-3 z-10 text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 ${
-                selectedDesign.hasWhitePati
-                  ? 'bg-[#C69749] text-[#2A1810]'
-                  : 'bg-[#2A1810] text-[#FAF7F2]'
-              }`}
-            >
-              {selectedDesign.tierLabel}
-            </div>
+    <section id="custom-frames" className="py-20 lg:py-28 bg-[#FFFFFF] border-b border-[#E9E5DF]">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+          {/* Left: Clean Apple-Style Frame Preview Stage */}
+          <div className="lg:col-span-6 bg-[#F5F3EF] aspect-[4/4] sm:aspect-[5/4] flex flex-col items-center justify-center p-8 sm:p-14 relative rounded-[2px]">
+            <span className="absolute top-4 left-4 text-[10px] font-medium uppercase tracking-[0.2em] text-[#777777]">
+              {widthVal} × {heightVal} {unit}
+            </span>
 
             {selectedColor.name === 'Matte Black' ? (
               <div
                 className="transition-all duration-300"
                 style={{
-                  width: `${Math.min(280, Math.max(130, 220 * (clampedW / Math.max(clampedW, clampedH))))}px`,
-                  height: `${Math.min(310, Math.max(130, 240 * (clampedH / Math.max(clampedW, clampedH))))}px`,
+                  width: `${Math.min(310, Math.max(140, 250 * (clampedW / Math.max(clampedW, clampedH))))}px`,
+                  height: `${Math.min(340, Math.max(140, 270 * (clampedH / Math.max(clampedW, clampedH))))}px`,
                 }}
               >
                 <FrameAssetMockup
@@ -165,26 +129,25 @@ export const CustomFrameSection: React.FC = () => {
               </div>
             ) : (
               <div
-                className="transition-all duration-300 shadow-[12px_20px_36px_rgba(30,16,8,0.28)]"
+                className="transition-all duration-300 shadow-[0_18px_40px_rgba(23,23,23,0.14)]"
                 style={{
-                  width: `${Math.min(280, Math.max(130, 220 * (clampedW / Math.max(clampedW, clampedH))))}px`,
-                  height: `${Math.min(310, Math.max(130, 240 * (clampedH / Math.max(clampedW, clampedH))))}px`,
-                  padding: '14px',
+                  width: `${Math.min(310, Math.max(140, 250 * (clampedW / Math.max(clampedW, clampedH))))}px`,
+                  height: `${Math.min(340, Math.max(140, 270 * (clampedH / Math.max(clampedW, clampedH))))}px`,
+                  padding: '13px',
                   backgroundColor: selectedColor.hex,
-                  border: '1px solid rgba(0,0,0,0.18)',
+                  border: '1px solid rgba(0,0,0,0.12)',
                 }}
               >
                 <div
-                  className="w-full h-full transition-all duration-200 overflow-hidden"
+                  className="w-full h-full overflow-hidden transition-all duration-200"
                   style={{
-                    backgroundColor: selectedDesign.hasWhitePati ? '#FAF7F2' : '#1A1A1A',
+                    backgroundColor: selectedDesign.hasWhitePati ? '#FFFFFF' : '#171717',
                     padding:
                       selectedDesign.id === 'white-pati-museum'
-                        ? '20px'
+                        ? '22px'
                         : selectedDesign.hasWhitePati
-                        ? '13px'
+                        ? '14px'
                         : '0px',
-                    boxShadow: 'inset 1px 1px 4px rgba(0,0,0,0.4)',
                   }}
                 >
                   <img
@@ -195,181 +158,30 @@ export const CustomFrameSection: React.FC = () => {
                 </div>
               </div>
             )}
-
-            <p className="text-[11px] text-[#6E5E50] mt-5">
-              {selectedColor.name} • {selectedDesign.shortName} • {selectedMaterial.label} •{' '}
-              {FRAME_OPTIONS[0] ? 'Shatterproof Acrylic' : ''}
-            </p>
           </div>
 
-          {/* Right: Custom Builder Controls */}
-          <div className="lg:col-span-6 space-y-6">
-            {/* Dimensions + Unit Toggle */}
-            <div>
-              <div className="flex items-center justify-between mb-2">
-                <label className="text-xs font-semibold uppercase tracking-wider text-[#2A1810]">
-                  1. Exact Dimensions
-                </label>
-                <div className="inline-flex border border-[#D8CBB8] bg-white">
-                  {(['cm', 'in'] as const).map((u) => (
-                    <button
-                      key={u}
-                      type="button"
-                      onClick={() => handleUnitChange(u)}
-                      className={`px-3 py-1 text-xs font-semibold transition-colors ${
-                        unit === u ? 'bg-[#2A1810] text-white' : 'text-[#5C4938] hover:bg-[#F3EDE3]'
-                      }`}
-                    >
-                      {u === 'cm' ? 'cm' : 'inches'}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <span className="text-[11px] text-[#6E5E50] block mb-1">Width ({unit})</span>
-                  <input
-                    type="number"
-                    min={unit === 'cm' ? 10 : 4}
-                    max={unit === 'cm' ? 150 : 60}
-                    step={unit === 'cm' ? 1 : 0.5}
-                    value={widthVal}
-                    onChange={(e) => setWidthVal(Math.max(1, Number(e.target.value)))}
-                    className="w-full px-3.5 py-2.5 bg-white border border-[#D8CBB8] text-sm font-semibold text-[#2A1810] focus:outline-none focus:border-[#2A1810]"
-                  />
-                </div>
-                <div>
-                  <span className="text-[11px] text-[#6E5E50] block mb-1">Height ({unit})</span>
-                  <input
-                    type="number"
-                    min={unit === 'cm' ? 10 : 4}
-                    max={unit === 'cm' ? 180 : 72}
-                    step={unit === 'cm' ? 1 : 0.5}
-                    value={heightVal}
-                    onChange={(e) => setHeightVal(Math.max(1, Number(e.target.value)))}
-                    className="w-full px-3.5 py-2.5 bg-white border border-[#D8CBB8] text-sm font-semibold text-[#2A1810] focus:outline-none focus:border-[#2A1810]"
-                  />
-                </div>
-              </div>
+          {/* Right: Focused 3-Step Configurator */}
+          <div className="lg:col-span-6 max-w-lg space-y-8">
+            <div className="space-y-3">
+              <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-[#B69A78]">
+                Custom Framing Studio
+              </p>
+              <h2 className="text-3xl sm:text-5xl font-semibold tracking-[-0.025em] text-[#171717]">
+                Make It Personal.
+              </h2>
+              <p className="text-sm sm:text-base text-[#777777] font-light leading-relaxed">
+                Turn your favourite photographs into timeless framed memories.
+              </p>
             </div>
 
-            {/* Frame Color */}
+            {/* Step 1: Upload Image */}
             <div>
-              <label className="text-xs font-semibold uppercase tracking-wider text-[#2A1810] block mb-2">
-                2. Frame Color — <span className="text-[#A87B34]">{selectedColor.name}</span>
-              </label>
-              <div className="flex flex-wrap gap-2.5">
-                {CUSTOM_COLORS.map((color) => {
-                  const active = selectedColor.name === color.name;
-                  return (
-                    <button
-                      key={color.name}
-                      type="button"
-                      onClick={() => setSelectedColor(color)}
-                      className={`px-3 py-2 border text-xs font-medium flex items-center gap-2 transition-all ${
-                        active
-                          ? 'border-[#2A1810] bg-white shadow-sm font-semibold'
-                          : 'border-[#DDD2C2] bg-[#F3EDE3]/60 hover:border-[#A87B34]'
-                      }`}
-                    >
-                      <span
-                        className="w-3.5 h-3.5 rounded-full border border-black/20"
-                        style={{ backgroundColor: color.hex }}
-                      />
-                      <span>{color.name}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Frame Material */}
-            <div>
-              <label className="text-xs font-semibold uppercase tracking-wider text-[#2A1810] block mb-2">
-                3. Frame Material
-              </label>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                {MATERIAL_OPTIONS.map((mat) => {
-                  const active = selectedMaterial.id === mat.id;
-                  return (
-                    <button
-                      key={mat.id}
-                      type="button"
-                      onClick={() => setSelectedMaterial(mat)}
-                      className={`p-3 border text-left transition-all ${
-                        active
-                          ? 'border-[#2A1810] bg-[#2A1810] text-white'
-                          : 'border-[#DDD2C2] bg-white text-[#2A1810] hover:border-[#A87B34]'
-                      }`}
-                    >
-                      <p className="text-xs font-semibold">{mat.label}</p>
-                      <p className={`text-[10px] mt-0.5 ${active ? 'text-[#DFB871]' : 'text-[#6E5E50]'}`}>
-                        {mat.desc}
-                      </p>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Frame Design Style (Normal vs White Pati Premium) */}
-            <div>
-              <label className="text-xs font-semibold uppercase tracking-wider text-[#2A1810] block mb-2">
-                4. Frame Design &amp; Border —{' '}
-                <span className="text-[#A87B34]">{selectedDesign.tierLabel}</span>
-              </label>
-              <div className="grid grid-cols-2 gap-2.5">
-                {WALLORA_FRAME_DESIGNS.map((design) => {
-                  const active = selectedDesign.id === design.id;
-                  return (
-                    <button
-                      key={design.id}
-                      type="button"
-                      onClick={() => setSelectedDesignId(design.id)}
-                      className={`p-2.5 border text-left flex items-center gap-2.5 transition-all ${
-                        active
-                          ? 'border-[#2A1810] bg-[#2A1810] text-white'
-                          : 'border-[#DDD2C2] bg-white text-[#2A1810] hover:border-[#A87B34]'
-                      }`}
-                    >
-                      <img
-                        src={design.image}
-                        alt={design.shortName}
-                        className="w-9 h-11 object-contain bg-white border border-black/15 shrink-0"
-                      />
-                      <div className="min-w-0">
-                        <p className="text-xs font-semibold truncate">{design.shortName}</p>
-                        <p
-                          className={`text-[10px] font-semibold mt-0.5 ${
-                            design.hasWhitePati
-                              ? active
-                                ? 'text-[#DFB871]'
-                                : 'text-[#A87B34]'
-                              : active
-                              ? 'text-[#E5DCCD]'
-                              : 'text-[#6E5E50]'
-                          }`}
-                        >
-                          {design.hasWhitePati
-                            ? `Premium (+₹${design.premiumAddon})`
-                            : 'Normal (No Pati)'}
-                        </p>
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Upload Your Image */}
-            <div className="pt-1">
               <label
                 htmlFor="home-custom-upload"
-                className="cursor-pointer w-full px-4 py-2.5 border border-[#2A1810] bg-white hover:bg-[#F3EDE3] text-[#2A1810] text-xs font-semibold flex items-center justify-center gap-2 transition-colors"
+                className="cursor-pointer inline-flex items-center gap-2.5 px-5 py-3 border border-[#171717] text-xs font-medium uppercase tracking-[0.16em] text-[#171717] hover:bg-[#171717] hover:text-white rounded-[2px] transition-colors"
               >
-                <Upload size={14} />
-                <span>Upload Your Image</span>
+                <Upload size={14} strokeWidth={1.6} />
+                <span>Upload Your Photograph</span>
               </label>
               <input
                 id="home-custom-upload"
@@ -380,37 +192,134 @@ export const CustomFrameSection: React.FC = () => {
               />
             </div>
 
-            {/* Live Price Estimate & Add to Cart */}
-            <div className="pt-4 border-t border-[#E5DCCD] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div>
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-[#6E5E50] block">
-                  Live Price Estimate
+            {/* Step 2: Frame Size */}
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-medium uppercase tracking-[0.18em] text-[#777777]">
+                  Frame Dimensions
                 </span>
-                <div className="flex items-baseline gap-2">
-                  <span className="font-display text-3xl font-bold text-[#2A1810]">
-                    ₹{estimatedPrice}
-                  </span>
-                  <span className="text-xs text-[#6E5E50]">Incl. acrylic & backing</span>
+                <div className="inline-flex border border-[#E9E5DF] rounded-[2px]">
+                  {(['cm', 'in'] as const).map((u) => (
+                    <button
+                      key={u}
+                      type="button"
+                      onClick={() => handleUnitChange(u)}
+                      className={`px-3 py-1 text-[11px] font-medium uppercase transition-colors ${
+                        unit === u ? 'bg-[#171717] text-white' : 'text-[#777777] hover:text-[#171717]'
+                      }`}
+                    >
+                      {u}
+                    </button>
+                  ))}
                 </div>
               </div>
 
-              <button
-                type="button"
-                onClick={handleAddCustomFrame}
-                className="px-7 py-3.5 bg-[#2A1810] hover:bg-[#3F261A] text-[#FAF7F2] text-xs font-semibold uppercase tracking-widest flex items-center justify-center gap-2 transition-colors"
-              >
-                {addedToast ? (
-                  <>
-                    <Check size={15} className="text-[#DFB871]" />
-                    <span>Added to Cart</span>
-                  </>
-                ) : (
-                  <>
-                    <ShoppingBag size={15} />
-                    <span>Add Custom Frame</span>
-                  </>
-                )}
-              </button>
+              <div className="grid grid-cols-2 gap-3">
+                <div className="border-b border-[#E9E5DF] pb-1.5">
+                  <span className="text-[10px] uppercase tracking-wider text-[#777777] block">
+                    Width ({unit})
+                  </span>
+                  <input
+                    type="number"
+                    min={unit === 'cm' ? 10 : 4}
+                    max={unit === 'cm' ? 150 : 60}
+                    step={unit === 'cm' ? 1 : 0.5}
+                    value={widthVal}
+                    onChange={(e) => setWidthVal(Math.max(1, Number(e.target.value)))}
+                    className="w-full bg-transparent text-base font-medium text-[#171717] focus:outline-none pt-0.5"
+                  />
+                </div>
+                <div className="border-b border-[#E9E5DF] pb-1.5">
+                  <span className="text-[10px] uppercase tracking-wider text-[#777777] block">
+                    Height ({unit})
+                  </span>
+                  <input
+                    type="number"
+                    min={unit === 'cm' ? 10 : 4}
+                    max={unit === 'cm' ? 180 : 72}
+                    step={unit === 'cm' ? 1 : 0.5}
+                    value={heightVal}
+                    onChange={(e) => setHeightVal(Math.max(1, Number(e.target.value)))}
+                    className="w-full bg-transparent text-base font-medium text-[#171717] focus:outline-none pt-0.5"
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Step 3: Finish + Mat Style */}
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-medium uppercase tracking-[0.18em] text-[#777777]">
+                  Finish — {selectedColor.name}
+                </span>
+                <div className="flex items-center gap-2.5">
+                  {CUSTOM_FINISHES.map((c) => (
+                    <button
+                      key={c.name}
+                      type="button"
+                      onClick={() => setSelectedColor(c)}
+                      title={c.name}
+                      className={`w-6 h-6 rounded-full border border-black/15 transition-transform ${
+                        selectedColor.name === c.name
+                          ? 'ring-2 ring-[#171717] ring-offset-2 scale-105'
+                          : 'opacity-80 hover:opacity-100'
+                      }`}
+                      style={{ backgroundColor: c.hex }}
+                    />
+                  ))}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                {WALLORA_FRAME_DESIGNS.map((design) => {
+                  const active = selectedDesign.id === design.id;
+                  return (
+                    <button
+                      key={design.id}
+                      type="button"
+                      onClick={() => setSelectedDesignId(design.id)}
+                      className={`px-3 py-2 border text-left rounded-[2px] transition-colors ${
+                        active
+                          ? 'border-[#171717] bg-[#171717] text-white'
+                          : 'border-[#E9E5DF] bg-[#F5F3EF]/60 text-[#171717] hover:border-[#171717]'
+                      }`}
+                    >
+                      <p className="text-[11px] font-medium truncate">{design.shortName}</p>
+                      <p className={`text-[10px] ${active ? 'text-[#E9E5DF]' : 'text-[#777777]'}`}>
+                        {design.hasWhitePati ? `+₹${design.premiumAddon}` : 'Standard'}
+                      </p>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Price & CTAs */}
+            <div className="pt-6 border-t border-[#E9E5DF] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <span className="text-[10px] uppercase tracking-[0.18em] text-[#777777] block">
+                  Estimated Total
+                </span>
+                <span className="text-2xl font-semibold text-[#171717]">₹{estimatedPrice}</span>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  onClick={handleAddCustomFrame}
+                  className="px-6 py-3.5 bg-[#171717] hover:bg-black text-white text-xs font-medium uppercase tracking-[0.16em] rounded-[2px] inline-flex items-center gap-2 transition-colors"
+                >
+                  {addedToast && <Check size={14} />}
+                  <span>{addedToast ? 'Added to Bag' : 'Add to Cart'}</span>
+                </button>
+
+                <Link
+                  to="/custom-frame"
+                  className="px-5 py-3.5 border border-[#E9E5DF] hover:border-[#171717] text-[#171717] text-xs font-medium uppercase tracking-[0.16em] rounded-[2px] transition-colors"
+                >
+                  Create Your Custom Frame
+                </Link>
+              </div>
             </div>
           </div>
         </div>

@@ -28,7 +28,7 @@ export const MultiPosterWallMockup: React.FC<MultiPosterWallMockupProps> = ({
   centerImage,
   centerImages,
   surroundingImages = [],
-  wallColor = '#EDE5D8',
+  wallColor = '#E5E5E5',
   deskType = 'desk',
   aspectRatio = 'aspect-[4/3]',
   compact = false,
@@ -52,7 +52,7 @@ export const MultiPosterWallMockup: React.FC<MultiPosterWallMockupProps> = ({
       className={`relative w-full ${aspectRatio} overflow-hidden select-none flex flex-col justify-between`}
       style={{
         backgroundColor: wallColor,
-        background: `radial-gradient(circle at 50% 35%, #FAF7F2 0%, ${wallColor} 85%)`,
+        background: `radial-gradient(circle at 50% 35%, #FFFFFF 0%, ${wallColor} 85%)`,
       }}
     >
       {/* 1. Subtle wall plaster texture & lighting vignette */}

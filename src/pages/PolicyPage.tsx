@@ -85,38 +85,73 @@ const POLICIES: Record<string, PolicyContent> = {
       },
     ],
   },
+  faqs: {
+    title: 'Frequently Asked Questions',
+    subtitle: 'Framing, Sizing & Hanging Guide',
+    updated: 'WALLORA Concierge',
+    sections: [
+      {
+        heading: 'Are glazing fronts glass or shatterproof acrylic?',
+        body: 'All frames ship with optical-grade, UV-filtered shatterproof 2mm acrylic glass for gallery clarity and transit safety.',
+      },
+      {
+        heading: 'Do Gallery Wall Collage sets include hanging templates?',
+        body: 'Yes. Every multi-frame gallery wall collection includes a 1:1 kraft spacing guide, spirit alignment marks, and pre-installed hanging hooks.',
+      },
+      {
+        heading: 'Can I order a completely custom frame dimension?',
+        body: 'Yes. Use our Custom Frames studio to specify exact width and height in centimetres or inches, select your finish and border style, and preview your artwork before adding to bag.',
+      },
+    ],
+  },
+  'track-order': {
+    title: 'Track Your Order',
+    subtitle: 'Dispatch Status & Pan-India Courier Updates',
+    updated: 'Customer Concierge',
+    sections: [
+      {
+        heading: 'Order Confirmation & Production Window',
+        body: 'Standard A3, A4, and A5 frames ship within 2–3 business days. Made-to-measure Custom Frames and Wall Collage sets dispatch within 3–5 business days from our Jaipur atelier.',
+      },
+      {
+        heading: 'Instant WhatsApp & Email Tracking',
+        body: 'As soon as your parcel is handed over to our courier partner, you receive your live tracking link via WhatsApp (+91 82782 24150) and email. Need an immediate update? Share your Order ID on WhatsApp or care@wallora.in.',
+      },
+    ],
+  },
 };
 
-const PolicyPage = () => {
+const PolicyPage = ({ forcedType }: { forcedType?: string }) => {
   const { type } = useParams<{ type: string }>();
-  const policy = (type && POLICIES[type]) || POLICIES.shipping;
+  const resolved = forcedType || type;
+  const policy = (resolved && POLICIES[resolved]) || POLICIES.shipping;
 
   return (
-    <div className="bg-[#FAF7F2] text-[#2A1810] py-14 lg:py-20">
-      <div className="container mx-auto px-4 lg:px-8 max-w-3xl">
+    <div className="bg-[#F5F3EF] text-[#171717] py-16 lg:py-24 min-h-[75vh]">
+      <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
         <Link
           to="/"
-          className="inline-flex items-center gap-2 text-xs uppercase tracking-wider text-[#7A6356] hover:text-[#2A1810] mb-6"
+          className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.18em] text-[#777777] hover:text-[#171717] mb-8"
         >
-          <ArrowLeft className="w-3.5 h-3.5" /> Back to Home
+          <ArrowLeft size={14} /> Back to Home
         </Link>
 
-        <div className="border border-[#E5DCCD] bg-white p-7 sm:p-12 space-y-8">
-          <div className="pb-6 border-b border-[#E5DCCD]">
-            <p className="text-xs uppercase tracking-[0.22em] text-[#A87B34] font-semibold mb-2">
+        <div className="border border-[#E9E5DF] bg-white p-8 sm:p-14 space-y-8 rounded-[2px]">
+          <div className="pb-6 border-b border-[#E9E5DF]">
+            <p className="text-[11px] uppercase tracking-[0.22em] text-[#B69A78] font-medium mb-2">
               {policy.subtitle}
             </p>
-            <h1 className="font-display text-3xl sm:text-4xl font-medium mb-2">{policy.title}</h1>
-            <p className="text-xs text-[#7A6356]">{policy.updated}</p>
+            <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight mb-2">{policy.title}</h1>
+            <p className="text-xs text-[#777777]">{policy.updated}</p>
           </div>
 
           <div className="space-y-6">
             {policy.sections.map((section) => (
               <div key={section.heading} className="space-y-2">
-                <h2 className="font-display text-xl font-medium text-[#2A1810]">
+                <h2 className="text-lg font-medium text-[#171717]">
                   {section.heading}
                 </h2>
-                <p className="text-sm text-[#5C4438] leading-relaxed">{section.body}</p>
+                <p className="text-sm text-[#777777] font-light leading-relaxed">{section.body}</p>
               </div>
             ))}
           </div>

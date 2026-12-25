@@ -31,26 +31,26 @@ const Account = () => {
 
   if (user) {
     return (
-      <div className="bg-[#FAF7F2] text-[#2A1810] py-14 lg:py-20">
+      <div className="bg-[#FFFFFF] text-[#171717] py-14 lg:py-20">
         <div className="container mx-auto px-4 lg:px-8 max-w-4xl">
-          <div className="border border-[#E5DCCD] bg-white p-7 sm:p-10 space-y-8">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[#E5DCCD]">
+          <div className="border border-[#E9E5DF] bg-white p-7 sm:p-10 space-y-8">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[#E9E5DF]">
               <div className="flex items-center gap-4">
-                <div className="w-14 h-14 border border-[#C69749] bg-[#F3EDE3] flex items-center justify-center text-[#2A1810]">
+                <div className="w-14 h-14 border border-[#171717] bg-[#F5F3EF] flex items-center justify-center text-[#171717]">
                   <User className="w-6 h-6" />
                 </div>
                 <div>
-                  <p className="text-xs uppercase tracking-[0.2em] text-[#A87B34] font-semibold">
+                  <p className="text-xs uppercase tracking-[0.2em] text-[#171717] font-semibold">
                     WALLORA Member
                   </p>
                   <h1 className="font-display text-3xl font-medium">{user.name}</h1>
-                  <p className="text-sm text-[#7A6356]">{user.email}</p>
+                  <p className="text-sm text-[#777777]">{user.email}</p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={logout}
-                className="inline-flex items-center gap-2 border border-[#E5DCCD] px-4 py-2 text-xs uppercase tracking-wider font-medium text-[#2A1810] hover:border-[#2A1810] transition-colors self-start sm:self-center"
+                className="inline-flex items-center gap-2 border border-[#E9E5DF] px-4 py-2 text-xs uppercase tracking-wider font-medium text-[#171717] hover:border-[#171717] transition-colors self-start sm:self-center"
               >
                 <LogOut className="w-3.5 h-3.5" /> Sign Out
               </button>
@@ -59,11 +59,11 @@ const Account = () => {
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
               <Link
                 to="/wishlist"
-                className="border border-[#E5DCCD] bg-[#FAF7F2] p-5 hover:border-[#2A1810] transition-colors space-y-2"
+                className="border border-[#E9E5DF] bg-[#FFFFFF] p-5 hover:border-[#171717] transition-colors space-y-2"
               >
-                <Heart className="w-5 h-5 text-[#A87B34]" />
+                <Heart className="w-5 h-5 text-[#171717]" />
                 <p className="font-display text-2xl font-medium">{wishlistCount}</p>
-                <p className="text-xs uppercase tracking-wider text-[#5C4438]">
+                <p className="text-xs uppercase tracking-wider text-[#777777]">
                   Saved Frames & Layouts
                 </p>
               </Link>
@@ -71,36 +71,36 @@ const Account = () => {
               <button
                 type="button"
                 onClick={() => setCartOpen(true)}
-                className="text-left border border-[#E5DCCD] bg-[#FAF7F2] p-5 hover:border-[#2A1810] transition-colors space-y-2"
+                className="text-left border border-[#E9E5DF] bg-[#FFFFFF] p-5 hover:border-[#171717] transition-colors space-y-2"
               >
-                <ShoppingBag className="w-5 h-5 text-[#A87B34]" />
+                <ShoppingBag className="w-5 h-5 text-[#171717]" />
                 <p className="font-display text-2xl font-medium">{cartCount}</p>
-                <p className="text-xs uppercase tracking-wider text-[#5C4438]">Items in Bag</p>
+                <p className="text-xs uppercase tracking-wider text-[#777777]">Items in Bag</p>
               </button>
 
               <Link
                 to="/custom-frames"
-                className="border border-[#E5DCCD] bg-[#FAF7F2] p-5 hover:border-[#2A1810] transition-colors space-y-2"
+                className="border border-[#E9E5DF] bg-[#FFFFFF] p-5 hover:border-[#171717] transition-colors space-y-2"
               >
-                <ShieldCheck className="w-5 h-5 text-[#A87B34]" />
+                <ShieldCheck className="w-5 h-5 text-[#171717]" />
                 <p className="font-display text-xl font-medium">Custom Studio</p>
-                <p className="text-xs text-[#5C4438] inline-flex items-center gap-1">
+                <p className="text-xs text-[#777777] inline-flex items-center gap-1">
                   Design made-to-measure <ArrowRight className="w-3 h-3" />
                 </p>
               </Link>
             </div>
 
-            <div className="bg-[#F3EDE3] border border-[#E5DCCD] p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="bg-[#F5F3EF] border border-[#E9E5DF] p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <h2 className="font-display text-xl font-medium">Continue Curating Your Space</h2>
-                <p className="text-sm text-[#5C4438] mt-1">
+                <p className="text-sm text-[#777777] mt-1">
                   Explore our 12 gallery wall collections or configure individual A3, A4, and A5
                   frames.
                 </p>
               </div>
               <Link
                 to="/gallery-walls"
-                className="inline-flex items-center gap-2 bg-[#2A1810] text-[#FAF7F2] px-5 py-2.5 text-sm font-medium shrink-0 hover:bg-[#3D2518] transition-colors"
+                className="inline-flex items-center gap-2 bg-[#171717] text-[#FFFFFF] px-5 py-2.5 text-sm font-medium shrink-0 hover:bg-[#171717] transition-colors"
               >
                 Browse Collections <ArrowRight className="w-4 h-4" />
               </Link>
@@ -112,24 +112,24 @@ const Account = () => {
   }
 
   return (
-    <div className="bg-[#FAF7F2] text-[#2A1810] py-14 lg:py-20">
+    <div className="bg-[#FFFFFF] text-[#171717] py-14 lg:py-20">
       <div className="container mx-auto px-4 lg:px-8 max-w-lg">
-        <div className="border border-[#E5DCCD] bg-white p-7 sm:p-10">
+        <div className="border border-[#E9E5DF] bg-white p-7 sm:p-10">
           <div className="text-center mb-7">
-            <p className="text-xs uppercase tracking-[0.22em] text-[#A87B34] font-semibold mb-2">
+            <p className="text-xs uppercase tracking-[0.22em] text-[#171717] font-semibold mb-2">
               WALLORA Account
             </p>
             <h1 className="font-display text-3xl font-medium">
               {mode === 'login' ? 'Welcome Back' : 'Create Your Account'}
             </h1>
-            <p className="text-sm text-[#7A6356] mt-1.5">
+            <p className="text-sm text-[#777777] mt-1.5">
               {mode === 'login'
                 ? 'Sign in to access saved gallery layouts and faster checkout.'
                 : 'Register to save custom frame inspirations and manage orders.'}
             </p>
           </div>
 
-          <div className="grid grid-cols-2 border border-[#E5DCCD] bg-[#F3EDE3] p-1 mb-6">
+          <div className="grid grid-cols-2 border border-[#E9E5DF] bg-[#F5F3EF] p-1 mb-6">
             <button
               type="button"
               onClick={() => {
@@ -137,7 +137,7 @@ const Account = () => {
                 setError('');
               }}
               className={`py-2 text-xs uppercase tracking-wider font-medium transition-colors ${
-                mode === 'login' ? 'bg-[#2A1810] text-[#FAF7F2]' : 'text-[#5C4438]'
+                mode === 'login' ? 'bg-[#171717] text-[#FFFFFF]' : 'text-[#777777]'
               }`}
             >
               Sign In
@@ -149,7 +149,7 @@ const Account = () => {
                 setError('');
               }}
               className={`py-2 text-xs uppercase tracking-wider font-medium transition-colors ${
-                mode === 'register' ? 'bg-[#2A1810] text-[#FAF7F2]' : 'text-[#5C4438]'
+                mode === 'register' ? 'bg-[#171717] text-[#FFFFFF]' : 'text-[#777777]'
               }`}
             >
               Create Account
@@ -166,7 +166,7 @@ const Account = () => {
             {mode === 'register' && (
               <>
                 <div>
-                  <label className="block text-xs uppercase tracking-wider text-[#5C4438] font-medium mb-1.5">
+                  <label className="block text-xs uppercase tracking-wider text-[#777777] font-medium mb-1.5">
                     Full Name
                   </label>
                   <input
@@ -175,11 +175,11 @@ const Account = () => {
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Ananya Sharma"
-                    className="w-full border border-[#E5DCCD] bg-[#FAF7F2] px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#2A1810]"
+                    className="w-full border border-[#E9E5DF] bg-[#FFFFFF] px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#171717]"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs uppercase tracking-wider text-[#5C4438] font-medium mb-1.5">
+                  <label className="block text-xs uppercase tracking-wider text-[#777777] font-medium mb-1.5">
                     Phone Number
                   </label>
                   <input
@@ -187,14 +187,14 @@ const Account = () => {
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="+91 98765 43210"
-                    className="w-full border border-[#E5DCCD] bg-[#FAF7F2] px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#2A1810]"
+                    className="w-full border border-[#E9E5DF] bg-[#FFFFFF] px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#171717]"
                   />
                 </div>
               </>
             )}
 
             <div>
-              <label className="block text-xs uppercase tracking-wider text-[#5C4438] font-medium mb-1.5">
+              <label className="block text-xs uppercase tracking-wider text-[#777777] font-medium mb-1.5">
                 Email Address
               </label>
               <input
@@ -203,12 +203,12 @@ const Account = () => {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@example.com"
-                className="w-full border border-[#E5DCCD] bg-[#FAF7F2] px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#2A1810]"
+                className="w-full border border-[#E9E5DF] bg-[#FFFFFF] px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#171717]"
               />
             </div>
 
             <div>
-              <label className="block text-xs uppercase tracking-wider text-[#5C4438] font-medium mb-1.5">
+              <label className="block text-xs uppercase tracking-wider text-[#777777] font-medium mb-1.5">
                 Password
               </label>
               <input
@@ -218,13 +218,13 @@ const Account = () => {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Minimum 6 characters"
-                className="w-full border border-[#E5DCCD] bg-[#FAF7F2] px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#2A1810]"
+                className="w-full border border-[#E9E5DF] bg-[#FFFFFF] px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#171717]"
               />
             </div>
 
             <button
               type="submit"
-              className="w-full bg-[#2A1810] text-[#FAF7F2] py-3 text-sm font-medium tracking-wide hover:bg-[#3D2518] transition-colors mt-2"
+              className="w-full bg-[#171717] text-[#FFFFFF] py-3 text-sm font-medium tracking-wide hover:bg-[#171717] transition-colors mt-2"
             >
               {mode === 'login' ? 'Sign In to WALLORA' : 'Create WALLORA Account'}
             </button>
