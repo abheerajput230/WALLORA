@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react';
-import { useParams, Link, useNavigate } from 'react-router-dom';
+import { useParams, useSearchParams, Link, useNavigate } from 'react-router-dom';
 import {
   Star,
   Heart,
@@ -24,6 +24,7 @@ import {
   PosterSize,
   calculatePrice,
   calculateOriginalPrice,
+  PASSE_PARTOUT_MAT_EXTRA,
   generateProductWhatsAppUrl,
   FREE_SHIPPING_THRESHOLD,
   Product,
@@ -35,6 +36,7 @@ import RealisticFrame from '@/components/RealisticFrame';
 
 const ProductDetail = () => {
   const { id } = useParams();
+  const [searchParams] = useSearchParams();
   const navigate = useNavigate();
 
   // Load all catalog products including real raw posters
@@ -51,7 +53,8 @@ const ProductDetail = () => {
   const { addItem } = useCart();
 
   const [selectedSize, setSelectedSize] = useState<PosterSize>('A4');
-  const [isFramed, setIsFramed] = useState<boolean>(false);
+  const [isFramed, setIsFramed] = useState<boolean>(searchParams.get('mat') === '1');
+  const [withMat, setWithMat] = useState<boolean>(searchParams.get('mat') === '1');
   const [selectedFrameColor, setSelectedFrameColor] = useState<string>('Matte Black');
   const [quantity, setQuantity] = useState<number>(1);
   const [liked, setLiked] = useState<boolean>(false);
@@ -77,8 +80,8 @@ const ProductDetail = () => {
   }
 
   // Dynamic price calculation
-  const unitPrice = calculatePrice(selectedSize, isFramed);
-  const originalUnitPrice = calculateOriginalPrice(selectedSize, isFramed);
+  const unitPrice = calculatePrice(selectedSize, isFramed, withMat);
+  const originalUnitPrice = calculateOriginalPrice(selectedSize, isFramed, withMat);
   const totalPrice = unitPrice * quantity;
   const discountPercent = Math.round(((originalUnitPrice - unitPrice) / originalUnitPrice) * 100);
 
@@ -88,13 +91,29 @@ const ProductDetail = () => {
     .slice(0, 4);
 
   const handleAddToCart = () => {
-    addItem(product, selectedSize, isFramed, selectedFrameColor, quantity);
+    addItem(
+      product,
+      selectedSize,
+      isFramed,
+      selectedFrameColor,
+      quantity,
+      unitPrice,
+      isFramed && withMat ? 'Passe-Partout Mat (+₹100)' : undefined
+    );
     setAddedToast(true);
     setTimeout(() => setAddedToast(false), 2500);
   };
 
   const handleBuyNow = () => {
-    addItem(product, selectedSize, isFramed, selectedFrameColor, quantity);
+    addItem(
+      product,
+      selectedSize,
+      isFramed,
+      selectedFrameColor,
+      quantity,
+      unitPrice,
+      isFramed && withMat ? 'Passe-Partout Mat (+₹100)' : undefined
+    );
     navigate('/checkout');
   };
 
@@ -104,7 +123,8 @@ const ProductDetail = () => {
       selectedSize,
       isFramed,
       selectedFrameColor,
-      quantity
+      quantity,
+      withMat
     );
     window.open(url, '_blank', 'noopener,noreferrer');
   };
@@ -159,7 +179,7 @@ const ProductDetail = () => {
                         : 'black'
                     }
                     sizeLabel={selectedSize}
-                    withMat={false}
+                    withMat={withMat}
                     className="w-full h-full max-h-[460px] flex items-center justify-center"
                   />
                 ) : (
@@ -287,7 +307,7 @@ const ProductDetail = () => {
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                 {SIZES_LIST.map(size => {
-                  const sizePrice = calculatePrice(size, isFramed);
+                  const sizePrice = calculatePrice(size, isFramed, withMat);
                   const isSelected = selectedSize === size;
                   return (
                     <button
@@ -364,7 +384,7 @@ const ProductDetail = () => {
                       With Premium Frame
                     </span>
                     <span className="text-sm font-bold text-neutral-900">
-                      ₹{SIZE_PRICING[selectedSize].framedPrice}
+                      ₹{SIZE_PRICING[selectedSize].framedPrice + (withMat ? PASSE_PARTOUT_MAT_EXTRA : 0)}
                     </span>
                   </div>
                   <p className="text-xs text-neutral-500 leading-snug">
@@ -420,6 +440,21 @@ const ProductDetail = () => {
                     );
                   })}
                 </div>
+
+                <button
+                  type="button"
+                  onClick={() => setWithMat(!withMat)}
+                  className={`w-full mt-2 px-4 py-2.5 rounded-xl border text-xs font-semibold flex items-center justify-between transition-all ${
+                    withMat
+                      ? 'border-amber-400 bg-amber-50 text-amber-950'
+                      : 'border-[#E8E2D8] bg-white text-neutral-700 hover:border-neutral-300'
+                  }`}
+                >
+                  <span>Passe-Partout White Mat Border</span>
+                  <span className="font-bold">
+                    {withMat ? `ON (+₹${PASSE_PARTOUT_MAT_EXTRA})` : `OFF (+₹${PASSE_PARTOUT_MAT_EXTRA})`}
+                  </span>
+                </button>
               </motion.div>
             )}
 

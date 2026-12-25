@@ -2,7 +2,12 @@ import { useState, useEffect } from 'react';
 import { Heart, ShoppingCart, MessageCircle, ArrowRight, Check, Sparkles } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Product, generateProductWhatsAppUrl } from '@/data/products';
+import {
+  Product,
+  generateProductWhatsAppUrl,
+  calculatePrice,
+  calculateOriginalPrice,
+} from '@/data/products';
 import { useCart } from '@/context/CartContext';
 import RealisticFrame from '@/components/RealisticFrame';
 
@@ -46,12 +51,24 @@ const ProductCard = ({
     }
   };
 
+  const framedUnitPrice = calculatePrice('A4', true, withMat);
+  const framedOriginalPrice = calculateOriginalPrice('A4', true, withMat);
+  const detailUrl = `/product/${product.id}${framed && withMat ? '?mat=1' : ''}`;
+
   const handleQuickAdd = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
 
     if (framed) {
-      addItem(product, 'A4', true, getFrameName(localFrameColor), 1);
+      addItem(
+        product,
+        'A4',
+        true,
+        getFrameName(localFrameColor),
+        1,
+        framedUnitPrice,
+        withMat ? 'Passe-Partout Mat (+₹100)' : undefined
+      );
     } else {
       addItem(product, 'A4', false, undefined, 1);
     }
@@ -64,7 +81,7 @@ const ProductCard = ({
     e.preventDefault();
     e.stopPropagation();
     const frameName = getFrameName(localFrameColor);
-    const url = generateProductWhatsAppUrl(product, 'A4', framed, frameName, 1);
+    const url = generateProductWhatsAppUrl(product, 'A4', framed, frameName, 1, withMat);
     window.open(url, '_blank', 'noopener,noreferrer');
   };
 
@@ -81,7 +98,7 @@ const ProductCard = ({
           ========================================================================= */}
       {framed ? (
         <Link
-          to={`/product/${product.id}`}
+          to={detailUrl}
           className="relative p-4 sm:p-5 bg-gradient-to-b from-[#F8F5F0] via-[#F2EDE4] to-[#ECE5D8] flex items-center justify-center overflow-hidden block group/frame border-b border-[#E8E2D8]/60"
         >
           {/* 3D Realistic Wood Gallery Frame */}
@@ -235,7 +252,7 @@ const ProductCard = ({
           ========================================================================= */}
       <div className="p-4 sm:p-4.5 flex flex-col flex-1 justify-between bg-white">
         <div>
-          <Link to={`/product/${product.id}`} className="block">
+          <Link to={detailUrl} className="block">
 
             <div className="flex items-center justify-between text-xs text-neutral-500 mb-1">
               <span className="font-semibold text-amber-800 uppercase tracking-wider text-[11px]">
@@ -255,7 +272,7 @@ const ProductCard = ({
           <p className="text-xs text-neutral-500 line-clamp-1 mt-0.5">
             {framed ? (
               <span>
-                {getFrameName(localFrameColor)} Frame • Shatterproof Acrylic
+                {getFrameName(localFrameColor)} Frame • {withMat ? 'Passe-Partout Mat (+₹100)' : 'Shatterproof Acrylic'}
               </span>
             ) : (
               <span>{product.subcategory} • 300 GSM Archival Velvet Paper</span>
@@ -268,22 +285,26 @@ const ProductCard = ({
           <div>
             <div className="flex items-baseline gap-1.5">
               <span className="text-base sm:text-lg font-bold text-neutral-900">
-                {framed ? '₹249' : '₹30'}
+                {framed ? `₹${framedUnitPrice}` : '₹30'}
               </span>
               <span className="text-xs text-neutral-400 line-through">
-                {framed ? '₹699' : '₹99'}
+                {framed ? `₹${framedOriginalPrice}` : '₹99'}
               </span>
               <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded">
                 {framed ? '50% OFF' : '70% OFF'}
               </span>
             </div>
             <p className="text-[10px] text-neutral-500">
-              {framed ? 'Solid Wood Frame + Acrylic' : 'Archival 300 GSM Print from ₹30'}
+              {framed
+                ? withMat
+                  ? 'Solid Wood + White Mat (+₹100)'
+                  : 'Solid Wood Frame + Acrylic'
+                : 'Archival 300 GSM Print from ₹30'}
             </p>
           </div>
 
           <Link
-            to={`/product/${product.id}`}
+            to={detailUrl}
             className="p-2 text-neutral-800 hover:text-amber-800 transition-colors"
             title="View Details & Sizes"
           >

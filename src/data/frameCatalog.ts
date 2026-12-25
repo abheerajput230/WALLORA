@@ -1,4 +1,5 @@
 import type { FrameDesignId } from './frameDesigns';
+import { WALL_GALLERY_PHOTOS } from './wallGalleryPhotos';
 
 export type ShopCollectionSlug =
   | 'all'
@@ -562,7 +563,7 @@ export const CUSTOMER_REVIEWS: CustomerReview[] = [
     comment:
       'The hanging template made arranging all five frames above our linen sofa effortless. The matte finish looks genuinely architectural.',
     avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&auto=format&fit=crop&q=80',
-    productImage: 'https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?w=500&auto=format&fit=crop&q=80',
+    productImage: WALL_GALLERY_PHOTOS.balancedFiveLiving,
   },
   {
     id: 'rev-2',
@@ -573,7 +574,7 @@ export const CUSTOMER_REVIEWS: CustomerReview[] = [
     comment:
       'Zero glare on the acrylic front and the dark chocolate wood grain blends seamlessly with our teak dining console. Packaging was rock solid.',
     avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80',
-    productImage: 'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=500&auto=format&fit=crop&q=80',
+    productImage: WALL_GALLERY_PHOTOS.gooseWarmSideboard,
   },
   {
     id: 'rev-3',
@@ -584,6 +585,6 @@ export const CUSTOMER_REVIEWS: CustomerReview[] = [
     comment:
       'Uploaded a family portrait and ordered a custom champagne gold frame. Cut to exact millimetres and delivered ready to hang.',
     avatar: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=150&auto=format&fit=crop&q=80',
-    productImage: 'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?w=500&auto=format&fit=crop&q=80',
+    productImage: WALL_GALLERY_PHOTOS.mixMatchLiving,
   },
 ];

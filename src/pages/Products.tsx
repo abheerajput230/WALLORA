@@ -258,7 +258,7 @@ const Products = () => {
               }`}
             >
               <span className={`w-3.5 h-3.5 rounded-sm border ${withMat ? 'bg-white border-amber-600' : 'bg-neutral-100 border-neutral-300'}`} />
-              <span>Passe-Partout Mat: {withMat ? 'ON' : 'OFF'}</span>
+              <span>Passe-Partout Mat: {withMat ? 'ON (+₹100)' : 'OFF (+₹100)'}</span>
             </button>
           </div>
         </div>

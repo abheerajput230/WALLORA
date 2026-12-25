@@ -671,14 +671,26 @@ export const products: Product[] = [
 ];
 
 // Helper calculations based on pricing table
-export const calculatePrice = (size: PosterSize | string, isFramed: boolean): number => {
+export const PASSE_PARTOUT_MAT_EXTRA = 100;
+
+export const calculatePrice = (
+  size: PosterSize | string,
+  isFramed: boolean,
+  withMat: boolean = false
+): number => {
   const cfg = SIZE_PRICING[size as PosterSize] || SIZE_PRICING['A4'];
-  return isFramed ? cfg.framedPrice : cfg.unframedPrice;
+  if (!isFramed) return cfg.unframedPrice;
+  return cfg.framedPrice + (withMat ? PASSE_PARTOUT_MAT_EXTRA : 0);
 };
 
-export const calculateOriginalPrice = (size: PosterSize | string, isFramed: boolean): number => {
+export const calculateOriginalPrice = (
+  size: PosterSize | string,
+  isFramed: boolean,
+  withMat: boolean = false
+): number => {
   const cfg = SIZE_PRICING[size as PosterSize] || SIZE_PRICING['A4'];
-  return isFramed ? cfg.originalFramedPrice : cfg.originalUnframedPrice;
+  if (!isFramed) return cfg.originalUnframedPrice;
+  return cfg.originalFramedPrice + (withMat ? PASSE_PARTOUT_MAT_EXTRA : 0);
 };
 
 // WhatsApp Integration Helpers
@@ -691,11 +703,14 @@ export const generateProductWhatsAppUrl = (
   size: PosterSize,
   isFramed: boolean,
   frameColor: string = 'Matte Black',
-  quantity: number = 1
+  quantity: number = 1,
+  withMat: boolean = false
 ): string => {
-  const unitPrice = calculatePrice(size, isFramed);
+  const unitPrice = calculatePrice(size, isFramed, withMat);
   const totalPrice = unitPrice * quantity;
-  const framingText = isFramed ? `Framed (${frameColor})` : 'Without Frame (Rolled Print)';
+  const framingText = isFramed
+    ? `Framed (${frameColor}${withMat ? ' + Passe-Partout Mat' : ''})`
+    : 'Without Frame (Rolled Print)';
 
   const message = [
     `*WALLORA - Order Enquiry* 🖼️✨`,

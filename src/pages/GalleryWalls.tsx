@@ -7,6 +7,7 @@ import {
   WALLORA_FRAME_SPECS,
   getSizeBreakdown,
 } from '@/data/galleryWallCollections';
+import { ALL_WALL_GALLERY_PHOTOS } from '@/data/wallGalleryPhotos';
 import { useWishlist } from '@/context/WishlistContext';
 
 const GalleryWalls = () => {
@@ -127,13 +128,25 @@ const GalleryWalls = () => {
                 className="group bg-white border border-[#E5DCCD] hover:border-[#C69749] transition-all flex flex-col"
               >
                 <div className="relative">
-                  <Link to={`/gallery-walls/${collection.slug}`}>
-                    <GalleryLayoutMockup
-                      collection={collection}
-                      finish={selectedFinish}
-                      showDimensionsOverlay={showDimensions}
-                      compact={true}
-                    />
+                  <Link
+                    to={`/gallery-walls/${collection.slug}`}
+                    className="block aspect-[4/3] bg-[#F3EDE3] overflow-hidden border-b border-[#E5DCCD]"
+                  >
+                    {showDimensions ? (
+                      <GalleryLayoutMockup
+                        collection={collection}
+                        finish={selectedFinish}
+                        showDimensionsOverlay={true}
+                        compact={true}
+                      />
+                    ) : (
+                      <img
+                        src={collection.previewPhotos[0]}
+                        alt={`${collection.name} Interior Gallery Wall`}
+                        loading="lazy"
+                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+                      />
+                    )}
                   </Link>
                   <button
                     type="button"
@@ -196,6 +209,46 @@ const GalleryWalls = () => {
               </div>
             );
           })}
+        </div>
+
+        {/* Real Room Wall Gallery Inspiration Lookbook (17 Curated Rooms) */}
+        <div className="mt-20 pt-14 border-t border-[#E5DCCD]">
+          <div className="max-w-2xl mb-8">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#A87B34] block mb-2">
+              Real Room Installations
+            </span>
+            <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#2A1810]">
+              WALLORA Wall Gallery Inspiration
+            </h2>
+            <p className="text-sm text-[#6E5E50] mt-2">
+              Browse real living rooms, studies, and dining walls curated with WALLORA frame sets — click any room to shop that layout.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
+            {ALL_WALL_GALLERY_PHOTOS.map((shot) => (
+              <Link
+                key={shot.id}
+                to={`/gallery-walls/${shot.collectionSlug}`}
+                className="group bg-white border border-[#E5DCCD] hover:border-[#C69749] transition-all overflow-hidden flex flex-col"
+              >
+                <div className="aspect-[4/5] bg-[#F3EDE3] overflow-hidden">
+                  <img
+                    src={shot.image}
+                    alt={shot.title}
+                    loading="lazy"
+                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+                  />
+                </div>
+                <div className="p-3.5 border-t border-[#EFE7DA]">
+                  <p className="font-display text-sm font-semibold text-[#2A1810] line-clamp-1 group-hover:text-[#A87B34] transition-colors">
+                    {shot.title}
+                  </p>
+                  <p className="text-[11px] text-[#6E5E50] mt-0.5">{shot.roomLabel}</p>
+                </div>
+              </Link>
+            ))}
+          </div>
         </div>
       </div>
     </div>

@@ -32,7 +32,7 @@ const GalleryWallDetail = () => {
   const [selectedFinish, setSelectedFinish] = useState<string>(
     collection?.availableFinishes[0] || 'Matte Black'
   );
-  const [previewTab, setPreviewTab] = useState<PreviewTab>('room-mockup');
+  const [previewTab, setPreviewTab] = useState<PreviewTab>('interior-photo-1');
   const [quantity, setQuantity] = useState<number>(1);
   const [addedToast, setAddedToast] = useState<boolean>(false);
 
@@ -136,7 +136,7 @@ const GalleryWallDetail = () => {
                   <img
                     src={collection.previewPhotos[0]}
                     alt={`${collection.name} interior view 1`}
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-contain bg-[#F3EDE3]"
                   />
                 </div>
               )}
@@ -145,7 +145,7 @@ const GalleryWallDetail = () => {
                   <img
                     src={collection.previewPhotos[1] || collection.previewPhotos[0]}
                     alt={`${collection.name} interior view 2`}
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-contain bg-[#F3EDE3]"
                   />
                 </div>
               )}
@@ -154,10 +154,10 @@ const GalleryWallDetail = () => {
             {/* Thumbnail Preview Selector */}
             <div className="grid grid-cols-4 gap-3">
               {[
-                { id: 'room-mockup', label: 'Room Mockup' },
+                { id: 'interior-photo-1', label: 'Room Photo' },
+                { id: 'interior-photo-2', label: 'Room View 2' },
+                { id: 'room-mockup', label: 'Interactive Mockup' },
                 { id: 'dimensions-blueprint', label: 'Dimensions Map' },
-                { id: 'interior-photo-1', label: 'Interior Inspiration 1' },
-                { id: 'interior-photo-2', label: 'Interior Inspiration 2' },
               ].map((tab) => (
                 <button
                   key={tab.id}
@@ -390,9 +390,16 @@ const GalleryWallDetail = () => {
               <Link
                 key={c.id}
                 to={`/gallery-walls/${c.slug}`}
-                className="bg-white border border-[#E5DCCD] hover:border-[#C69749] transition-colors block"
+                className="group bg-white border border-[#E5DCCD] hover:border-[#C69749] transition-colors block"
               >
-                <GalleryLayoutMockup collection={c} compact={true} />
+                <div className="aspect-[4/3] bg-[#F3EDE3] overflow-hidden border-b border-[#E5DCCD]">
+                  <img
+                    src={c.previewPhotos[0]}
+                    alt={`${c.name} Gallery Wall`}
+                    loading="lazy"
+                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+                  />
+                </div>
                 <div className="p-4 flex justify-between items-center">
                   <div>
                     <h3 className="font-display text-lg font-semibold text-[#2A1810]">{c.name}</h3>

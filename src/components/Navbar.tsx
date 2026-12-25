@@ -24,6 +24,14 @@ const SHOP_DROPDOWN_LINKS = [
   { label: 'Individual Wall Frames', to: '/shop/individual-frames' },
 ];
 
+const THEME_DROPDOWN_LINKS = [
+  { label: 'Gods & Devotional', to: '/products?category=Gods%20%26%20Devotional' },
+  { label: 'Cars & Supercars', to: '/products?category=Cars%20%26%20Garage' },
+  { label: 'Bikes & Superbikes', to: '/products?category=Bikes' },
+  { label: 'Art & Vintage', to: '/products?category=Vintage%20%26%20Retro' },
+  { label: 'Movies & Cinema', to: '/products?category=Movies%20%26%20Cinema' },
+];
+
 const Navbar = () => {
   const [shopOpen, setShopOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -119,6 +127,19 @@ const Navbar = () => {
                           to={item.to}
                           onClick={() => setShopOpen(false)}
                           className="block px-5 py-2.5 text-xs font-medium text-[#2A1810] hover:bg-[#F3EDE3] hover:text-[#A87B34] transition-colors"
+                        >
+                          {item.label}
+                        </Link>
+                      ))}
+                      <div className="my-1.5 border-t border-[#EFE7DA] px-5 pt-2 pb-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#A87B34]">
+                        By Artwork Theme
+                      </div>
+                      {THEME_DROPDOWN_LINKS.map((item) => (
+                        <Link
+                          key={item.to}
+                          to={item.to}
+                          onClick={() => setShopOpen(false)}
+                          className="block px-5 py-2 text-xs font-medium text-[#2A1810] hover:bg-[#F3EDE3] hover:text-[#A87B34] transition-colors"
                         >
                           {item.label}
                         </Link>
@@ -269,6 +290,16 @@ const Navbar = () => {
                       to={item.to}
                       onClick={() => setMobileOpen(false)}
                       className="block py-1 text-xs font-medium text-[#5C4938]"
+                    >
+                      {item.label}
+                    </Link>
+                  ))}
+                  {THEME_DROPDOWN_LINKS.map((item) => (
+                    <Link
+                      key={item.to}
+                      to={item.to}
+                      onClick={() => setMobileOpen(false)}
+                      className="block py-1 text-xs font-medium text-[#A87B34]"
                     >
                       {item.label}
                     </Link>

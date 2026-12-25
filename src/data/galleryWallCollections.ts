@@ -1,3 +1,5 @@
+import { WALL_GALLERY_PHOTOS } from './wallGalleryPhotos';
+
 export type WalloraFrameTier = 'large' | 'medium' | 'baby' | 'small';
 
 export interface WalloraFrameSpec {
@@ -137,7 +139,7 @@ export const GALLERY_WALL_COLLECTIONS: GalleryWallCollection[] = [
     bestSeller: true,
     frameStyle: 'Minimalist',
     availableFinishes: ['Matte Black', 'Dark Chocolate Walnut', 'Warm Oak', 'Champagne Gold'],
-    previewPhotos: [ARTWORK_CURATION.roomSofa, ARTWORK_CURATION.roomWide],
+    previewPhotos: [WALL_GALLERY_PHOTOS.classicTrioMusic, WALL_GALLERY_PHOTOS.balancedFiveLiving],
     placements: [
       { slotNumber: 1, tier: 'large', orientation: 'portrait', xCm: 0, yCm: 0, artworkImage: ARTWORK_CURATION.abstract1 },
       { slotNumber: 2, tier: 'large', orientation: 'portrait', xCm: 27, yCm: 0, artworkImage: ARTWORK_CURATION.living1 },
@@ -159,7 +161,7 @@ export const GALLERY_WALL_COLLECTIONS: GalleryWallCollection[] = [
     bestSeller: true,
     frameStyle: 'Gallery Classic',
     availableFinishes: ['Matte Black', 'Dark Chocolate Walnut', 'Warm Oak', 'Champagne Gold'],
-    previewPhotos: [ARTWORK_CURATION.roomMinimal, ARTWORK_CURATION.roomWide],
+    previewPhotos: [WALL_GALLERY_PHOTOS.modernGridFamily, WALL_GALLERY_PHOTOS.templateSofaGrid],
     placements: [
       { slotNumber: 1, tier: 'medium', orientation: 'portrait', xCm: 0, yCm: 0, artworkImage: ARTWORK_CURATION.arch1 },
       { slotNumber: 2, tier: 'medium', orientation: 'portrait', xCm: 27.4, yCm: 0, artworkImage: ARTWORK_CURATION.botanical1 },
@@ -181,7 +183,7 @@ export const GALLERY_WALL_COLLECTIONS: GalleryWallCollection[] = [
     originalPrice: 2099,
     frameStyle: 'Minimalist',
     availableFinishes: ['Matte Black', 'Dark Chocolate Walnut', 'Warm Oak'],
-    previewPhotos: [ARTWORK_CURATION.roomWide, ARTWORK_CURATION.roomSofa],
+    previewPhotos: [WALL_GALLERY_PHOTOS.squareClusterSage, WALL_GALLERY_PHOTOS.monochromeChair],
     placements: [
       { slotNumber: 1, tier: 'medium', orientation: 'portrait', xCm: 0, yCm: 0, artworkImage: ARTWORK_CURATION.living2 },
       { slotNumber: 2, tier: 'baby', orientation: 'landscape', xCm: 27, yCm: 0, artworkImage: ARTWORK_CURATION.botanical1 },
@@ -204,7 +206,7 @@ export const GALLERY_WALL_COLLECTIONS: GalleryWallCollection[] = [
     bestSeller: true,
     frameStyle: 'Architectural',
     availableFinishes: ['Matte Black', 'Dark Chocolate Walnut', 'Warm Oak', 'Champagne Gold'],
-    previewPhotos: [ARTWORK_CURATION.roomSofa, ARTWORK_CURATION.roomMinimal],
+    previewPhotos: [WALL_GALLERY_PHOTOS.balancedFiveLiving, WALL_GALLERY_PHOTOS.sportsLuxurySofa],
     placements: [
       { slotNumber: 1, tier: 'medium', orientation: 'portrait', xCm: 0, yCm: 2.5, artworkImage: ARTWORK_CURATION.abstract1 },
       { slotNumber: 2, tier: 'baby', orientation: 'portrait', xCm: 2.7, yCm: 34.5, artworkImage: ARTWORK_CURATION.botanical1 },
@@ -227,7 +229,7 @@ export const GALLERY_WALL_COLLECTIONS: GalleryWallCollection[] = [
     originalPrice: 2699,
     frameStyle: 'Architectural',
     availableFinishes: ['Matte Black', 'Dark Chocolate Walnut', 'Champagne Gold'],
-    previewPhotos: [ARTWORK_CURATION.roomMinimal, ARTWORK_CURATION.roomSofa],
+    previewPhotos: [WALL_GALLERY_PHOTOS.moodyCinemaCorner, WALL_GALLERY_PHOTOS.vinylDarkSideboard],
     placements: [
       { slotNumber: 1, tier: 'large', orientation: 'portrait', xCm: 0, yCm: 0, artworkImage: ARTWORK_CURATION.portrait1 },
       { slotNumber: 2, tier: 'small', orientation: 'portrait', xCm: 0, yCm: 37, artworkImage: ARTWORK_CURATION.botanical1 },
@@ -250,7 +252,7 @@ export const GALLERY_WALL_COLLECTIONS: GalleryWallCollection[] = [
     originalPrice: 2299,
     frameStyle: 'Minimalist',
     availableFinishes: ['Matte Black', 'Dark Chocolate Walnut', 'Warm Oak'],
-    previewPhotos: [ARTWORK_CURATION.roomWide, ARTWORK_CURATION.roomMinimal],
+    previewPhotos: [WALL_GALLERY_PHOTOS.deskHeroFive, WALL_GALLERY_PHOTOS.musicTravelLiving],
     placements: [
       { slotNumber: 1, tier: 'large', orientation: 'portrait', xCm: 0, yCm: 0, artworkImage: ARTWORK_CURATION.arch1 },
       { slotNumber: 2, tier: 'baby', orientation: 'portrait', xCm: 26.5, yCm: 9.7, artworkImage: ARTWORK_CURATION.minimal1 },
@@ -272,7 +274,7 @@ export const GALLERY_WALL_COLLECTIONS: GalleryWallCollection[] = [
     originalPrice: 3299,
     frameStyle: 'Gallery Classic',
     availableFinishes: ['Matte Black', 'Dark Chocolate Walnut', 'Warm Oak'],
-    previewPhotos: [ARTWORK_CURATION.roomSofa, ARTWORK_CURATION.roomWide],
+    previewPhotos: [WALL_GALLERY_PHOTOS.italianMuseumWall, WALL_GALLERY_PHOTOS.minimalArchConsole],
     placements: [
       { slotNumber: 1, tier: 'small', orientation: 'portrait', xCm: 0, yCm: 36, artworkImage: ARTWORK_CURATION.coastal1 },
       { slotNumber: 2, tier: 'medium', orientation: 'portrait', xCm: 19.5, yCm: 24, artworkImage: ARTWORK_CURATION.abstract1 },
@@ -296,7 +298,7 @@ export const GALLERY_WALL_COLLECTIONS: GalleryWallCollection[] = [
     originalPrice: 2399,
     frameStyle: 'Architectural',
     availableFinishes: ['Matte Black', 'Dark Chocolate Walnut', 'Champagne Gold'],
-    previewPhotos: [ARTWORK_CURATION.roomMinimal, ARTWORK_CURATION.roomSofa],
+    previewPhotos: [WALL_GALLERY_PHOTOS.diamondCenterSofa, WALL_GALLERY_PHOTOS.sportsLuxurySofa],
     placements: [
       { slotNumber: 1, tier: 'baby', orientation: 'portrait', xCm: 0, yCm: 0, artworkImage: ARTWORK_CURATION.arch1 },
       { slotNumber: 2, tier: 'small', orientation: 'portrait', xCm: 1, yCm: 27.5, artworkImage: ARTWORK_CURATION.botanical1 },
@@ -319,7 +321,7 @@ export const GALLERY_WALL_COLLECTIONS: GalleryWallCollection[] = [
     originalPrice: 2799,
     frameStyle: 'Minimalist',
     availableFinishes: ['Matte Black', 'Dark Chocolate Walnut', 'Warm Oak'],
-    previewPhotos: [ARTWORK_CURATION.roomWide, ARTWORK_CURATION.roomSofa],
+    previewPhotos: [WALL_GALLERY_PHOTOS.minimalArchConsole, WALL_GALLERY_PHOTOS.musicTravelLiving],
     placements: [
       { slotNumber: 1, tier: 'medium', orientation: 'landscape', xCm: 0, yCm: 2, artworkImage: ARTWORK_CURATION.coastal1 },
       { slotNumber: 2, tier: 'small', orientation: 'landscape', xCm: 4, yCm: 29, artworkImage: ARTWORK_CURATION.minimal1 },
@@ -344,7 +346,7 @@ export const GALLERY_WALL_COLLECTIONS: GalleryWallCollection[] = [
     bestSeller: true,
     frameStyle: 'Gallery Classic',
     availableFinishes: ['Matte Black', 'Dark Chocolate Walnut', 'Warm Oak', 'Champagne Gold'],
-    previewPhotos: [ARTWORK_CURATION.roomMinimal, ARTWORK_CURATION.roomWide],
+    previewPhotos: [WALL_GALLERY_PHOTOS.mixMatchLiving, WALL_GALLERY_PHOTOS.templateSofaGrid],
     placements: [
       { slotNumber: 1, tier: 'medium', orientation: 'portrait', xCm: 0, yCm: 0, artworkImage: ARTWORK_CURATION.abstract1 },
       { slotNumber: 2, tier: 'medium', orientation: 'portrait', xCm: 27.4, yCm: 0, artworkImage: ARTWORK_CURATION.arch1 },
@@ -368,7 +370,7 @@ export const GALLERY_WALL_COLLECTIONS: GalleryWallCollection[] = [
     originalPrice: 2599,
     frameStyle: 'Architectural',
     availableFinishes: ['Matte Black', 'Dark Chocolate Walnut', 'Warm Oak'],
-    previewPhotos: [ARTWORK_CURATION.roomSofa, ARTWORK_CURATION.roomMinimal],
+    previewPhotos: [WALL_GALLERY_PHOTOS.gooseWarmSideboard, WALL_GALLERY_PHOTOS.vinylDarkSideboard],
     placements: [
       { slotNumber: 1, tier: 'large', orientation: 'landscape', xCm: 0, yCm: 0, artworkImage: ARTWORK_CURATION.coastal1 },
       { slotNumber: 2, tier: 'baby', orientation: 'portrait', xCm: 37, yCm: 0, artworkImage: ARTWORK_CURATION.living1 },
@@ -392,7 +394,7 @@ export const GALLERY_WALL_COLLECTIONS: GalleryWallCollection[] = [
     bestSeller: true,
     frameStyle: 'Gallery Classic',
     availableFinishes: ['Matte Black', 'Dark Chocolate Walnut', 'Champagne Gold'],
-    previewPhotos: [ARTWORK_CURATION.roomWide, ARTWORK_CURATION.roomSofa],
+    previewPhotos: [WALL_GALLERY_PHOTOS.estateBlackWhiteSofa, WALL_GALLERY_PHOTOS.templateSofaGrid],
     placements: [
       { slotNumber: 1, tier: 'small', orientation: 'portrait', xCm: 0, yCm: 5, artworkImage: ARTWORK_CURATION.botanical1 },
       { slotNumber: 2, tier: 'baby', orientation: 'portrait', xCm: 0, yCm: 29.5, artworkImage: ARTWORK_CURATION.minimal1 },

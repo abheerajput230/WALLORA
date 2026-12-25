@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
@@ -6,6 +7,7 @@ import GalleryLayoutMockup from '@/components/GalleryLayoutMockup';
 
 const Hero = () => {
   const heroArrangement = GALLERY_WALL_COLLECTIONS[3]; // Balanced Five focal gallery wall
+  const [heroView, setHeroView] = useState<'photo' | 'blueprint'>('photo');
 
   return (
     <section className="relative overflow-hidden bg-[#FAF7F2] border-b border-[#E5DCCD]">
@@ -87,12 +89,49 @@ const Hero = () => {
               transition={{ duration: 0.6 }}
               className="relative"
             >
-              <GalleryLayoutMockup
-                collection={heroArrangement}
-                finish="Matte Black"
-                showRoomSofa={true}
-                className="shadow-xl"
-              />
+              <div className="relative border border-[#E5DCCD] bg-[#F3EDE3] shadow-xl overflow-hidden">
+                {heroView === 'photo' ? (
+                  <div className="aspect-[16/11] w-full overflow-hidden">
+                    <img
+                      src={heroArrangement.previewPhotos[0]}
+                      alt={`${heroArrangement.name} Living Room Gallery Wall`}
+                      className="w-full h-full object-cover object-center"
+                    />
+                  </div>
+                ) : (
+                  <GalleryLayoutMockup
+                    collection={heroArrangement}
+                    finish="Matte Black"
+                    showRoomSofa={true}
+                  />
+                )}
+
+                {/* Subtle Photo / Blueprint Switcher */}
+                <div className="absolute top-3 right-3 z-10 inline-flex bg-white/95 border border-[#E5DCCD] text-[10px] font-semibold uppercase tracking-wider">
+                  <button
+                    type="button"
+                    onClick={() => setHeroView('photo')}
+                    className={`px-2.5 py-1.5 transition-colors ${
+                      heroView === 'photo'
+                        ? 'bg-[#2A1810] text-[#FAF7F2]'
+                        : 'text-[#3D2518] hover:bg-[#F3EDE3]'
+                    }`}
+                  >
+                    Room Photo
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setHeroView('blueprint')}
+                    className={`px-2.5 py-1.5 transition-colors ${
+                      heroView === 'blueprint'
+                        ? 'bg-[#2A1810] text-[#FAF7F2]'
+                        : 'text-[#3D2518] hover:bg-[#F3EDE3]'
+                    }`}
+                  >
+                    Layout Blueprint
+                  </button>
+                </div>
+              </div>
 
               <Link
                 to={`/gallery-walls/${heroArrangement.slug}`}

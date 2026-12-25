@@ -11,6 +11,8 @@ export interface RawPoster {
 // (e.g. raw_posters/sports/..., raw_posters/anime/..., raw_posters/cars/..., etc.)
 const rawImageModules = import.meta.glob<string>(
   [
+    '../assets/Gods/*.{jfif,jpeg,jpg,png,webp,avif,svg}',
+    '../assets/Gods/**/*.{jfif,jpeg,jpg,png,webp,avif,svg}',
     '../assets/raw_posters/*.{jfif,jpeg,jpg,png,webp,avif,svg}',
     '../assets/raw_posters/**/*.{jfif,jpeg,jpg,png,webp,avif,svg}',
   ],
@@ -152,17 +154,22 @@ export const getRawPosters = (): RawPoster[] => {
     // Normalize slashes
     const normalized = path.replace(/\\/g, '/');
 
-    // Extract relative subpath inside /raw_posters/
-    const marker = '/raw_posters/';
+    // Extract relative subpath inside /Gods/ or /raw_posters/
+    const isGodsFolder = normalized.includes('/assets/Gods/');
+    const marker = isGodsFolder ? '/assets/Gods/' : '/raw_posters/';
     const markerIdx = normalized.lastIndexOf(marker);
     const relative = markerIdx !== -1 ? normalized.slice(markerIdx + marker.length) : normalized;
 
     const segments = relative.split('/');
     const filenameWithExt = segments.pop() || '';
-    const folderName = segments.length > 0 ? segments[0].trim() : '';
+    const folderName = isGodsFolder
+      ? 'gods'
+      : segments.length > 0
+        ? segments[0].trim()
+        : '';
 
     // Prevent duplicate entries if caught by multiple patterns
-    const uniqueId = `raw-${folderName ? `${folderName}-` : ''}${filenameWithExt}`;
+    const uniqueId = `raw-${isGodsFolder ? 'gods-' : folderName ? `${folderName}-` : ''}${filenameWithExt}`;
     if (seenIds.has(uniqueId)) continue;
     seenIds.add(uniqueId);
 

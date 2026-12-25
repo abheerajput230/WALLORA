@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 import Hero from '@/components/Hero';
 import CustomFrameSection from '@/components/CustomFrameSection';
-import GalleryLayoutMockup from '@/components/GalleryLayoutMockup';
+import FrameThemesSection from '@/components/FrameThemesSection';
 import FrameProductCard from '@/components/FrameProductCard';
 import {
   GALLERY_WALL_COLLECTIONS,
@@ -143,10 +143,13 @@ const Index = () => {
         </div>
       </section>
 
-      {/* D. Custom Frames Section */}
+      {/* D. Types of Frames & Curated Art Themes (Gods, Cars, Bikes, Art...) */}
+      <FrameThemesSection />
+
+      {/* E. Custom Frames Section */}
       <CustomFrameSection />
 
-      {/* E. Gallery Wall / Collage Collections (All 12 Signature Layouts) */}
+      {/* F. Gallery Wall / Collage Collections (All 12 Signature Layouts) */}
       <section className="py-20 border-b border-[#E5DCCD]">
         <div className="container mx-auto px-4 lg:px-8">
           <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
@@ -181,11 +184,15 @@ const Index = () => {
                   className="group bg-white border border-[#E5DCCD] hover:border-[#C69749] transition-all duration-300 flex flex-col"
                 >
                   <div className="relative">
-                    <Link to={`/gallery-walls/${collection.slug}`} className="block">
-                      <GalleryLayoutMockup
-                        collection={collection}
-                        finish="Matte Black"
-                        compact={true}
+                    <Link
+                      to={`/gallery-walls/${collection.slug}`}
+                      className="block aspect-[4/3] bg-[#F3EDE3] overflow-hidden border-b border-[#E5DCCD]"
+                    >
+                      <img
+                        src={collection.previewPhotos[0]}
+                        alt={`${collection.name} Gallery Wall`}
+                        loading="lazy"
+                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
                       />
                     </Link>
 
@@ -265,7 +272,7 @@ const Index = () => {
         </div>
       </section>
 
-      {/* F. Best Sellers */}
+      {/* G. Best Sellers */}
       <section className="py-20 bg-[#F3EDE3]/60 border-b border-[#E5DCCD]">
         <div className="container mx-auto px-4 lg:px-8">
           <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">

@@ -2,7 +2,6 @@ import { useState, useMemo } from 'react';
 import { useParams, useSearchParams, Link } from 'react-router-dom';
 import { SlidersHorizontal, X, ArrowRight } from 'lucide-react';
 import FrameProductCard from '@/components/FrameProductCard';
-import GalleryLayoutMockup from '@/components/GalleryLayoutMockup';
 import CustomFrameSection from '@/components/CustomFrameSection';
 import {
   FRAME_CATALOG,
@@ -290,8 +289,16 @@ const ShopCollection = () => {
                   key={collection.id}
                   className="bg-white border border-[#E5DCCD] hover:border-[#C69749] transition-all flex flex-col"
                 >
-                  <Link to={`/gallery-walls/${collection.slug}`}>
-                    <GalleryLayoutMockup collection={collection} compact={true} />
+                  <Link
+                    to={`/gallery-walls/${collection.slug}`}
+                    className="block aspect-[4/3] bg-[#F3EDE3] overflow-hidden border-b border-[#E5DCCD]"
+                  >
+                    <img
+                      src={collection.previewPhotos[0]}
+                      alt={`${collection.name} Gallery Wall`}
+                      loading="lazy"
+                      className="w-full h-full object-cover hover:scale-[1.03] transition-transform duration-500"
+                    />
                   </Link>
                   <div className="p-5 space-y-3 flex-1 flex flex-col justify-between">
                     <div>
