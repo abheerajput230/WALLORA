@@ -4,9 +4,21 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { CartProvider } from "@/context/CartContext";
+import { WishlistProvider } from "@/context/WishlistContext";
+import { AuthProvider } from "@/context/AuthContext";
 import Layout from "@/components/Layout";
 
 import Index from "@/pages/Index";
+import ShopCollection from "@/pages/ShopCollection";
+import GalleryWalls from "@/pages/GalleryWalls";
+import GalleryWallDetail from "@/pages/GalleryWallDetail";
+import FrameProductDetail from "@/pages/FrameProductDetail";
+import CustomFramesPage from "@/pages/CustomFramesPage";
+import About from "@/pages/About";
+import Contact from "@/pages/Contact";
+import Account from "@/pages/Account";
+import Wishlist from "@/pages/Wishlist";
+import PolicyPage from "@/pages/PolicyPage";
 import Products from "@/pages/Products";
 import ProductDetail from "@/pages/ProductDetail";
 import Checkout from "@/pages/Checkout";
@@ -21,43 +33,52 @@ const queryClient = new QueryClient();
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
-      <CartProvider>
-        <Toaster />
-        <Sonner />
+      <AuthProvider>
+        <WishlistProvider>
+          <CartProvider>
+            <Toaster />
+            <Sonner />
 
-        <BrowserRouter>
-          <Layout>
-            <Routes>
-              {/* Responsive Homepage */}
-              <Route path="/" element={<Index />} />
+            <BrowserRouter>
+              <Layout>
+                <Routes>
+                  {/* WALLORA Luxury Homepage */}
+                  <Route path="/" element={<Index />} />
 
-              {/* Poster Catalog with 11 Categories, Search, Filters & Sorting */}
-              <Route path="/products" element={<Products />} />
+                  {/* Shop & Frame Collection Pages */}
+                  <Route path="/shop" element={<ShopCollection />} />
+                  <Route path="/shop/:categorySlug" element={<ShopCollection />} />
+                  <Route path="/frame/:id" element={<FrameProductDetail />} />
+                  <Route path="/custom-frames" element={<CustomFramesPage />} />
 
-              {/* Individual Poster Detail with Size, Frame, Dynamic Price & WhatsApp */}
-              <Route path="/product/:id" element={<ProductDetail />} />
+                  {/* Gallery Wall Collections & Details */}
+                  <Route path="/gallery-walls" element={<GalleryWalls />} />
+                  <Route path="/gallery-walls/:slug" element={<GalleryWallDetail />} />
 
-              {/* Checkout & WhatsApp Order Submission */}
-              <Route path="/checkout" element={<Checkout />} />
+                  {/* Brand, Customer & Policy Pages */}
+                  <Route path="/about" element={<About />} />
+                  <Route path="/contact" element={<Contact />} />
+                  <Route path="/account" element={<Account />} />
+                  <Route path="/wishlist" element={<Wishlist />} />
+                  <Route path="/policy/:type" element={<PolicyPage />} />
 
-              {/* Dedicated Poster Wall Page (20-30 Posters at a time with different angles & CSS frames) */}
-              <Route path="/poster-wall" element={<PosterWall />} />
+                  {/* Existing Poster / Studio Routes */}
+                  <Route path="/products" element={<Products />} />
+                  <Route path="/product/:id" element={<ProductDetail />} />
+                  <Route path="/checkout" element={<Checkout />} />
+                  <Route path="/poster-wall" element={<PosterWall />} />
+                  <Route path="/gallery-studio" element={<GalleryStudioPage />} />
+                  <Route path="/custom-frame" element={<CustomFrame />} />
+                  <Route path="/all-posters" element={<AllPosters />} />
 
-              {/* Multi-Frame Wall Studio (CSS Frames Component) */}
-              <Route path="/gallery-studio" element={<GalleryStudioPage />} />
-
-              {/* Interactive Framing Visualizer */}
-              <Route path="/custom-frame" element={<CustomFrame />} />
-
-              {/* Poster Wall Generator */}
-              <Route path="/all-posters" element={<AllPosters />} />
-
-              {/* 404 */}
-              <Route path="*" element={<NotFound />} />
-            </Routes>
-          </Layout>
-        </BrowserRouter>
-      </CartProvider>
+                  {/* 404 */}
+                  <Route path="*" element={<NotFound />} />
+                </Routes>
+              </Layout>
+            </BrowserRouter>
+          </CartProvider>
+        </WishlistProvider>
+      </AuthProvider>
     </TooltipProvider>
   </QueryClientProvider>
 );

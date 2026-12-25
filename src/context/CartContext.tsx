@@ -14,17 +14,20 @@ interface CartContextType {
   setIsOpen: (open: boolean) => void;
   addItem: (
     product: Product,
-    size: PosterSize,
+    size: PosterSize | string,
     isFramed: boolean,
     frameColor?: string,
-    quantity?: number
+    quantity?: number,
+    customUnitPrice?: number,
+    customLabel?: string
   ) => void;
-  removeItem: (productId: string, size: PosterSize, isFramed: boolean) => void;
+  removeItem: (productId: string, size: PosterSize | string, isFramed: boolean, frameColor?: string) => void;
   updateQuantity: (
     productId: string,
-    size: PosterSize,
+    size: PosterSize | string,
     isFramed: boolean,
-    quantity: number
+    quantity: number,
+    frameColor?: string
   ) => void;
   clearCart: () => void;
   totalItems: number;
@@ -61,12 +64,17 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const addItem = useCallback(
     (
       product: Product,
-      size: PosterSize,
+      size: PosterSize | string,
       isFramed: boolean,
       frameColor: string = 'Matte Black',
-      quantity: number = 1
+      quantity: number = 1,
+      customUnitPrice?: number,
+      customLabel?: string
     ) => {
-      const unitPrice = calculatePrice(size, isFramed);
+      const unitPrice =
+        typeof customUnitPrice === 'number' && customUnitPrice > 0
+          ? customUnitPrice
+          : calculatePrice(size, isFramed);
 
       setItems(prev => {
         const existingIdx = prev.findIndex(
@@ -74,7 +82,8 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
             i.product.id === product.id &&
             i.selectedSize === size &&
             i.isFramed === isFramed &&
-            (!isFramed || i.selectedFrameColor === frameColor)
+            (!isFramed || i.selectedFrameColor === frameColor) &&
+            (i.customLabel || '') === (customLabel || '')
         );
 
         if (existingIdx > -1) {
@@ -83,7 +92,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
           updated[existingIdx] = {
             ...updated[existingIdx],
             quantity: newQty,
-            totalPrice: unitPrice * newQty,
+            totalPrice: updated[existingIdx].unitPrice * newQty,
           };
           return updated;
         }
@@ -94,6 +103,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
           selectedSize: size,
           isFramed,
           selectedFrameColor: isFramed ? frameColor : undefined,
+          customLabel,
           unitPrice,
           totalPrice: unitPrice * quantity,
         };
@@ -105,24 +115,44 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     []
   );
 
-  const removeItem = useCallback((productId: string, size: PosterSize, isFramed: boolean) => {
-    setItems(prev =>
-      prev.filter(
-        i => !(i.product.id === productId && i.selectedSize === size && i.isFramed === isFramed)
-      )
-    );
-  }, []);
+  const removeItem = useCallback(
+    (productId: string, size: PosterSize | string, isFramed: boolean, frameColor?: string) => {
+      setItems(prev =>
+        prev.filter(
+          i =>
+            !(
+              i.product.id === productId &&
+              i.selectedSize === size &&
+              i.isFramed === isFramed &&
+              (!frameColor || !isFramed || i.selectedFrameColor === frameColor)
+            )
+        )
+      );
+    },
+    []
+  );
 
   const updateQuantity = useCallback(
-    (productId: string, size: PosterSize, isFramed: boolean, quantity: number) => {
+    (
+      productId: string,
+      size: PosterSize | string,
+      isFramed: boolean,
+      quantity: number,
+      frameColor?: string
+    ) => {
       if (quantity <= 0) {
-        removeItem(productId, size, isFramed);
+        removeItem(productId, size, isFramed, frameColor);
         return;
       }
 
       setItems(prev =>
         prev.map(i => {
-          if (i.product.id === productId && i.selectedSize === size && i.isFramed === isFramed) {
+          if (
+            i.product.id === productId &&
+            i.selectedSize === size &&
+            i.isFramed === isFramed &&
+            (!frameColor || !isFramed || i.selectedFrameColor === frameColor)
+          ) {
             return {
               ...i,
               quantity,

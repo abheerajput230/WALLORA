@@ -115,14 +115,14 @@ const CartSidebar = () => {
               ) : (
                 items.map(item => (
                   <div
-                    key={`${item.product.id}-${item.selectedSize}-${item.isFramed}-${item.selectedFrameColor}`}
-                    className="flex gap-3.5 bg-white p-3.5 rounded-xl border border-[#E8E2D8] shadow-sm relative group"
+                    key={`${item.product.id}-${item.selectedSize}-${item.isFramed}-${item.selectedFrameColor}-${item.customLabel || ''}`}
+                    className="flex gap-3.5 bg-white p-3.5 rounded-lg border border-[#E5DCCD] shadow-sm relative group"
                   >
                     {/* Poster Thumbnail */}
                     <Link
-                      to={`/product/${item.product.id}`}
+                      to={item.product.slug.startsWith('gallery-') ? `/gallery-walls/${item.product.slug.replace('gallery-', '')}` : `/product/${item.product.id}`}
                       onClick={() => setIsOpen(false)}
-                      className="w-20 h-26 rounded-lg overflow-hidden bg-neutral-100 flex-shrink-0 relative"
+                      className="w-20 h-24 rounded-md overflow-hidden bg-[#F3EDE3] flex-shrink-0 relative"
                     >
                       <img
                         src={item.product.image}
@@ -136,14 +136,16 @@ const CartSidebar = () => {
                       <div>
                         <div className="flex items-start justify-between gap-1">
                           <Link
-                            to={`/product/${item.product.id}`}
+                            to={item.product.slug.startsWith('gallery-') ? `/gallery-walls/${item.product.slug.replace('gallery-', '')}` : `/product/${item.product.id}`}
                             onClick={() => setIsOpen(false)}
-                            className="font-medium text-sm text-neutral-900 line-clamp-1 hover:text-amber-800 transition-colors"
+                            className="font-medium text-sm text-[#2A1810] line-clamp-1 hover:text-[#A87B34] transition-colors"
                           >
                             {item.product.title}
                           </Link>
                           <button
-                            onClick={() => removeItem(item.product.id, item.selectedSize, item.isFramed)}
+                            onClick={() =>
+                              removeItem(item.product.id, item.selectedSize, item.isFramed, item.selectedFrameColor)
+                            }
                             className="text-neutral-400 hover:text-rose-600 p-0.5 transition-colors"
                             aria-label="Remove item"
                           >
@@ -153,35 +155,41 @@ const CartSidebar = () => {
 
                         {/* Specs Pills */}
                         <div className="flex flex-wrap gap-1.5 mt-1.5">
-                          <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-neutral-100 text-neutral-700">
-                            Size: {item.selectedSize}
+                          <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-[#F3EDE3] text-[#3D2518]">
+                            {item.selectedSize}
                           </span>
-                          <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-neutral-100 text-neutral-700">
+                          <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-[#F3EDE3] text-[#3D2518]">
                             {item.isFramed
-                              ? `Framed • ${item.selectedFrameColor || 'Black'}`
+                              ? `Framed • ${item.selectedFrameColor || 'Matte Black'}`
                               : 'Unframed Print'}
                           </span>
+                          {item.customLabel && (
+                            <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-amber-50 text-[#7A541C]">
+                              {item.customLabel}
+                            </span>
+                          )}
                         </div>
                       </div>
 
                       {/* Quantity & Item Total */}
                       <div className="flex items-center justify-between mt-3 pt-2 border-t border-neutral-100">
-                        <div className="flex items-center border border-neutral-300 rounded-lg overflow-hidden bg-neutral-50">
+                        <div className="flex items-center border border-[#DDD2C2] rounded-md overflow-hidden bg-[#FAF7F2]">
                           <button
                             onClick={() =>
                               updateQuantity(
                                 item.product.id,
                                 item.selectedSize,
                                 item.isFramed,
-                                item.quantity - 1
+                                item.quantity - 1,
+                                item.selectedFrameColor
                               )
                             }
-                            className="p-1.5 text-neutral-600 hover:bg-neutral-200 transition-colors"
+                            className="p-1.5 text-[#3D2518] hover:bg-[#EDE4D6] transition-colors"
                             aria-label="Decrease quantity"
                           >
                             <Minus size={12} />
                           </button>
-                          <span className="px-2.5 text-xs font-bold text-neutral-800">
+                          <span className="px-2.5 text-xs font-bold text-[#2A1810]">
                             {item.quantity}
                           </span>
                           <button
@@ -190,10 +198,11 @@ const CartSidebar = () => {
                                 item.product.id,
                                 item.selectedSize,
                                 item.isFramed,
-                                item.quantity + 1
+                                item.quantity + 1,
+                                item.selectedFrameColor
                               )
                             }
-                            className="p-1.5 text-neutral-600 hover:bg-neutral-200 transition-colors"
+                            className="p-1.5 text-[#3D2518] hover:bg-[#EDE4D6] transition-colors"
                             aria-label="Increase quantity"
                           >
                             <Plus size={12} />

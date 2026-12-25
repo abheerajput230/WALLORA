@@ -1,189 +1,115 @@
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Sparkles, MessageCircle, Sliders, ShieldCheck } from 'lucide-react';
-import { STORE_WHATSAPP_NUMBER } from '@/data/products';
+import { ArrowRight } from 'lucide-react';
+import { GALLERY_WALL_COLLECTIONS } from '@/data/galleryWallCollections';
+import GalleryLayoutMockup from '@/components/GalleryLayoutMockup';
 
 const Hero = () => {
-  return (
-    <section className="relative overflow-hidden bg-[#FAF8F5] pt-8 pb-16 lg:pt-14 lg:pb-24 border-b border-[#E8E2D8]">
-      {/* Subtle Warm Background Glow */}
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[350px] bg-amber-200/25 blur-[120px] rounded-full pointer-events-none" />
+  const heroArrangement = GALLERY_WALL_COLLECTIONS[3]; // Balanced Five focal gallery wall
 
-      <div className="container mx-auto px-4 lg:px-8 relative">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
-          {/* Left Editorial Copy */}
-          <div className="lg:col-span-7 space-y-6 text-left">
-            <motion.div
-              initial={{ opacity: 0, y: 15 }}
+  return (
+    <section className="relative overflow-hidden bg-[#FAF7F2] border-b border-[#E5DCCD]">
+      <div className="container mx-auto px-4 lg:px-8 py-12 lg:py-20">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+          {/* Editorial Copy */}
+          <div className="lg:col-span-5 space-y-6">
+            <motion.span
+              initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.4 }}
-              className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-100/80 border border-amber-200/80 text-amber-900 text-xs font-bold tracking-wider uppercase"
+              className="inline-block text-[11px] font-semibold uppercase tracking-[0.25em] text-[#A87B34] border-b border-[#C69749]/40 pb-1.5"
             >
-              <Sparkles size={13} className="text-amber-700" />
-              <span>WALLORA • Turn Your Walls Into Art</span>
-            </motion.div>
+              WALLORA • Handcrafted Gallery Atelier
+            </motion.span>
 
             <motion.h1
-              initial={{ opacity: 0, y: 20 }}
+              initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.1, duration: 0.5 }}
-              className="font-display text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-neutral-900 leading-[1.12]"
+              transition={{ delay: 0.08, duration: 0.5 }}
+              className="font-display text-4xl sm:text-5xl lg:text-6xl font-semibold text-[#2A1810] leading-[1.1] tracking-tight"
             >
-              Art that speaks.{' '}
-              <span className="font-serif italic font-normal text-amber-800">
-                Walls that inspire.
-              </span>
+              Turn Your Walls Into Art.
             </motion.h1>
 
             <motion.p
-              initial={{ opacity: 0, y: 20 }}
+              initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.2, duration: 0.5 }}
-              className="text-base sm:text-lg text-neutral-600 max-w-xl leading-relaxed"
+              transition={{ delay: 0.16, duration: 0.5 }}
+              className="text-base sm:text-lg text-[#5C4938] leading-relaxed max-w-lg"
             >
-              Discover high-definition 300 GSM archival prints across <strong>11 curated categories</strong>. Choose your size, select unframed or custom-framed finishes, and get dynamic instant pricing with 1-click WhatsApp order confirmation.
+              Discover Premium Photo Frames &amp; Beautiful Gallery Wall Collections crafted in solid hardwood, warm oak, matte black, and brushed gold.
             </motion.p>
 
-            {/* Pricing Highlights Bar */}
             <motion.div
-              initial={{ opacity: 0, y: 20 }}
+              initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.25, duration: 0.5 }}
-              className="p-4 rounded-2xl bg-white border border-[#E8E2D8] shadow-sm max-w-xl grid grid-cols-2 sm:grid-cols-4 gap-3 text-center"
-            >
-              <div className="p-2 border-r border-[#E8E2D8]/60">
-                <span className="block text-[11px] font-semibold text-neutral-500 uppercase">A4 Print</span>
-                <span className="text-base font-bold text-neutral-900">₹30</span>
-                <span className="block text-[10px] text-amber-700 font-medium">Framed ₹249</span>
-              </div>
-              <div className="p-2 sm:border-r border-[#E8E2D8]/60">
-                <span className="block text-[11px] font-semibold text-neutral-500 uppercase">A3 Print</span>
-                <span className="text-base font-bold text-neutral-900">₹99</span>
-                <span className="block text-[10px] text-amber-700 font-medium">Framed ₹549</span>
-              </div>
-              <div className="p-2 border-r border-[#E8E2D8]/60">
-                <span className="block text-[11px] font-semibold text-neutral-500 uppercase">12 × 18 in</span>
-                <span className="text-base font-bold text-neutral-900">₹149</span>
-                <span className="block text-[10px] text-amber-700 font-medium">Framed ₹699</span>
-              </div>
-              <div className="p-2">
-                <span className="block text-[11px] font-semibold text-neutral-500 uppercase">18 × 24 in</span>
-                <span className="text-base font-bold text-neutral-900">₹299</span>
-                <span className="block text-[10px] text-amber-700 font-medium">Framed ₹1,199</span>
-              </div>
-            </motion.div>
-
-            {/* Action Buttons */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.3, duration: 0.5 }}
+              transition={{ delay: 0.24, duration: 0.5 }}
               className="flex flex-wrap items-center gap-4 pt-2"
             >
               <Link
-                to="/products"
-                className="px-8 py-3.5 bg-neutral-900 hover:bg-neutral-800 text-white font-semibold rounded-xl text-sm transition-all duration-200 shadow-md flex items-center gap-2 group"
+                to="/shop"
+                className="px-7 py-3.5 bg-[#2A1810] hover:bg-[#3F261A] text-[#FAF7F2] text-xs font-semibold uppercase tracking-[0.16em] inline-flex items-center gap-2 transition-colors"
               >
-                <span>Explore All Posters</span>
-                <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
+                <span>Explore Frames</span>
+                <ArrowRight size={15} />
               </Link>
 
               <Link
-                to="/poster-wall"
-                className="px-6 py-3.5 bg-amber-600 hover:bg-amber-700 text-white font-semibold rounded-xl text-sm transition-all duration-200 shadow-md flex items-center gap-2"
+                to="/gallery-walls"
+                className="px-7 py-3.5 bg-transparent hover:bg-[#F3EDE3] text-[#2A1810] border border-[#2A1810] text-xs font-semibold uppercase tracking-[0.16em] inline-flex items-center gap-2 transition-colors"
               >
-                <Sparkles size={16} />
-                <span>The Poster Wall (20–30 Artworks)</span>
+                <span>Explore Gallery Walls</span>
               </Link>
-
-              <Link
-                to="/custom-frame"
-                className="px-6 py-3.5 bg-white hover:bg-neutral-50 text-neutral-800 font-semibold rounded-xl text-sm transition-all duration-200 border border-[#E8E2D8] shadow-sm flex items-center gap-2"
-              >
-                <Sliders size={16} className="text-amber-700" />
-                <span>Frame Visualizer</span>
-              </Link>
-
-              <a
-                href={`https://wa.me/${STORE_WHATSAPP_NUMBER}?text=Hi%20WALLORA!%20I%20want%20to%20order%20a%20poster`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="px-5 py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl text-sm transition-colors shadow-sm flex items-center gap-2"
-              >
-                <MessageCircle size={16} />
-                <span>Quick WhatsApp Order</span>
-              </a>
             </motion.div>
 
-            {/* Trust Highlights */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.4, duration: 0.5 }}
-              className="pt-4 flex flex-wrap items-center gap-6 text-xs text-neutral-600 font-medium"
-            >
-              <span className="flex items-center gap-1.5">
-                <ShieldCheck size={16} className="text-amber-700" /> 300 GSM Archival Velvet Paper
-              </span>
-              <span>•</span>
-              <span>Shatterproof Acrylic Glass</span>
-              <span>•</span>
-              <span>Free Delivery &gt; ₹699</span>
-            </motion.div>
+            {/* Authoritative Atelier Quick Specs */}
+            <div className="pt-6 border-t border-[#E5DCCD] grid grid-cols-3 gap-4 text-left">
+              <div>
+                <span className="font-display text-xl font-bold text-[#2A1810] block">12</span>
+                <span className="text-[11px] text-[#6E5E50]">Gallery Wall Layouts</span>
+              </div>
+              <div>
+                <span className="font-display text-xl font-bold text-[#2A1810] block">4 Sizes</span>
+                <span className="text-[11px] text-[#6E5E50]">A3, A4, A5 &amp; Custom</span>
+              </div>
+              <div>
+                <span className="font-display text-xl font-bold text-[#2A1810] block">100%</span>
+                <span className="text-[11px] text-[#6E5E50]">Shatterproof Acrylic</span>
+              </div>
+            </div>
           </div>
 
-          {/* Right Visual Art Mockup */}
-          <div className="lg:col-span-5 relative">
+          {/* Large Interior Living Room Mockup with Black Gallery Frames */}
+          <div className="lg:col-span-7">
             <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
+              initial={{ opacity: 0, scale: 0.98 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.6 }}
-              className="relative mx-auto max-w-sm sm:max-w-md"
+              className="relative"
             >
-              {/* Framed Poster Display */}
-              <div className="p-4 sm:p-5 bg-neutral-900 rounded-3xl shadow-2xl relative transform -rotate-1 hover:rotate-0 transition-transform duration-500">
-                {/* Simulated Glass Reflection */}
-                <div className="relative aspect-[3/4] rounded-2xl overflow-hidden bg-neutral-800 border-4 border-neutral-950">
-                  <img
-                    src="https://images.unsplash.com/photo-1509281373149-e957c6296406?w=800&auto=format&fit=crop&q=80"
-                    alt="Hero Framed Wall Art"
-                    className="w-full h-full object-cover"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-white/5 to-white/15 pointer-events-none" />
+              <GalleryLayoutMockup
+                collection={heroArrangement}
+                finish="Matte Black"
+                showRoomSofa={true}
+                className="shadow-xl"
+              />
 
-                  {/* Floating Price Pill */}
-                  <div className="absolute bottom-4 left-4 right-4 p-3 bg-white/95 backdrop-blur-md rounded-xl shadow-lg border border-neutral-200/60 flex items-center justify-between">
-                    <div>
-                      <p className="text-[11px] font-bold text-amber-900 uppercase tracking-wider">
-                        Featured Piece
-                      </p>
-                      <h4 className="text-sm font-bold text-neutral-900 truncate">
-                        The Dark Knight: Gotham Shadows
-                      </h4>
-                    </div>
-                    <div className="text-right pl-2">
-                      <span className="text-xs text-neutral-400 line-through">₹799</span>
-                      <span className="block text-sm font-black text-neutral-900">₹499</span>
-                    </div>
-                  </div>
+              <Link
+                to={`/gallery-walls/${heroArrangement.slug}`}
+                className="mt-3 flex items-center justify-between px-4 py-3 bg-white border border-[#E5DCCD] hover:border-[#C69749] transition-colors text-xs"
+              >
+                <div>
+                  <span className="font-semibold text-[#2A1810]">
+                    Featured Room Set: {heroArrangement.name}
+                  </span>
+                  <span className="text-[#6E5E50] ml-2">
+                    ({heroArrangement.totalFrames} Black Frames • ₹{heroArrangement.price})
+                  </span>
                 </div>
-              </div>
-
-              {/* Offset Accent Card */}
-              <div className="absolute -bottom-6 -left-6 sm:-left-8 bg-white p-4 rounded-2xl border border-[#E8E2D8] shadow-xl max-w-[200px] hidden sm:block">
-                <span className="text-[10px] font-bold text-neutral-500 uppercase tracking-widest block mb-1">
-                  Ready to Hang
+                <span className="font-semibold text-[#A87B34] uppercase tracking-wider text-[11px]">
+                  Shop This Look →
                 </span>
-                <p className="text-xs font-semibold text-neutral-900 leading-snug">
-                  Dual hanging clips + Moisture proof backing included
-                </p>
-              </div>
-
-              {/* Offset Category Badge */}
-              <div className="absolute -top-4 -right-4 bg-amber-600 text-white p-3 rounded-2xl shadow-lg text-center">
-                <span className="text-xl font-black block leading-none">11</span>
-                <span className="text-[10px] font-bold uppercase tracking-wider">Categories</span>
-              </div>
+              </Link>
             </motion.div>
           </div>
         </div>

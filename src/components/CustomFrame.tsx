@@ -25,6 +25,12 @@ import {
 import { STORE_WHATSAPP_NUMBER } from '@/data/products';
 import { getRawPosters, getRawCategories } from '@/data/rawPosters';
 import { INSTAGRAM_URL } from '@/components/WalloraLogo';
+import FrameAssetMockup from '@/components/FrameAssetMockup';
+import {
+  WALLORA_FRAME_DESIGNS,
+  getFrameDesignById,
+  type FrameDesignId,
+} from '@/data/frameDesigns';
 import {
   BLACK_FRAME_STYLE,
   COLLAGE_DESIGN_EXTRA,
@@ -358,7 +364,10 @@ export default function FramePreview() {
   const [roomBrightness, setRoomBrightness] = useState<number>(100);
 
   // Frame styling & wall placement
-  const [withMat, setWithMat] = useState<boolean>(false);
+  const [selectedFrameDesignId, setSelectedFrameDesignId] =
+    useState<FrameDesignId>('classic-borderless');
+  const selectedFrameDesign = getFrameDesignById(selectedFrameDesignId);
+  const withMat = selectedFrameDesign.hasWhitePati;
   const [showGlassSheen, setShowGlassSheen] = useState<boolean>(true);
   const [rotation, setRotation] = useState<number>(0);
   const [wallScale, setWallScale] = useState<number>(100);
@@ -402,20 +411,27 @@ export default function FramePreview() {
       : photoPool[currentSlotIdx] || photoPool[0];
 
   const pricingSummary = useMemo(() => {
+    const patiAddon = selectedFrameDesign.premiumAddon;
+    const tierSuffix = selectedFrameDesign.hasWhitePati
+      ? `${selectedFrameDesign.shortName} (+₹${patiAddon}/frame)`
+      : 'Normal (No Pati)';
+
     if (studioMode === 'gallery') {
       const a4Count = wallSlots.filter((s) => s.size === 'A4').length;
       const a3Count = wallSlots.filter((s) => s.size === 'A3').length;
       const total =
-        a4Count * CUSTOM_FRAME_SIZES.A4.basePrice + a3Count * CUSTOM_FRAME_SIZES.A3.basePrice;
+        a4Count * (CUSTOM_FRAME_SIZES.A4.basePrice + patiAddon) +
+        a3Count * (CUSTOM_FRAME_SIZES.A3.basePrice + patiAddon);
       return {
         totalPrice: total,
         badge: `${activeGalleryTpl.name}`,
         breakdown: [
           a4Count > 0 ? `${a4Count}× A4` : '',
           a3Count > 0 ? `${a3Count}× A3` : '',
+          selectedFrameDesign.shortName,
         ]
           .filter(Boolean)
-          .join(' + '),
+          .join(' • '),
       };
     }
 
@@ -428,16 +444,25 @@ export default function FramePreview() {
           : 0;
 
     return {
-      totalPrice: base + designFee,
+      totalPrice: base + designFee + patiAddon,
       badge:
         studioMode === 'single'
-          ? singleSize
+          ? `${singleSize} • ${selectedFrameDesign.shortName}`
           : studioMode === 'collage'
             ? `${activeCollage.name}`
             : `${activeTemplateSpec.name}`,
-      breakdown: designFee > 0 ? `${singleSize} + ₹${designFee} Design` : `${singleSize} Black`,
+      breakdown:
+        designFee > 0 ? `${singleSize} + ₹${designFee} • ${tierSuffix}` : `${singleSize} • ${tierSuffix}`,
     };
-  }, [studioMode, wallSlots, activeGalleryTpl, singleSize, activeCollage, activeTemplateSpec]);
+  }, [
+    studioMode,
+    wallSlots,
+    activeGalleryTpl,
+    singleSize,
+    activeCollage,
+    activeTemplateSpec,
+    selectedFrameDesign,
+  ]);
 
   const galleryLayout = useMemo(
     () => computeGalleryLayout(activeGalleryTpl, wallSlots, wallGapCm),
@@ -885,7 +910,9 @@ export default function FramePreview() {
           const fw = item.w * exportPxPerCm;
           const fh = item.h * exportPxPerCm;
           const border = Math.max(4, Math.round(1.6 * exportPxPerCm));
-          const matPad = withMat ? Math.max(4, Math.round(1.8 * exportPxPerCm)) : 0;
+          const matPad = withMat
+            ? Math.max(4, Math.round(fw * selectedFrameDesign.exportMatRatio))
+            : 0;
 
           ctx.save();
           ctx.shadowColor = `rgba(0, 0, 0, ${0.15 + (shadowStrength / 100) * 0.4})`;
@@ -931,7 +958,9 @@ export default function FramePreview() {
         );
 
         const border = Math.max(8, Math.round(1.6 * exportPxPerCm));
-        const matPad = withMat ? Math.max(6, Math.round(1.6 * exportPxPerCm)) : 0;
+        const matPad = withMat
+          ? Math.max(6, Math.round(groupW * selectedFrameDesign.exportMatRatio))
+          : 0;
 
         ctx.save();
         ctx.translate(cx, cy);
@@ -1153,8 +1182,7 @@ export default function FramePreview() {
       ``,
       `• *Mode*: ${pricingSummary.badge}`,
       `• *Details*: ${pricingSummary.breakdown}`,
-      `• *Frame*: ${BLACK_FRAME_STYLE.name}`,
-      `• *Mat*: ${withMat ? 'Yes' : 'No'}`,
+      `• *Frame Design*: ${selectedFrameDesign.name} (${selectedFrameDesign.tierLabel})`,
     ];
 
     if (studioMode === 'collage' && showCollageCaption && collageCaption.trim()) {
@@ -1178,7 +1206,12 @@ export default function FramePreview() {
   };
 
   const frameBorderPx = Math.max(4, Math.round(1.35 * stageMetrics.pxPerCm));
-  const matBorderPx = withMat ? Math.max(3, Math.round(1.4 * stageMetrics.pxPerCm)) : 0;
+  const matBorderPx =
+    selectedFrameDesign.id === 'white-pati-museum'
+      ? Math.max(5, Math.round(2.3 * stageMetrics.pxPerCm))
+      : selectedFrameDesign.hasWhitePati
+        ? Math.max(3, Math.round(1.5 * stageMetrics.pxPerCm))
+        : 0;
   const innerWidthPx = Math.max(40, stageMetrics.widthPx - (frameBorderPx + matBorderPx) * 2);
   const innerHeightPx = Math.max(40, stageMetrics.heightPx - (frameBorderPx + matBorderPx) * 2);
 
@@ -1430,35 +1463,44 @@ export default function FramePreview() {
                       top: `${fy}px`,
                       width: `${fw}px`,
                       height: `${fh}px`,
-                      padding: `${frameBorderPx}px`,
-                      background: BLACK_FRAME_STYLE.outerBg,
-                      border: `1px solid ${BLACK_FRAME_STYLE.outerBorder}`,
-                      boxShadow: `${BLACK_FRAME_STYLE.innerBevel}, 0px ${Math.round(
+                      boxShadow: `0px ${Math.round(
                         12 * (shadowStrength / 100 + 0.15)
-                      )}px ${Math.round(24 * (shadowStrength / 100 + 0.2))}px -4px rgba(0,0,0,${0.18 + (shadowStrength / 100) * 0.42
-                        })`,
+                      )}px ${Math.round(24 * (shadowStrength / 100 + 0.2))}px -4px rgba(0,0,0,${
+                        0.18 + (shadowStrength / 100) * 0.42
+                      })`,
                     }}
                   >
-                    <div
-                      className="relative w-full h-full overflow-hidden"
-                      style={{
-                        backgroundColor: withMat ? '#FAF7F2' : '#111111',
-                        padding: `${matBorderPx}px`,
-                      }}
-                    >
-                      <div className="relative w-full h-full overflow-hidden bg-neutral-100">
-                        <img
-                          src={item.slot.imageSrc}
-                          alt={item.slot.title}
-                          draggable={false}
-                          className="w-full h-full pointer-events-none select-none"
-                          style={{ objectFit: item.slot.fitMode, objectPosition: 'center' }}
-                        />
-                      </div>
-                    </div>
+                    <FrameAssetMockup
+                      designId={selectedFrameDesign.id}
+                      imageSrc={item.slot.imageSrc}
+                      alt={item.slot.title}
+                      orientation={item.slot.orientation}
+                      showGlassReflection={showGlassSheen}
+                      className="w-full h-full !shadow-none"
+                    />
                   </div>
                 );
               })
+            ) : studioMode === 'single' ? (
+              <div
+                className="relative w-full h-full transition-all duration-150"
+                style={{
+                  boxShadow: `0px ${Math.round(
+                    18 * (shadowStrength / 100 + 0.15)
+                  )}px ${Math.round(36 * (shadowStrength / 100 + 0.2))}px -5px rgba(0,0,0,${
+                    0.2 + (shadowStrength / 100) * 0.42
+                  })`,
+                }}
+              >
+                <FrameAssetMockup
+                  designId={selectedFrameDesign.id}
+                  imageSrc={photoPool[0].imageSrc}
+                  alt={photoPool[0].title}
+                  orientation={effectiveSingleOrientation}
+                  showGlassReflection={showGlassSheen}
+                  className="w-full h-full !shadow-none"
+                />
+              </div>
             ) : (
               <div
                 className="relative w-full h-full rounded-[2px] transition-all duration-150"
@@ -2488,17 +2530,64 @@ export default function FramePreview() {
                     ----------------------------------------------------------- */}
                 {activeSheet === 'frame' && (
                   <div className="space-y-4">
-                    <div className="p-2.5 rounded-xl border border-neutral-900 bg-[#FAF8F5] flex items-center justify-between">
-                      <div className="flex items-center gap-2">
+                    {/* 4 Authentic Frame Designs: Normal (No Pati) vs Premium (White Pati) */}
+                    <div>
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-600">
+                          Frame Style (Normal vs White Pati Premium)
+                        </span>
                         <span
-                          className="w-6 h-6 rounded border border-black/20"
-                          style={{ background: BLACK_FRAME_STYLE.outerBg }}
-                        />
-                        <span className="text-xs font-bold">Classic Black Frame</span>
+                          className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                            selectedFrameDesign.hasWhitePati
+                              ? 'bg-amber-100 text-amber-900 border border-amber-300'
+                              : 'bg-neutral-900 text-white'
+                          }`}
+                        >
+                          {selectedFrameDesign.tierLabel}
+                        </span>
                       </div>
-                      <span className="text-[10px] font-bold bg-neutral-900 text-amber-300 px-2 py-0.5 rounded-full">
-                        Black Only
-                      </span>
+
+                      <div className="grid grid-cols-2 gap-2">
+                        {WALLORA_FRAME_DESIGNS.map((design) => {
+                          const isAct = selectedFrameDesign.id === design.id;
+                          return (
+                            <button
+                              key={design.id}
+                              type="button"
+                              onClick={() => setSelectedFrameDesignId(design.id)}
+                              className={`p-2 rounded-xl border-2 text-left flex items-center gap-2 transition-all ${
+                                isAct
+                                  ? 'border-neutral-900 bg-neutral-900 text-white'
+                                  : 'border-neutral-200 bg-[#FAF8F5] text-neutral-900'
+                              }`}
+                            >
+                              <img
+                                src={design.image}
+                                alt={design.shortName}
+                                className="w-9 h-11 object-contain bg-white rounded border border-black/15 shrink-0"
+                              />
+                              <div className="min-w-0">
+                                <p className="text-[11px] font-bold truncate">{design.shortName}</p>
+                                <p
+                                  className={`text-[10px] font-bold ${
+                                    design.hasWhitePati
+                                      ? isAct
+                                        ? 'text-amber-300'
+                                        : 'text-amber-700'
+                                      : isAct
+                                        ? 'text-emerald-300'
+                                        : 'text-emerald-700'
+                                  }`}
+                                >
+                                  {design.hasWhitePati
+                                    ? `Premium +₹${design.premiumAddon}`
+                                    : 'Normal (+₹0)'}
+                                </p>
+                              </div>
+                            </button>
+                          );
+                        })}
+                      </div>
                     </div>
 
                     <div className="grid grid-cols-2 gap-2">
@@ -2536,7 +2625,7 @@ export default function FramePreview() {
                             <div className="flex justify-between items-center">
                               <span className="text-sm font-black">{opt.label}</span>
                               <span className={`text-sm font-black ${active ? 'text-amber-300' : 'text-emerald-700'}`}>
-                                ₹{opt.basePrice + addon}
+                                ₹{opt.basePrice + addon + selectedFrameDesign.premiumAddon}
                               </span>
                             </div>
                             <p className={`text-[10px] ${active ? 'text-amber-200' : 'text-amber-800'}`}>
@@ -2600,24 +2689,14 @@ export default function FramePreview() {
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-2">
-                      <button
-                        type="button"
-                        onClick={() => setWithMat(!withMat)}
-                        className={`py-2 rounded-xl text-xs font-bold border ${withMat ? 'bg-amber-100 border-amber-300 text-amber-950' : 'bg-[#FAF8F5]'
-                          }`}
-                      >
-                        Mat: {withMat ? 'ON' : 'OFF'}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setShowGlassSheen(!showGlassSheen)}
-                        className={`py-2 rounded-xl text-xs font-bold border ${showGlassSheen ? 'bg-neutral-900 text-white' : 'bg-[#FAF8F5]'
-                          }`}
-                      >
-                        Glass: {showGlassSheen ? 'ON' : 'OFF'}
-                      </button>
-                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setShowGlassSheen(!showGlassSheen)}
+                      className={`w-full py-2 rounded-xl text-xs font-bold border ${showGlassSheen ? 'bg-neutral-900 text-white' : 'bg-[#FAF8F5]'
+                        }`}
+                    >
+                      Glass Reflection: {showGlassSheen ? 'ON' : 'OFF'}
+                    </button>
 
                     <div className="space-y-2">
                       <div className="flex justify-between text-xs font-semibold">

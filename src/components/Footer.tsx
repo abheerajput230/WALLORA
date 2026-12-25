@@ -1,156 +1,157 @@
 import { Link } from 'react-router-dom';
-import { MessageCircle, ShieldCheck, Truck, Package, RotateCcw, Instagram } from 'lucide-react';
-import { CATEGORIES_LIST, STORE_WHATSAPP_NUMBER } from '@/data/products';
-import WalloraLogo, { INSTAGRAM_URL, BRAND_TAGLINE } from '@/components/WalloraLogo';
+import { Instagram, MessageCircle, Mail, MapPin } from 'lucide-react';
+import { STORE_WHATSAPP_NUMBER } from '@/data/products';
+import WalloraLogo, { INSTAGRAM_URL } from '@/components/WalloraLogo';
 
 const Footer = () => {
   return (
-    <footer className="bg-neutral-900 text-neutral-300 border-t border-neutral-800">
-      {/* Trust Badges Bar */}
-      <div className="border-b border-neutral-800 bg-neutral-950/60 py-8">
-        <div className="container mx-auto px-4 lg:px-8">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-center md:text-left">
-            <div className="flex flex-col md:flex-row items-center gap-3">
-              <div className="p-3 bg-neutral-800 rounded-xl text-amber-400">
-                <Truck size={22} />
-              </div>
-              <div>
-                <h4 className="text-sm font-bold text-white">Free Express Shipping</h4>
-                <p className="text-xs text-neutral-400">On all orders above ₹699</p>
-              </div>
-            </div>
-
-            <div className="flex flex-col md:flex-row items-center gap-3">
-              <div className="p-3 bg-neutral-800 rounded-xl text-amber-400">
-                <Package size={22} />
-              </div>
-              <div>
-                <h4 className="text-sm font-bold text-white">Shatterproof Packaging</h4>
-                <p className="text-xs text-neutral-400">Rigid tubes & 5-ply box packing</p>
-              </div>
-            </div>
-
-            <div className="flex flex-col md:flex-row items-center gap-3">
-              <div className="p-3 bg-neutral-800 rounded-xl text-amber-400">
-                <ShieldCheck size={22} />
-              </div>
-              <div>
-                <h4 className="text-sm font-bold text-white">300 GSM Archival Prints</h4>
-                <p className="text-xs text-neutral-400">Non-fade vivid pigment inks</p>
-              </div>
-            </div>
-
-            <div className="flex flex-col md:flex-row items-center gap-3">
-              <div className="p-3 bg-neutral-800 rounded-xl text-emerald-400">
-                <MessageCircle size={22} />
-              </div>
-              <div>
-                <h4 className="text-sm font-bold text-white">WhatsApp Order Support</h4>
-                <p className="text-xs text-neutral-400">Instant enquiry & confirmation</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Main Footer Links */}
+    <footer className="bg-[#2A1810] text-[#E6DDD0] border-t border-[#3F261A]">
       <div className="container mx-auto px-4 lg:px-8 py-16">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10">
-          {/* Brand Column */}
-          <div className="lg:col-span-2">
-            <Link to="/" className="inline-block mb-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10">
+          {/* About WALLORA */}
+          <div className="lg:col-span-4 space-y-4">
+            <Link to="/" className="inline-block">
               <WalloraLogo variant="footer" theme="dark" />
             </Link>
-            <p className="text-sm text-neutral-400 leading-relaxed mb-6 max-w-sm">
-              Your destination for museum-quality curated wall art prints and custom-crafted frames. Transform your home, studio, gaming setup, or office walls into an aesthetic masterpiece.
+            <p className="text-xs sm:text-sm text-[#CFC3B4] leading-relaxed max-w-sm">
+              WALLORA crafts architectural photo frames, made-to-measure bespoke frames, and curated gallery wall collage sets designed to turn everyday walls into curated interior art.
             </p>
-
-            <div className="p-4 rounded-2xl bg-neutral-800/80 border border-neutral-700/60 max-w-sm space-y-3">
-              <div>
-                <p className="text-xs font-semibold text-amber-400 uppercase tracking-widest mb-1">
-                  Connect & Order
-                </p>
-                <p className="text-xs text-neutral-300">
-                  Follow us on Instagram or chat on WhatsApp for custom size enquiries & tracking.
-                </p>
-              </div>
-              <div className="flex flex-wrap items-center gap-2 pt-1">
-                <a
-                  href={INSTAGRAM_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-3.5 py-2 bg-gradient-to-r from-purple-600 via-pink-600 to-amber-600 hover:opacity-90 text-white rounded-lg text-xs font-bold transition-all shadow-sm"
-                >
-                  <Instagram size={14} />
-                  <span>@bywallora</span>
-                </a>
-                <a
-                  href={`https://wa.me/${STORE_WHATSAPP_NUMBER}?text=Hi%20WALLORA!%20I%20have%20an%20order%20enquiry.`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-bold transition-colors shadow-sm"
-                >
-                  <MessageCircle size={14} />
-                  <span>WhatsApp</span>
-                </a>
-              </div>
+            <div className="flex items-center gap-3 pt-2">
+              <a
+                href={INSTAGRAM_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 border border-[#4D3224] hover:border-[#C69749] text-xs font-medium text-[#FAF7F2] transition-colors"
+              >
+                <Instagram size={14} className="text-[#DFB871]" />
+                <span>@bywallora</span>
+              </a>
+              <a
+                href={`https://wa.me/${STORE_WHATSAPP_NUMBER}?text=Hi%20WALLORA!%20I%20have%20an%20enquiry.`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 border border-[#4D3224] hover:border-[#C69749] text-xs font-medium text-[#FAF7F2] transition-colors"
+              >
+                <MessageCircle size={14} className="text-[#DFB871]" />
+                <span>WhatsApp Support</span>
+              </a>
             </div>
           </div>
 
-          {/* 11 Categories */}
-          <div className="lg:col-span-2">
-            <h4 className="text-sm font-bold text-white uppercase tracking-wider mb-4">
-              Explore 11 Categories
+          {/* Shop Categories */}
+          <div className="lg:col-span-3">
+            <h4 className="text-xs font-semibold uppercase tracking-[0.2em] text-[#DFB871] mb-4">
+              Shop Categories
             </h4>
-            <div className="grid grid-cols-2 gap-2 text-xs text-neutral-400">
-              {CATEGORIES_LIST.map(cat => (
-                <Link
-                  key={cat}
-                  to={`/products?category=${encodeURIComponent(cat)}`}
-                  className="hover:text-amber-400 transition-colors py-1"
-                >
-                  {cat}
+            <ul className="space-y-2.5 text-xs text-[#CFC3B4]">
+              <li>
+                <Link to="/shop/a3-frames" className="hover:text-white transition-colors">
+                  A3 Photo Frames
                 </Link>
-              ))}
-            </div>
+              </li>
+              <li>
+                <Link to="/shop/a4-frames" className="hover:text-white transition-colors">
+                  A4 Photo Frames
+                </Link>
+              </li>
+              <li>
+                <Link to="/shop/a5-frames" className="hover:text-white transition-colors">
+                  A5 Photo Frames
+                </Link>
+              </li>
+              <li>
+                <Link to="/shop/custom-frames" className="hover:text-white transition-colors">
+                  Custom Photo Frames
+                </Link>
+              </li>
+              <li>
+                <Link to="/gallery-walls" className="hover:text-white transition-colors">
+                  Gallery Wall Collections
+                </Link>
+              </li>
+              <li>
+                <Link to="/shop/multi-frame-sets" className="hover:text-white transition-colors">
+                  Multi-Frame Sets
+                </Link>
+              </li>
+              <li>
+                <Link to="/shop/individual-frames" className="hover:text-white transition-colors">
+                  Individual Wall Frames
+                </Link>
+              </li>
+            </ul>
           </div>
 
-          {/* Pricing & Transparency */}
-          <div>
-            <h4 className="text-sm font-bold text-white uppercase tracking-wider mb-4">
-              Standard Sizes & Pricing
+          {/* Policies & Care */}
+          <div className="lg:col-span-2">
+            <h4 className="text-xs font-semibold uppercase tracking-[0.2em] text-[#DFB871] mb-4">
+              Customer Care
             </h4>
-            <div className="space-y-2 text-xs text-neutral-300">
-              <div className="flex justify-between py-1 border-b border-neutral-800">
-                <span>A4 (9 × 12 in)</span>
-                <span className="font-semibold text-amber-400">₹30 / ₹349*</span>
-              </div>
-              <div className="flex justify-between py-1 border-b border-neutral-800">
-                <span>A3 (11.7 × 16.5 in)</span>
-                <span className="font-semibold text-amber-400">₹99 / ₹549*</span>
-              </div>
-              <div className="flex justify-between py-1 border-b border-neutral-800">
-                <span>12 × 18 in</span>
-                <span className="font-semibold text-amber-400">₹149 / ₹699*</span>
-              </div>
-              <div className="flex justify-between py-1 border-b border-neutral-800">
-                <span>18 × 24 in</span>
-                <span className="font-semibold text-amber-400">₹299 / ₹1,199*</span>
-              </div>
-              <p className="text-[10px] text-neutral-500 mt-2">
-                *Prices shown as: Unframed Print / Ready-to-hang Framed.
+            <ul className="space-y-2.5 text-xs text-[#CFC3B4]">
+              <li>
+                <Link to="/about" className="hover:text-white transition-colors">
+                  About WALLORA
+                </Link>
+              </li>
+              <li>
+                <Link to="/policy/shipping" className="hover:text-white transition-colors">
+                  Shipping &amp; Delivery
+                </Link>
+              </li>
+              <li>
+                <Link to="/policy/returns" className="hover:text-white transition-colors">
+                  Return &amp; Refund Policy
+                </Link>
+              </li>
+              <li>
+                <Link to="/policy/privacy" className="hover:text-white transition-colors">
+                  Privacy Policy
+                </Link>
+              </li>
+              <li>
+                <Link to="/policy/terms" className="hover:text-white transition-colors">
+                  Terms &amp; Conditions
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          {/* Contact Information */}
+          <div className="lg:col-span-3">
+            <h4 className="text-xs font-semibold uppercase tracking-[0.2em] text-[#DFB871] mb-4">
+              Contact Information
+            </h4>
+            <div className="space-y-3 text-xs text-[#CFC3B4]">
+              <p className="flex items-start gap-2">
+                <MapPin size={14} className="text-[#DFB871] shrink-0 mt-0.5" />
+                <span>WALLORA Framing Atelier, Jaipur &amp; Pan-India Express Delivery</span>
               </p>
+              <p className="flex items-center gap-2">
+                <Mail size={14} className="text-[#DFB871] shrink-0" />
+                <a href="mailto:care@wallora.in" className="hover:text-white transition-colors">
+                  care@wallora.in
+                </a>
+              </p>
+              <p className="flex items-center gap-2">
+                <MessageCircle size={14} className="text-[#DFB871] shrink-0" />
+                <span>+91 82782 24150 (Mon–Sat, 10am–7pm)</span>
+              </p>
+              <Link
+                to="/contact"
+                className="inline-block mt-2 text-[11px] font-semibold uppercase tracking-wider text-[#DFB871] hover:underline"
+              >
+                Send an Enquiry →
+              </Link>
             </div>
           </div>
         </div>
 
-        {/* Bottom Rights */}
-        <div className="border-t border-neutral-800 mt-12 pt-8 flex flex-col md:flex-row items-center justify-between text-xs text-neutral-500 gap-4">
+        <div className="border-t border-[#3F261A] mt-12 pt-7 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-[#9E8F7E]">
           <p>© 2026 WALLORA. Turn Your Walls Into Art. All rights reserved.</p>
-          <div className="flex items-center gap-6">
-            <Link to="/products" className="hover:text-neutral-300">Browse Catalog</Link>
-            <Link to="/custom-frame" className="hover:text-neutral-300">Frame Visualizer</Link>
-            <Link to="/all-posters" className="hover:text-neutral-300">Poster Wall Preview</Link>
+          <div className="flex items-center gap-5">
+            <Link to="/shop" className="hover:text-[#FAF7F2]">Shop</Link>
+            <Link to="/gallery-walls" className="hover:text-[#FAF7F2]">Gallery Walls</Link>
+            <Link to="/account" className="hover:text-[#FAF7F2]">My Account</Link>
           </div>
         </div>
       </div>

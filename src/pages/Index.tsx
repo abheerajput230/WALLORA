@@ -1,517 +1,396 @@
-import { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import { ArrowRight, Sparkles, ShieldCheck, Truck, Package, MessageCircle, Sliders, CheckCircle2 } from 'lucide-react';
+import {
+  ArrowRight,
+  Award,
+  Layers,
+  Maximize,
+  Sliders,
+  Hammer,
+  PackageCheck,
+  Star,
+  Heart,
+} from 'lucide-react';
 import Hero from '@/components/Hero';
-import ProductCard from '@/components/ProductCard';
-import WallSetupCard from '@/components/WallSetupCard';
-import GalleryWallStudio from '@/components/GalleryWallStudio';
-import PosterWallExperience from '@/components/PosterWallExperience';
-import A4BundlePacksSection from '@/components/A4BundlePacksSection';
-import SizesPricingBreakdownMatrix from '@/components/SizesPricingBreakdownMatrix';
-import { products, CATEGORIES_LIST, CATEGORY_DETAILS, SIZES_LIST, SIZE_PRICING, STORE_WHATSAPP_NUMBER } from '@/data/products';
-import { getRawProducts, getRawCategories } from '@/data/rawPosters';
-import { getCuratedWallSetups } from '@/data/wallSetups';
+import CustomFrameSection from '@/components/CustomFrameSection';
+import GalleryLayoutMockup from '@/components/GalleryLayoutMockup';
+import FrameProductCard from '@/components/FrameProductCard';
+import {
+  GALLERY_WALL_COLLECTIONS,
+  getSizeBreakdown,
+} from '@/data/galleryWallCollections';
+import {
+  SHOP_BY_SIZE_CARDS,
+  FRAME_CATALOG,
+  CUSTOMER_REVIEWS,
+} from '@/data/frameCatalog';
+import { useWishlist } from '@/context/WishlistContext';
+
+const WHY_CHOOSE_ITEMS = [
+  {
+    icon: Award,
+    title: 'Premium Frame Quality',
+    desc: 'Kiln-dried solid hardwood and architectural anodized mouldings built to stay warp-free for decades.',
+  },
+  {
+    icon: Layers,
+    title: 'Modern Designs',
+    desc: 'Interior-designer-calibrated profiles in Matte Black, Dark Chocolate, Warm Oak, and Champagne Gold.',
+  },
+  {
+    icon: Maximize,
+    title: 'Multiple Size Options',
+    desc: 'Authoritative Large (Tall), Medium, Baby, Small, A3, A4, and A5 dimensions for every wall scale.',
+  },
+  {
+    icon: Sliders,
+    title: 'Custom Frame Solutions',
+    desc: 'Order made-to-measure frames in cm or inches and preview your own artwork inside before checkout.',
+  },
+  {
+    icon: Hammer,
+    title: 'Easy Wall Mounting',
+    desc: 'Every gallery wall set ships with pre-installed hangers, nails, and an exact paper spacing template.',
+  },
+  {
+    icon: PackageCheck,
+    title: 'Secure Packaging',
+    desc: 'Corner guards, bubble wrap sleeves, and 5-ply corrugated outer boxes ensure damage-free arrival.',
+  },
+];
 
 const Index = () => {
-  const [activeCategory, setActiveCategory] = useState<string>('All');
-  const [itemTypeFilter, setItemTypeFilter] = useState<'all' | 'packs' | 'single'>('all');
-
-  // Load real raw posters combined with catalog products
-  const allCatalogProducts = useMemo(() => {
-    const raw = getRawProducts();
-    return [...raw, ...products];
-  }, []);
-
-  // Dynamically load categories from raw poster folders
-  const dynamicCategories = useMemo(() => {
-    return getRawCategories();
-  }, []);
-
-  // Curated multi-poster wall setup packs (Matching User Screenshots 1, 2, 3, 4)
-  const allCuratedSetups = useMemo(() => {
-    return getCuratedWallSetups();
-  }, []);
-
-  // Filter Wall Setup Packs dynamically by category
-  const displayWallPacks = useMemo(() => {
-    if (activeCategory === 'All') {
-      return allCuratedSetups.slice(0, 4); // Top 4 featured packs on home screen
-    }
-    const sel = activeCategory.toLowerCase().trim();
-    return allCuratedSetups.filter(s => {
-      const packCat = s.category.toLowerCase().trim();
-      return (
-        packCat === sel ||
-        packCat.includes(sel) ||
-        sel.includes(packCat) ||
-        (sel.includes('god') && (packCat.includes('devo') || packCat.includes('spirit'))) ||
-        (sel.includes('marvel') && (packCat.includes('super') || packCat.includes('marvel') || packCat.includes('dc'))) ||
-        (sel.includes('sport') && (packCat.includes('sport') || packCat.includes('football') || packCat.includes('cricket'))) ||
-        (sel.includes('car') && (packCat.includes('car') || packCat.includes('garage') || packCat.includes('auto'))) ||
-        (sel.includes('bike') && packCat.includes('bike')) ||
-        (sel.includes('anime') && packCat.includes('anime')) ||
-        (sel.includes('movie') && (packCat.includes('cinema') || packCat.includes('movie') || packCat.includes('pop')))
-      );
-    });
-  }, [allCuratedSetups, activeCategory]);
-
-  // Dynamic filtered best sellers by active category
-  const displayBestSellers = useMemo(() => {
-    let list = allCatalogProducts;
-    if (activeCategory !== 'All') {
-      const sel = activeCategory.toLowerCase().trim();
-      list = list.filter(p => {
-        const pCat = p.category.toLowerCase().trim();
-        const pSub = (p.subcategory || '').toLowerCase().trim();
-        return (
-          pCat === sel ||
-          pCat.includes(sel) ||
-          sel.includes(pCat) ||
-          pSub === sel ||
-          pSub.includes(sel) ||
-          (sel.includes('god') && (pCat.includes('devo') || pCat.includes('spirit'))) ||
-          (sel.includes('marvel') && (pCat.includes('super') || pCat.includes('marvel') || pCat.includes('dc'))) ||
-          (sel.includes('sport') && (pCat.includes('sport') || pCat.includes('cricket') || pCat.includes('football'))) ||
-          (sel.includes('car') && (pCat.includes('car') || pCat.includes('garage') || pCat.includes('auto'))) ||
-          (sel.includes('bike') && pCat.includes('bike')) ||
-          (sel.includes('anime') && pCat.includes('anime')) ||
-          (sel.includes('movie') && (pCat.includes('cinema') || pCat.includes('movie'))) ||
-          (sel.includes('gym') && (pCat.includes('gym') || pCat.includes('fit'))) ||
-          (sel.includes('india') && (pCat.includes('india') || pCat.includes('desi')))
-        );
-      });
-    }
-    return list.slice(0, 8);
-  }, [allCatalogProducts, activeCategory]);
-
-  // Dynamic categories with real poster preview & real counts for Section 3
-  const categoriesWithPreview = useMemo(() => {
-    return dynamicCategories
-      .filter(c => c !== 'All')
-      .map(cat => {
-        const sel = cat.toLowerCase().trim();
-        const matchingPosters = allCatalogProducts.filter(p => {
-          const pCat = p.category.toLowerCase().trim();
-          const pSub = (p.subcategory || '').toLowerCase().trim();
-          return (
-            pCat === sel ||
-            pCat.includes(sel) ||
-            sel.includes(pCat) ||
-            pSub === sel ||
-            pSub.includes(sel) ||
-            (sel.includes('god') && (pCat.includes('devo') || pCat.includes('spirit'))) ||
-            (sel.includes('marvel') && (pCat.includes('super') || pCat.includes('marvel') || pCat.includes('dc'))) ||
-            (sel.includes('sport') && (pCat.includes('sport') || pCat.includes('cricket') || pCat.includes('football'))) ||
-            (sel.includes('car') && (pCat.includes('car') || pCat.includes('garage') || pCat.includes('auto'))) ||
-            (sel.includes('bike') && pCat.includes('bike')) ||
-            (sel.includes('anime') && pCat.includes('anime')) ||
-            (sel.includes('movie') && (pCat.includes('cinema') || pCat.includes('movie'))) ||
-            (sel.includes('gym') && (pCat.includes('gym') || pCat.includes('fit'))) ||
-            (sel.includes('india') && (pCat.includes('india') || pCat.includes('desi')))
-          );
-        });
-
-        const previewImage =
-          matchingPosters[0]?.image ||
-          CATEGORY_DETAILS[cat]?.image ||
-          'https://images.unsplash.com/photo-1541701494587-cb58502866ab?w=600&auto=format&fit=crop&q=80';
-
-        return {
-          name: cat,
-          count: matchingPosters.length,
-          image: previewImage,
-          tag: CATEGORY_DETAILS[cat]?.tag || 'Collection',
-        };
-      })
-      .filter(c => c.count > 0);
-  }, [dynamicCategories, allCatalogProducts]);
-
-  const newArrivals = allCatalogProducts.filter(p => p.isNew).slice(0, 4);
+  const { isWishlisted, toggleWishlist } = useWishlist();
+  const bestSellers = FRAME_CATALOG.filter((item) => item.isBestSeller).slice(0, 4);
 
   return (
-    <div className="bg-[#FAF8F5]">
-      {/* 1. Hero Section */}
+    <div className="bg-[#FAF7F2] text-[#2A1810]">
+      {/* B. Hero Section */}
       <Hero />
 
-      {/* 2. THE BEDROOM POSTER WALL (Directly on Home Screen) */}
-      <section id="poster-wall" className="py-16 sm:py-20 border-b border-[#E8E2D8] bg-[#F7F2E9]">
+      {/* C. Shop By Frame Size */}
+      <section className="py-20 border-b border-[#E5DCCD]">
         <div className="container mx-auto px-4 lg:px-8">
-          <div className="flex flex-col md:flex-row md:items-end justify-between mb-8">
+          <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
             <div>
-              <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-amber-900 mb-1.5">
-                <Sparkles size={14} className="text-amber-700" />
-                <span>Featured Experience • Zero Frames</span>
-              </div>
-              <h2 className="font-display text-3xl sm:text-4xl font-bold text-neutral-900 tracking-tight">
-                The Living Poster Wall
+              <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#A87B34] block mb-2">
+                Curated Proportions
+              </span>
+              <h2 className="font-display text-3xl sm:text-4xl font-semibold text-[#2A1810] tracking-tight">
+                Shop By Frame Size
               </h2>
-              <p className="text-sm text-neutral-600 mt-1.5 max-w-2xl leading-relaxed">
-                Experience 20 to 30 unframed prints pasted directly on your bedroom wall. Explore different layouts, angles, and room lighting atmospheres (Afternoon Sunlight, Fairy Lights, Bed Headboard, Study Desk).
-              </p>
             </div>
             <Link
-              to="/poster-wall"
-              className="mt-4 md:mt-0 text-sm font-bold text-amber-900 hover:text-amber-700 transition-colors flex items-center gap-1.5 group"
+              to="/shop"
+              className="text-xs font-semibold uppercase tracking-[0.15em] text-[#2A1810] hover:text-[#A87B34] inline-flex items-center gap-1.5 transition-colors"
             >
-              <span>Immersive Fullscreen Studio</span>
-              <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
+              <span>View All Frames</span>
+              <ArrowRight size={14} />
             </Link>
           </div>
 
-          {/* Interactive Live Poster Wall Component */}
-          <div className="shadow-xl rounded-3xl overflow-hidden border border-[#E0D8CB]">
-            <PosterWallExperience initialCount={20} initialVibe="afternoon-sun" showControlsHeader={true} isEmbedded={true} />
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {SHOP_BY_SIZE_CARDS.map((card) => (
+              <div
+                key={card.id}
+                className="group bg-white border border-[#E5DCCD] hover:border-[#C69749] transition-all duration-300 flex flex-col"
+              >
+                <div className="aspect-[4/4] bg-[#F3EDE3] p-7 flex items-center justify-center overflow-hidden">
+                  <div
+                    className="w-4/5 h-4/5 p-2.5 shadow-[10px_14px_24px_rgba(32,18,10,0.22)] transition-transform duration-500 group-hover:scale-[1.04]"
+                    style={{
+                      backgroundColor:
+                        card.frameColor === 'black'
+                          ? '#181818'
+                          : card.frameColor === 'wood'
+                          ? '#8C5E36'
+                          : card.frameColor === 'gold'
+                          ? '#C69749'
+                          : '#F4F1EA',
+                    }}
+                  >
+                    <div className="w-full h-full bg-[#FAF7F2] p-2 overflow-hidden">
+                      <img
+                        src={card.image}
+                        alt={card.title}
+                        loading="lazy"
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
+                  <div>
+                    <h3 className="font-display text-xl font-semibold text-[#2A1810]">
+                      {card.title}
+                    </h3>
+                    <p className="text-xs text-[#6E5E50] mt-1">{card.dimensions}</p>
+                    <p className="text-xs font-semibold text-[#A87B34] mt-2">
+                      Starting from ₹{card.startingPrice}
+                    </p>
+                  </div>
+
+                  <Link
+                    to={card.slug === 'custom-frames' ? '/custom-frames' : `/shop/${card.slug}`}
+                    className="w-full py-2.5 border border-[#2A1810] text-[#2A1810] group-hover:bg-[#2A1810] group-hover:text-[#FAF7F2] text-xs font-semibold uppercase tracking-[0.14em] text-center transition-colors"
+                  >
+                    View Collection
+                  </Link>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* 3. Dynamic Poster Categories Grid (Directly from Raw Poster Folders!) */}
-      <section className="py-20 border-b border-[#E8E2D8]">
+      {/* D. Custom Frames Section */}
+      <CustomFrameSection />
+
+      {/* E. Gallery Wall / Collage Collections (All 12 Signature Layouts) */}
+      <section className="py-20 border-b border-[#E5DCCD]">
         <div className="container mx-auto px-4 lg:px-8">
-          <div className="flex flex-col md:flex-row md:items-end justify-between mb-12">
-            <div>
-              <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-amber-800 mb-2">
-                <Sparkles size={14} />
-                <span>Curated Collections • Dynamic Categories</span>
-              </div>
-              <h2 className="font-display text-3xl sm:text-4xl font-bold text-neutral-900 tracking-tight">
-                Explore {categoriesWithPreview.length} Art Categories
+          <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
+            <div className="max-w-2xl">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#A87B34] block mb-2">
+                Signature Interior Ensembles
+              </span>
+              <h2 className="font-display text-3xl sm:text-4xl font-semibold text-[#2A1810] tracking-tight">
+                Gallery Wall &amp; Collage Collections
               </h2>
-              <p className="text-sm text-neutral-600 mt-1">
-                Every folder you create in raw_posters automatically becomes an official category here.
+              <p className="text-sm text-[#6E5E50] mt-2 leading-relaxed">
+                Twelve thoughtfully proportioned wall arrangements combining Large (Tall), Medium, Baby, and Small WALLORA frames — ready to purchase as complete sets.
               </p>
             </div>
             <Link
-              to="/products"
-              className="mt-4 md:mt-0 text-sm font-semibold text-neutral-900 hover:text-amber-800 transition-colors flex items-center gap-1.5 group"
+              to="/gallery-walls"
+              className="text-xs font-semibold uppercase tracking-[0.15em] text-[#2A1810] hover:text-[#A87B34] inline-flex items-center gap-1.5 transition-colors shrink-0"
             >
-              <span>View All Artworks ({allCatalogProducts.length})</span>
-              <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
+              <span>Browse All 12 Sets</span>
+              <ArrowRight size={14} />
             </Link>
           </div>
 
-          {/* Grid of Dynamic Categories */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
-            {categoriesWithPreview.map((cat, idx) => {
-              return (
-                <motion.div
-                  key={cat.name}
-                  initial={{ opacity: 0, y: 15 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: Math.min(idx * 0.04, 0.3) }}
-                >
-                  <Link
-                    to={`/products?category=${encodeURIComponent(cat.name)}`}
-                    className="group block relative rounded-2xl overflow-hidden aspect-[4/5] bg-neutral-900 shadow-sm hover:shadow-xl transition-all duration-300"
-                  >
-                    <img
-                      src={cat.image}
-                      alt={cat.name}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 opacity-80 group-hover:opacity-90"
-                      loading="lazy"
-                    />
-                    {/* Dark gradient overlay */}
-                    <div className="absolute inset-0 bg-gradient-to-t from-neutral-950 via-neutral-950/40 to-transparent" />
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+            {GALLERY_WALL_COLLECTIONS.map((collection) => {
+              const breakdown = getSizeBreakdown(collection.placements);
+              const wishlisted = isWishlisted(collection.id);
 
-                    {/* Category Label Overlay */}
-                    <div className="absolute bottom-4 inset-x-4">
-                      <span className="text-[10px] font-bold text-amber-400 uppercase tracking-widest block mb-1">
-                        {cat.tag}
-                      </span>
-                      <h3 className="font-display text-lg sm:text-xl font-bold text-white group-hover:text-amber-200 transition-colors">
-                        {cat.name}
-                      </h3>
-                      <div className="flex items-center justify-between mt-2 pt-2 border-t border-white/20 text-xs text-neutral-300">
-                        <span>{cat.count} Posters</span>
-                        <span className="group-hover:translate-x-1 transition-transform text-amber-400">
-                          Explore →
-                        </span>
+              return (
+                <div
+                  key={collection.id}
+                  className="group bg-white border border-[#E5DCCD] hover:border-[#C69749] transition-all duration-300 flex flex-col"
+                >
+                  <div className="relative">
+                    <Link to={`/gallery-walls/${collection.slug}`} className="block">
+                      <GalleryLayoutMockup
+                        collection={collection}
+                        finish="Matte Black"
+                        compact={true}
+                      />
+                    </Link>
+
+                    <button
+                      type="button"
+                      onClick={() =>
+                        toggleWishlist({
+                          id: collection.id,
+                          title: collection.name,
+                          subtitle: `${collection.totalFrames} Frames • ${collection.roomStyle}`,
+                          price: collection.price,
+                          image: collection.previewPhotos[0],
+                          href: `/gallery-walls/${collection.slug}`,
+                          kind: 'gallery-wall',
+                        })
+                      }
+                      aria-label={`Save ${collection.name} to wishlist`}
+                      className={`absolute top-3 right-3 p-2 border transition-colors ${
+                        wishlisted
+                          ? 'bg-[#2A1810] border-[#2A1810] text-[#DFB871]'
+                          : 'bg-white/90 border-[#E5DCCD] text-[#3D2518] hover:border-[#2A1810]'
+                      }`}
+                    >
+                      <Heart size={14} className={wishlisted ? 'fill-current' : ''} />
+                    </button>
+
+                    <span className="absolute top-3 left-3 px-2.5 py-1 bg-[#2A1810] text-[#FAF7F2] text-[10px] font-semibold uppercase tracking-widest">
+                      {collection.totalFrames} Frames
+                    </span>
+                  </div>
+
+                  <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
+                    <div>
+                      <div className="flex items-start justify-between gap-2">
+                        <Link
+                          to={`/gallery-walls/${collection.slug}`}
+                          className="font-display text-xl font-semibold text-[#2A1810] group-hover:text-[#A87B34] transition-colors"
+                        >
+                          {collection.name}
+                        </Link>
+                        <div className="text-right shrink-0">
+                          <span className="text-base font-bold text-[#2A1810]">
+                            ₹{collection.price}
+                          </span>
+                          <span className="text-[11px] text-[#9C8D7E] line-through block">
+                            ₹{collection.originalPrice}
+                          </span>
+                        </div>
+                      </div>
+
+                      <p className="text-xs text-[#6E5E50] mt-1">{collection.roomStyle}</p>
+
+                      {/* Individual frame sizes breakdown */}
+                      <div className="flex flex-wrap gap-1.5 mt-3">
+                        {breakdown.map((b) => (
+                          <span
+                            key={b.tier}
+                            className="px-2 py-0.5 bg-[#F3EDE3] text-[#3D2518] text-[10px] font-medium"
+                          >
+                            {b.count}× {b.spec.name} ({b.spec.outerDimensions})
+                          </span>
+                        ))}
                       </div>
                     </div>
-                  </Link>
-                </motion.div>
+
+                    <Link
+                      to={`/gallery-walls/${collection.slug}`}
+                      className="w-full py-2.5 bg-[#2A1810] hover:bg-[#3F261A] text-[#FAF7F2] text-xs font-semibold uppercase tracking-[0.14em] text-center transition-colors"
+                    >
+                      View Details
+                    </Link>
+                  </div>
+                </div>
               );
             })}
           </div>
         </div>
       </section>
 
-      {/* 4. Best Sellers Gallery with Dynamic Categories (Directly matching User Screenshots!) */}
-      <section className="py-20 border-b border-[#E8E2D8]">
+      {/* F. Best Sellers */}
+      <section className="py-20 bg-[#F3EDE3]/60 border-b border-[#E5DCCD]">
         <div className="container mx-auto px-4 lg:px-8">
-          <div className="flex flex-col md:flex-row md:items-end justify-between mb-8">
+          <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
             <div>
-              <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-amber-800 mb-1.5">
-                <Sparkles size={14} className="text-amber-700" />
-                <span>Customer Favorites • 100% Real Raw Posters</span>
-              </div>
-              <h2 className="font-display text-3xl sm:text-4xl font-bold text-neutral-900 tracking-tight">
-                Best Selling Posters & Wall Setups
+              <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#A87B34] block mb-2">
+                Most Coveted Pieces
+              </span>
+              <h2 className="font-display text-3xl sm:text-4xl font-semibold text-[#2A1810] tracking-tight">
+                Best Sellers
               </h2>
-              <p className="text-sm text-neutral-600 mt-1 max-w-2xl leading-relaxed">
-                Discover viral living room and bedroom setups, complete collage packs, and bestselling individual 300 GSM Archival prints.
-              </p>
             </div>
             <Link
-              to="/products?filter=bestseller"
-              className="mt-4 md:mt-0 text-xs sm:text-sm font-semibold text-neutral-900 hover:text-amber-800 transition-colors flex items-center gap-1"
+              to="/shop"
+              className="text-xs font-semibold uppercase tracking-[0.15em] text-[#2A1810] hover:text-[#A87B34] inline-flex items-center gap-1.5 transition-colors"
             >
-              <span>Explore All in Catalog</span>
-              <ArrowRight size={15} />
+              <span>Shop Full Catalog</span>
+              <ArrowRight size={14} />
             </Link>
           </div>
 
-          {/* DYNAMIC CATEGORY FILTER PILLS BAR (Populated directly from folder names!) */}
-          <div className="mb-8">
-            <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2">
-              {dynamicCategories.map(cat => (
-                <button
-                  key={cat}
-                  type="button"
-                  onClick={() => setActiveCategory(cat)}
-                  className={`py-2 px-4 rounded-xl text-xs font-bold whitespace-nowrap transition-all duration-200 ${activeCategory === cat
-                      ? 'bg-neutral-950 text-white shadow-md scale-[1.02]'
-                      : 'bg-white text-neutral-700 hover:bg-neutral-100 border border-neutral-300/80 shadow-sm'
-                    }`}
-                >
-                  {cat}
-                </button>
-              ))}
-            </div>
-
-            {/* Quick Filter: All | Wall Setup Packs | Single Prints */}
-            <div className="flex flex-wrap items-center justify-between gap-3 mt-4 pt-3 border-t border-[#E8E2D8]/80 text-xs">
-              <div className="flex items-center gap-1.5 flex-wrap">
-                <span className="text-neutral-500 font-medium mr-1 hidden sm:inline">Showing:</span>
-                <button
-                  type="button"
-                  onClick={() => setItemTypeFilter('all')}
-                  className={`px-3 py-1.5 rounded-lg font-bold transition-all ${itemTypeFilter === 'all'
-                      ? 'bg-neutral-900 text-white shadow-sm'
-                      : 'bg-[#F2ECE1] text-neutral-700 hover:bg-neutral-300/60'
-                    }`}
-                >
-                  All Items ({displayWallPacks.length + displayBestSellers.length})
-                </button>
-                {displayWallPacks.length > 0 && (
-                  <button
-                    type="button"
-                    onClick={() => setItemTypeFilter('packs')}
-                    className={`px-3 py-1.5 rounded-lg font-bold transition-all ${itemTypeFilter === 'packs'
-                        ? 'bg-neutral-900 text-white shadow-sm'
-                        : 'bg-[#F2ECE1] text-neutral-700 hover:bg-neutral-300/60'
-                      }`}
-                  >
-                    Wall Setup Packs ({displayWallPacks.length})
-                  </button>
-                )}
-                {displayBestSellers.length > 0 && (
-                  <button
-                    type="button"
-                    onClick={() => setItemTypeFilter('single')}
-                    className={`px-3 py-1.5 rounded-lg font-bold transition-all ${itemTypeFilter === 'single'
-                        ? 'bg-neutral-900 text-white shadow-sm'
-                        : 'bg-[#F2ECE1] text-neutral-700 hover:bg-neutral-300/60'
-                      }`}
-                  >
-                    Single Prints ({displayBestSellers.length})
-                  </button>
-                )}
-              </div>
-
-              <div className="text-xs text-neutral-500 font-medium">
-                Active Category: <span className="font-bold text-neutral-900">{activeCategory}</span>
-              </div>
-            </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {bestSellers.map((item) => (
+              <FrameProductCard key={item.id} item={item} />
+            ))}
           </div>
-
-          {/* 1. CURATED WALL SETUP PACKS (Directly matching User Screenshots 1, 2, 3, 4!) */}
-          {(itemTypeFilter === 'all' || itemTypeFilter === 'packs') && displayWallPacks.length > 0 && (
-            <div className="mb-12">
-              <div className="flex items-center justify-between mb-5">
-                <div className="flex items-center gap-2">
-                  <span className="w-2.5 h-2.5 rounded-full bg-amber-600 animate-pulse" />
-                  <h3 className="font-display text-lg sm:text-xl font-bold text-neutral-900">
-                    {activeCategory === 'All' ? 'Featured Wall Setup Packs' : `${activeCategory} Wall Setups`}
-                  </h3>
-                  <span className="text-xs text-neutral-500 hidden sm:inline">
-                    • Multi-Poster Bedroom Setups (Free Nano Tape Included)
-                  </span>
-                </div>
-                <Link
-                  to="/poster-wall"
-                  className="text-xs font-bold text-amber-900 hover:text-amber-700 flex items-center gap-1 group"
-                >
-                  <span>Build Custom Wall</span>
-                  <ArrowRight size={13} className="group-hover:translate-x-0.5 transition-transform" />
-                </Link>
-              </div>
-
-              {/* Grid of Wall Setup Cards (Matching User Screenshots 1, 2, 3, 4) */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5 sm:gap-6">
-                {displayWallPacks.map(pack => (
-                  <WallSetupCard key={pack.id} pack={pack} />
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* 2. BEST SELLING INDIVIDUAL PRINTS (Matching User Screenshot 4) */}
-          {(itemTypeFilter === 'all' || itemTypeFilter === 'single') && displayBestSellers.length > 0 && (
-            <div>
-              <div className="flex items-center justify-between mb-5">
-                <div className="flex items-center gap-2">
-                  <span className="w-2.5 h-2.5 rounded-full bg-neutral-900" />
-                  <h3 className="font-display text-lg sm:text-xl font-bold text-neutral-900">
-                    {activeCategory === 'All' ? 'Bestselling Single Art Prints' : `${activeCategory} Art Prints`}
-                  </h3>
-                  <span className="text-xs text-neutral-500 hidden sm:inline">
-                    • 300 GSM Archival Velvet Paper
-                  </span>
-                </div>
-                <Link
-                  to={`/products?category=${encodeURIComponent(activeCategory)}`}
-                  className="text-xs font-bold text-neutral-800 hover:text-amber-800 flex items-center gap-1 group"
-                >
-                  <span>View All {activeCategory}</span>
-                  <ArrowRight size={13} className="group-hover:translate-x-0.5 transition-transform" />
-                </Link>
-              </div>
-
-              <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
-                {displayBestSellers.map((product, idx) => (
-                  <ProductCard key={product.id} product={product} index={idx} />
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Empty State Fallback */}
-          {displayWallPacks.length === 0 && displayBestSellers.length === 0 && (
-            <div className="py-16 text-center bg-white rounded-3xl border border-[#E8E2D8] p-8">
-              <Sparkles className="w-10 h-10 text-amber-700 mx-auto mb-3 opacity-60" />
-              <h3 className="font-display text-lg font-bold text-neutral-900">
-                No posters found in &ldquo;{activeCategory}&rdquo;
-              </h3>
-              <p className="text-xs text-neutral-500 mt-1 max-w-md mx-auto">
-                Explore our other categories or browse the full poster collection.
-              </p>
-              <button
-                type="button"
-                onClick={() => setActiveCategory('All')}
-                className="mt-4 px-5 py-2.5 bg-neutral-900 text-white rounded-xl text-xs font-bold hover:bg-neutral-800 transition-colors"
-              >
-                Show All Categories
-              </button>
-            </div>
-          )}
         </div>
       </section>
 
-      {/* 5. Living Room Gallery Studio (Framed Wall Art with Mouldings & Mats) */}
-      <GalleryWallStudio />
-
-      {/* 6. A4 Poster Pack Combinations (Mix & Match 1 to 40 Prints) */}
-      <A4BundlePacksSection />
-
-      {/* 7. Sizes & Framing Breakdown Matrix with Market Price Comparison */}
-      <SizesPricingBreakdownMatrix />
-
-      {/* 8. WhatsApp Order Process in 3 Simple Steps */}
-      <section className="py-20 border-b border-[#E8E2D8]">
+      {/* G. Why Choose WALLORA */}
+      <section className="py-20 border-b border-[#E5DCCD]">
         <div className="container mx-auto px-4 lg:px-8">
           <div className="max-w-2xl mx-auto text-center mb-14">
-            <span className="text-xs font-bold uppercase tracking-widest text-emerald-700 block mb-2">
-              Fast & Hassle-Free
+            <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#A87B34] block mb-2">
+              The WALLORA Standard
             </span>
-            <h2 className="font-display text-3xl sm:text-4xl font-bold text-neutral-900 tracking-tight">
-              Order via WhatsApp in 3 Easy Steps
+            <h2 className="font-display text-3xl sm:text-4xl font-semibold text-[#2A1810] tracking-tight">
+              Why Choose WALLORA
             </h2>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-4xl mx-auto">
-            <div className="p-6 rounded-2xl bg-white border border-[#E8E2D8] text-center">
-              <div className="w-12 h-12 rounded-full bg-amber-100 text-amber-800 font-bold text-lg flex items-center justify-center mx-auto mb-4">
-                1
-              </div>
-              <h3 className="font-display text-lg font-bold text-neutral-900 mb-2">
-                Choose Art & Size
-              </h3>
-              <p className="text-xs text-neutral-500 leading-relaxed">
-                Browse our 11 poster categories. Pick between A4, A3, 12×18, or 18×24 sizes.
-              </p>
-            </div>
-
-            <div className="p-6 rounded-2xl bg-white border border-[#E8E2D8] text-center">
-              <div className="w-12 h-12 rounded-full bg-amber-100 text-amber-800 font-bold text-lg flex items-center justify-center mx-auto mb-4">
-                2
-              </div>
-              <h3 className="font-display text-lg font-bold text-neutral-900 mb-2">
-                Pick Framing Finish
-              </h3>
-              <p className="text-xs text-neutral-500 leading-relaxed">
-                Choose rolled print or premium ready-to-hang frame in Black, Wood, White, or Gold.
-              </p>
-            </div>
-
-            <div className="p-6 rounded-2xl bg-white border border-[#E8E2D8] text-center">
-              <div className="w-12 h-12 rounded-full bg-emerald-100 text-emerald-800 font-bold text-lg flex items-center justify-center mx-auto mb-4">
-                3
-              </div>
-              <h3 className="font-display text-lg font-bold text-neutral-900 mb-2">
-                1-Click WhatsApp Enquiry
-              </h3>
-              <p className="text-xs text-neutral-500 leading-relaxed">
-                Tap the WhatsApp button. Your order manifest auto-fills for instant confirmation & tracking.
-              </p>
-            </div>
-          </div>
-
-          <div className="text-center mt-12">
-            <a
-              href={`https://wa.me/${STORE_WHATSAPP_NUMBER}?text=Hi%20WALLORA!%20I%20want%20to%20order%20custom%20frames%20or%20posters`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-8 py-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-bold shadow-md transition-colors"
-            >
-              <MessageCircle size={18} />
-              <span>Chat with our WhatsApp Store Representative</span>
-            </a>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {WHY_CHOOSE_ITEMS.map((feat) => {
+              const Icon = feat.icon;
+              return (
+                <div
+                  key={feat.title}
+                  className="p-7 bg-white border border-[#E5DCCD] space-y-3"
+                >
+                  <div className="w-10 h-10 bg-[#F3EDE3] text-[#2A1810] flex items-center justify-center">
+                    <Icon size={20} className="text-[#A87B34]" />
+                  </div>
+                  <h3 className="font-display text-lg font-semibold text-[#2A1810]">
+                    {feat.title}
+                  </h3>
+                  <p className="text-xs sm:text-sm text-[#6E5E50] leading-relaxed">
+                    {feat.desc}
+                  </p>
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>
 
-      {/* 8. New Arrivals Showcase */}
-      {newArrivals.length > 0 && (
-        <section className="py-20 border-b border-[#E8E2D8]">
-          <div className="container mx-auto px-4 lg:px-8">
-            <div className="flex items-end justify-between mb-10">
-              <div>
-                <span className="text-xs font-bold uppercase tracking-widest text-amber-800 block mb-1.5">
-                  Just Dropped
-                </span>
-                <h2 className="font-display text-3xl sm:text-4xl font-bold text-neutral-900 tracking-tight">
-                  New Poster Releases
-                </h2>
-              </div>
-              <Link
-                to="/products?filter=new"
-                className="text-xs sm:text-sm font-semibold text-neutral-900 hover:text-amber-800 transition-colors flex items-center gap-1"
-              >
-                View All New <ArrowRight size={15} />
-              </Link>
-            </div>
-
-            <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
-              {newArrivals.map((product, idx) => (
-                <ProductCard key={product.id} product={product} index={idx} />
-              ))}
-            </div>
+      {/* H. Customer Reviews */}
+      <section className="py-20 bg-[#F3EDE3]/50">
+        <div className="container mx-auto px-4 lg:px-8">
+          <div className="max-w-2xl mx-auto text-center mb-14">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#A87B34] block mb-2">
+              Verified Homes
+            </span>
+            <h2 className="font-display text-3xl sm:text-4xl font-semibold text-[#2A1810] tracking-tight">
+              Loved by Interior Enthusiasts
+            </h2>
           </div>
-        </section>
-      )}
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-7">
+            {CUSTOMER_REVIEWS.map((rev) => (
+              <div
+                key={rev.id}
+                className="bg-white border border-[#E5DCCD] flex flex-col justify-between overflow-hidden"
+              >
+                <div className="aspect-[16/10] bg-[#EFE8DC] overflow-hidden">
+                  <img
+                    src={rev.productImage}
+                    alt={rev.productPurchased}
+                    loading="lazy"
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+                <div className="p-6 space-y-4 flex-1 flex flex-col justify-between">
+                  <div>
+                    <div className="flex items-center gap-1 mb-2.5">
+                      {Array.from({ length: rev.rating }).map((_, i) => (
+                        <Star
+                          key={i}
+                          size={13}
+                          className="fill-[#C69749] text-[#C69749]"
+                        />
+                      ))}
+                    </div>
+                    <p className="text-xs sm:text-sm text-[#4A382B] leading-relaxed italic">
+                      &ldquo;{rev.comment}&rdquo;
+                    </p>
+                  </div>
+
+                  <div className="pt-4 border-t border-[#EFE7DA] flex items-center gap-3">
+                    <img
+                      src={rev.avatar}
+                      alt={rev.name}
+                      className="w-9 h-9 rounded-full object-cover border border-[#E5DCCD]"
+                    />
+                    <div>
+                      <p className="text-xs font-semibold text-[#2A1810]">
+                        {rev.name} • {rev.city}
+                      </p>
+                      <p className="text-[11px] text-[#A87B34]">{rev.productPurchased}</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
     </div>
   );
 };

@@ -40,9 +40,10 @@ export interface Product {
 export interface CartItem {
   product: Product;
   quantity: number;
-  selectedSize: PosterSize;
+  selectedSize: PosterSize | string;
   isFramed: boolean;
   selectedFrameColor?: string;
+  customLabel?: string;
   unitPrice: number;
   totalPrice: number;
 }
@@ -669,14 +670,14 @@ export const products: Product[] = [
   },
 ];
 
-// Helper calculations based on the user's explicit pricing table
-export const calculatePrice = (size: PosterSize, isFramed: boolean): number => {
-  const cfg = SIZE_PRICING[size] || SIZE_PRICING['A4'];
+// Helper calculations based on pricing table
+export const calculatePrice = (size: PosterSize | string, isFramed: boolean): number => {
+  const cfg = SIZE_PRICING[size as PosterSize] || SIZE_PRICING['A4'];
   return isFramed ? cfg.framedPrice : cfg.unframedPrice;
 };
 
-export const calculateOriginalPrice = (size: PosterSize, isFramed: boolean): number => {
-  const cfg = SIZE_PRICING[size] || SIZE_PRICING['A4'];
+export const calculateOriginalPrice = (size: PosterSize | string, isFramed: boolean): number => {
+  const cfg = SIZE_PRICING[size as PosterSize] || SIZE_PRICING['A4'];
   return isFramed ? cfg.originalFramedPrice : cfg.originalUnframedPrice;
 };
 
