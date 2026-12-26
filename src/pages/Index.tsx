@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowUpRight, Check } from 'lucide-react';
 import Hero from '@/components/Hero';
 import FrameThemesSection from '@/components/FrameThemesSection';
+import ThreeLayerFrameSection from '@/components/ThreeLayerFrameSection';
 import CustomFrameSection from '@/components/CustomFrameSection';
 import FrameProductCard from '@/components/FrameProductCard';
 import { FRAME_CATALOG, CUSTOMER_REVIEWS } from '@/data/frameCatalog';
@@ -255,6 +256,9 @@ const Index = () => {
 
       {/* Curated Artwork Genres (Gods, Cars, Bikes, Art) */}
       <FrameThemesSection />
+
+      {/* 3-Layer Split Panoramic Triptych Frames */}
+      <ThreeLayerFrameSection />
 
       {/* 7. Wall Collage — Signature Collection */}
       <section className=" py-10  bg-[#F5F3EF] border-b border-[#E9E5DF]">
