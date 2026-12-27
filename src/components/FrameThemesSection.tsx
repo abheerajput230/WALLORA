@@ -9,6 +9,12 @@ import {
   type FrameDesignId,
 } from '@/data/frameDesigns';
 import { useCart } from '@/context/CartContext';
+import {
+  useSignatureRates,
+  getOnlineFramePriceForSpec,
+  type BorderWidthId,
+  type SheetTypeId,
+} from '@/data/offlineRates';
 
 interface ThemeTab {
   id: string;
@@ -27,21 +33,34 @@ const THEME_TABS: ThemeTab[] = [
   { id: 'music', label: 'Music', matchKey: 'Music & Pop Culture' },
 ];
 
-const FRAME_SIZE_BASE: Record<'A4' | 'A3', number> = {
-  A4: 249,
-  A3: 499,
-};
+type GenreSizeKey = '9x13' | '9x11' | '7x9' | '6x8' | '13x19' | 'A3';
+
+const GENRE_SIZE_OPTIONS: { id: GenreSizeKey; label: string; poster: string }[] = [
+  { id: '9x13', label: '9×13"', poster: '8×12" Poster' },
+  { id: '13x19', label: '13×19"', poster: '12×18" Poster' },
+  { id: '9x11', label: '9×11"', poster: '8×10" Poster' },
+  { id: '7x9', label: '7×9"', poster: '6×8" Poster' },
+  { id: '6x8', label: '6×8"', poster: '5×7" Poster' },
+  { id: 'A3', label: 'A3', poster: '12×16.5" Poster' },
+];
 
 export const FrameThemesSection: React.FC = () => {
   const { addItem } = useCart();
+  const { sizeRates, extraRates } = useSignatureRates();
   const [activeThemeId, setActiveThemeId] = useState<string>('gods');
-  const [selectedDesignId, setSelectedDesignId] = useState<FrameDesignId>('white-pati-classic');
-  const [selectedSize, setSelectedSize] = useState<'A4' | 'A3'>('A4');
+  const [selectedDesignId, setSelectedDesignId] = useState<FrameDesignId>('classic-borderless');
+  const [selectedSize, setSelectedSize] = useState<GenreSizeKey>('9x13');
+  const [borderWidth, setBorderWidth] = useState<BorderWidthId>('0.5');
+  const [sheetType, setSheetType] = useState<SheetTypeId>('acrylic');
   const [addedId, setAddedId] = useState<string | null>(null);
 
   const activeTheme = THEME_TABS.find((t) => t.id === activeThemeId) || THEME_TABS[0];
   const selectedDesign = getFrameDesignById(selectedDesignId);
-  const unitPrice = FRAME_SIZE_BASE[selectedSize] + selectedDesign.premiumAddon;
+  const sizeMeta = GENRE_SIZE_OPTIONS.find((s) => s.id === selectedSize) || GENRE_SIZE_OPTIONS[0];
+  const liveOnlinePrice =
+    getOnlineFramePriceForSpec(selectedSize, borderWidth, sheetType, sizeRates, extraRates) ??
+    249;
+  const unitPrice = liveOnlinePrice + selectedDesign.premiumAddon;
 
   const themeArtworks = useMemo(() => {
     const items = getThemedRawPosters(activeTheme.matchKey);
@@ -56,26 +75,28 @@ export const FrameThemesSection: React.FC = () => {
   const handleQuickAdd = (e: React.MouseEvent, artId: string, title: string, imageSrc: string) => {
     e.preventDefault();
     e.stopPropagation();
+    const sheetLabel = sheetType === 'acrylic' ? 'Acrylic Sheet' : 'Clear Glass';
+    const specLabel = `${sizeMeta.label} (${borderWidth}" • ${sheetLabel}) • ${sizeMeta.poster}`;
     addItem(
       {
-        id: `${artId}-${selectedDesign.id}`,
-        title: `${title} (${selectedDesign.shortName})`,
+        id: `${artId}-${selectedDesign.id}-${selectedSize}-${borderWidth}-${sheetType}`,
+        title: `${title} (${sizeMeta.label} • ${borderWidth}" • ${sheetLabel})`,
         slug: artId,
         category: activeTheme.matchKey,
         subcategory: selectedDesign.name,
-        tags: [selectedSize, 'Matte Black', selectedDesign.shortName],
+        tags: [sizeMeta.label, 'Matte Black', `${borderWidth}" Border`, sheetLabel],
         image: imageSrc,
-        description: `${title} framed in ${selectedDesign.name}.`,
-        paperQuality: `300 GSM Archival + ${selectedDesign.shortName}`,
+        description: `${title} in ${sizeMeta.label} frame with ${borderWidth}" border, ${sheetLabel}, and ${sizeMeta.poster}.`,
+        paperQuality: `${sizeMeta.poster} 300 GSM • ${sheetLabel}`,
         rating: 4.9,
         reviews: 92,
       },
-      selectedSize,
+      `${sizeMeta.label} (${borderWidth}" • ${sheetLabel})`,
       true,
       'Matte Black',
       1,
       unitPrice,
-      `${selectedSize} • ${selectedDesign.shortName}`
+      specLabel
     );
     setAddedId(artId);
     setTimeout(() => setAddedId(null), 1800);
@@ -94,25 +115,60 @@ export const FrameThemesSection: React.FC = () => {
             </h2>
           </div>
 
-          {/* Minimal Size & Border Switcher */}
+          {/* Minimal Size, Sheet & Border Switcher */}
           <div className="flex flex-wrap items-center gap-2">
             <div className="inline-flex border border-[#E9E5DF] rounded-[2px]">
-              {(['A4', 'A3'] as const).map((sz) => (
+              {GENRE_SIZE_OPTIONS.map((sz) => (
                 <button
-                  key={sz}
+                  key={sz.id}
                   type="button"
-                  onClick={() => setSelectedSize(sz)}
-                  className={`px-3 py-1.5 text-[11px] font-medium uppercase tracking-wider transition-colors ${
-                    selectedSize === sz
+                  onClick={() => setSelectedSize(sz.id)}
+                  className={`px-2.5 py-1.5 text-[11px] font-medium transition-colors ${
+                    selectedSize === sz.id
                       ? 'bg-[#171717] text-white'
                       : 'text-[#777777] hover:text-[#171717]'
                   }`}
                 >
-                  {sz}
+                  {sz.label}
                 </button>
               ))}
             </div>
 
+            <div className="inline-flex border border-[#E9E5DF] rounded-[2px]">
+              {(['acrylic', 'glass'] as SheetTypeId[]).map((sh) => (
+                <button
+                  key={sh}
+                  type="button"
+                  onClick={() => setSheetType(sh)}
+                  className={`px-2.5 py-1.5 text-[11px] font-medium capitalize transition-colors ${
+                    sheetType === sh
+                      ? 'bg-[#171717] text-white'
+                      : 'text-[#777777] hover:text-[#171717]'
+                  }`}
+                >
+                  {sh === 'acrylic' ? 'Acrylic' : 'Glass'}
+                </button>
+              ))}
+            </div>
+
+            <div className="inline-flex border border-[#E9E5DF] rounded-[2px]">
+              {(['0.5', '0.75'] as BorderWidthId[]).map((bw) => (
+                <button
+                  key={bw}
+                  type="button"
+                  onClick={() => setBorderWidth(bw)}
+                  className={`px-2.5 py-1.5 text-[11px] font-medium transition-colors ${
+                    borderWidth === bw
+                      ? 'bg-[#171717] text-white'
+                      : 'text-[#777777] hover:text-[#171717]'
+                  }`}
+                >
+                  {bw}&quot;
+                </button>
+              ))}
+            </div>
+
+            {/* White Pati Border Selector temporarily hidden
             <div className="inline-flex border border-[#E9E5DF] rounded-[2px]">
               {WALLORA_FRAME_DESIGNS.filter(
                 (d) =>
@@ -141,6 +197,7 @@ export const FrameThemesSection: React.FC = () => {
                 );
               })}
             </div>
+            */}
           </div>
         </div>
 
@@ -214,7 +271,8 @@ export const FrameThemesSection: React.FC = () => {
                     <span className="text-sm font-medium text-[#171717] shrink-0">₹{unitPrice}</span>
                   </div>
                   <p className="text-xs text-[#777777] font-light">
-                    {selectedSize} • {selectedDesign.shortName}
+                    {sizeMeta.label} • {borderWidth}&quot; •{' '}
+                    {sheetType === 'acrylic' ? 'Acrylic' : 'Glass'} • {sizeMeta.poster}
                   </p>
                 </Link>
               </div>

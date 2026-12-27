@@ -1,4 +1,4 @@
-export type PosterSize = 'A4' | 'A3' | '12 × 18' | '18 × 24';
+export type PosterSize = '6 × 8' | '7 × 9' | '9 × 11' | 'A4' | 'A3' | '12 × 18' | '13 × 19' | '18 × 24';
 
 export interface SizeOption {
   label: PosterSize;
@@ -44,14 +44,45 @@ export interface CartItem {
   isFramed: boolean;
   selectedFrameColor?: string;
   customLabel?: string;
+  personalizationDetails?: Record<string, string>;
   unitPrice: number;
   totalPrice: number;
 }
 
 export const SIZE_PRICING: Record<PosterSize, SizeOption> = {
+  '6 × 8': {
+    label: '6 × 8',
+    dimensions: '6 × 8 in Frame • 5 × 7 in (300 GSM)',
+    unframedPrice: 20,
+    framedPrice: 149,
+    originalUnframedPrice: 69,
+    originalFramedPrice: 279,
+    bestFor: 'Desk corners, bedside tables & compact photo shelves',
+    badge: 'Compact Frame',
+  },
+  '7 × 9': {
+    label: '7 × 9',
+    dimensions: '7 × 9 in Frame • 6 × 8 in (300 GSM)',
+    unframedPrice: 25,
+    framedPrice: 179,
+    originalUnframedPrice: 79,
+    originalFramedPrice: 329,
+    bestFor: 'Bookshelves, duo clusters & warm gift frames',
+    badge: 'Classic Midi',
+  },
+  '9 × 11': {
+    label: '9 × 11',
+    dimensions: '9 × 11 in Frame • 8 × 10 in (300 GSM)',
+    unframedPrice: 20,
+    framedPrice: 199,
+    originalUnframedPrice: 89,
+    originalFramedPrice: 399,
+    bestFor: 'Workspace walls, portraits & balanced grids',
+    badge: 'Popular Size',
+  },
   'A4': {
     label: 'A4',
-    dimensions: '9 × 12 in (21 × 29.7 cm)',
+    dimensions: '9 × 13 in Frame • 8 × 12 in (300 GSM)',
     unframedPrice: 30,
     framedPrice: 249,
     originalUnframedPrice: 99,
@@ -77,13 +108,23 @@ export const SIZE_PRICING: Record<PosterSize, SizeOption> = {
     label: '12 × 18',
     dimensions: '12 × 18 in (30.5 × 45.7 cm)',
     unframedPrice: 149,
-    framedPrice: 699,
+    framedPrice: 549,
     originalUnframedPrice: 349,
     originalFramedPrice: 1299,
     competitorPriceUnframed: 299,
     competitorPriceFramed: 999,
     bestFor: 'Gaming dens, living room accent walls & iconic movie prints',
     badge: '★ #1 Best Seller in India',
+  },
+  '13 × 19': {
+    label: '13 × 19',
+    dimensions: '13 × 19 in Frame • 12 × 18 in (300 GSM)',
+    unframedPrice: 149,
+    framedPrice: 649,
+    originalUnframedPrice: 349,
+    originalFramedPrice: 1299,
+    bestFor: 'Large statement frames in Acrylic or Clear Glass',
+    badge: 'Large Frame Edition',
   },
   '18 × 24': {
     label: '18 × 24',
@@ -99,7 +140,7 @@ export const SIZE_PRICING: Record<PosterSize, SizeOption> = {
   },
 };
 
-export const SIZES_LIST: PosterSize[] = ['A4', 'A3', '12 × 18', '18 × 24'];
+export const SIZES_LIST: PosterSize[] = ['6 × 8', '7 × 9', '9 × 11', 'A4', 'A3', '13 × 19', '18 × 24'];
 
 export const FRAME_OPTIONS: FrameOption[] = [
   { label: 'Matte Black', colorCode: '#111111', description: 'Deep satin black synthetic wood moulding' },
@@ -732,36 +773,56 @@ export const generateProductWhatsAppUrl = (
 
 export const generateCartWhatsAppUrl = (
   items: CartItem[],
-  customerInfo?: { name?: string; phone?: string; address?: string; city?: string; pincode?: string }
+  customerInfo?: { name?: string; phone?: string; address?: string; city?: string; pincode?: string },
+  discountInfo?: { code: string; discountAmount: number; discountPercent?: number; orderId?: string }
 ): string => {
   const subtotal = items.reduce((sum, item) => sum + item.totalPrice, 0);
   const shipping = subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : STANDARD_SHIPPING_COST;
-  const grandTotal = subtotal + shipping;
+  const discountAmt = discountInfo?.discountAmount ? Math.max(0, discountInfo.discountAmount) : 0;
+  const grandTotal = Math.max(0, subtotal - discountAmt) + shipping;
 
   const itemsList = items
-    .map(
-      (item, idx) =>
-        `${idx + 1}. *${item.product.title}*\n   Size: ${item.selectedSize} | ${item.isFramed ? `Framed (${item.selectedFrameColor || 'Black'})` : 'Without Frame'}\n   Qty: ${item.quantity} × ₹${item.unitPrice} = ₹${item.totalPrice}`
-    )
+    .map((item, idx) => {
+      const customLines = item.personalizationDetails
+        ? Object.entries(item.personalizationDetails)
+            .filter(([, val]) => Boolean(val))
+            .map(([k, val]) => `   ${k}: ${val}`)
+            .join('\n')
+        : '';
+      return `${idx + 1}. *${item.product.title}*\n   Size: ${item.selectedSize} | ${
+        item.isFramed ? `Framed (${item.selectedFrameColor || 'Black'})` : 'Without Frame'
+      }${customLines ? `\n${customLines}` : ''}\n   Qty: ${item.quantity} × ₹${item.unitPrice} = ₹${
+        item.totalPrice
+      }`;
+    })
     .join('\n\n');
 
   const customerDetails = customerInfo && customerInfo.name
     ? `\n*Customer Delivery Info:*\n• Name: ${customerInfo.name}\n• Phone: ${customerInfo.phone || 'N/A'}\n• Address: ${customerInfo.address || ''}, ${customerInfo.city || ''} - ${customerInfo.pincode || ''}\n`
     : '';
 
+  const discountLine =
+    discountInfo && discountAmt > 0
+      ? `• *Wall Stories Reward (${discountInfo.code}${discountInfo.discountPercent ? ` - ${discountInfo.discountPercent}% OFF` : ''}):* -₹${discountAmt}`
+      : null;
+
   const message = [
     `*WALLORA - Cart Order Enquiry* 🛒✨`,
     `_Turn Your Walls Into Art._`,
+    discountInfo?.orderId ? `• *Order Reference:* ${discountInfo.orderId}` : null,
     `----------------------------------------`,
     itemsList,
     `----------------------------------------`,
     `• *Subtotal:* ₹${subtotal}`,
+    discountLine,
     `• *Shipping:* ${shipping === 0 ? 'FREE Express Delivery 🚚' : `₹${shipping}`}`,
     `• *Grand Total:* ₹${grandTotal}`,
     customerDetails,
     `----------------------------------------`,
     `Hello WALLORA team! I would like to confirm this order. Please share payment / dispatch details. Thank you!`,
-  ].join('\n');
+  ]
+    .filter(Boolean)
+    .join('\n');
 
   return `https://wa.me/${STORE_WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
 };

@@ -158,24 +158,27 @@ export const FrameProductCard: React.FC<FrameProductCardProps> = ({ item }) => {
         </button>
       </Link>
 
-      {/* Clean Minimal Product Metadata */}
-      <Link to={`/frame/${item.id}`} className="pt-3.5 space-y-1">
-        <div className="flex items-baseline justify-between gap-2">
-          <h3 className="text-sm font-medium text-[#171717] group-hover:text-[#B69A78] transition-colors truncate">
+      {/* Clean Consistent Product Metadata */}
+      <Link to={`/frame/${item.id}`} className="pt-3.5 flex-1 flex flex-col justify-between gap-2">
+        <div className="space-y-1">
+          <h3 className="text-sm font-medium text-[#171717] group-hover:text-[#777777] transition-colors line-clamp-2 leading-snug">
             {item.title}
           </h3>
-          <div className="flex items-baseline gap-1.5 shrink-0 text-sm">
-            <span className="font-medium text-[#171717]">₹{item.price}</span>
-            {item.originalPrice > item.price && (
-              <span className="text-xs text-[#777777] line-through font-light">
-                ₹{item.originalPrice}
-              </span>
-            )}
-          </div>
+          <p className="text-xs text-[#777777] font-light">
+            {item.size} Frame • {item.color}
+          </p>
         </div>
-        <p className="text-xs text-[#777777] font-light">
-          {item.size} Frame • {item.color}
-        </p>
+
+        <div className="flex items-baseline gap-2 pt-0.5">
+          <span className="text-base font-semibold text-[#171717] tabular-nums">
+            ₹{item.price}
+          </span>
+          {item.originalPrice > item.price && (
+            <span className="text-xs text-[#777777] line-through font-light tabular-nums">
+              ₹{item.originalPrice}
+            </span>
+          )}
+        </div>
       </Link>
     </div>
   );

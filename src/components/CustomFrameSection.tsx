@@ -270,6 +270,7 @@ export const CustomFrameSection: React.FC = () => {
                 </div>
               </div>
 
+              {/* White Pati / Frame Design Style Selector temporarily hidden
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 {WALLORA_FRAME_DESIGNS.map((design) => {
                   const active = selectedDesign.id === design.id;
@@ -292,6 +293,7 @@ export const CustomFrameSection: React.FC = () => {
                   );
                 })}
               </div>
+              */}
             </div>
 
             {/* Price & CTAs */}

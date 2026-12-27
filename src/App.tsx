@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -27,7 +27,16 @@ import CustomFrame from "@/components/CustomFrame";
 import AllPosters from "@/components/AllPosters";
 import GalleryStudioPage from "@/pages/GalleryStudioPage";
 import PosterWall from "@/pages/PosterWall";
+import CollectionDetailPage from "@/pages/CollectionDetailPage";
+import GiftStudioPage from "@/pages/GiftStudioPage";
+import GiftDetailPage from "@/pages/GiftDetailPage";
+import MakeYourWallPage from "@/pages/MakeYourWallPage";
+import WallStoriesPage from "@/pages/WallStoriesPage";
 import NotFound from "@/pages/NotFound";
+import { PRIVATE_RATES_PATH, PRIVATE_STUDIO_PATH } from "@/utils/adminSecurity";
+
+const AdminRatesPage = lazy(() => import("@/pages/AdminRatesPage"));
+const PricingStudioPage = lazy(() => import("@/pages/PricingStudioPage"));
 
 const queryClient = new QueryClient();
 
@@ -84,6 +93,28 @@ const App = () => (
                   <Route path="/gallery-studio" element={<GalleryStudioPage />} />
                   <Route path="/custom-frame" element={<CustomFrame />} />
                   <Route path="/all-posters" element={<AllPosters />} />
+                  <Route
+                    path={PRIVATE_RATES_PATH}
+                    element={
+                      <Suspense fallback={<div className="min-h-[60vh]" />}>
+                        <AdminRatesPage />
+                      </Suspense>
+                    }
+                  />
+                  <Route
+                    path={PRIVATE_STUDIO_PATH}
+                    element={
+                      <Suspense fallback={<div className="min-h-[60vh]" />}>
+                        <PricingStudioPage />
+                      </Suspense>
+                    }
+                  />
+                  <Route path="/collection/:slug" element={<CollectionDetailPage />} />
+                  <Route path="/gifts" element={<GiftStudioPage />} />
+                  <Route path="/gifts/category/:slug" element={<GiftStudioPage />} />
+                  <Route path="/gift/:slug" element={<GiftDetailPage />} />
+                  <Route path="/make-your-wall" element={<MakeYourWallPage />} />
+                  <Route path="/wall-stories" element={<WallStoriesPage />} />
 
                   {/* 404 */}
                   <Route path="*" element={<NotFound />} />

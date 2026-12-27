@@ -12,6 +12,8 @@ const CartSidebar = () => {
     removeItem,
     updateQuantity,
     subtotal,
+    appliedCoupon,
+    couponDiscount,
     shippingFee,
     finalPrice,
     freeShippingRemaining,
@@ -19,7 +21,17 @@ const CartSidebar = () => {
 
   const handleWhatsAppOrder = () => {
     if (items.length === 0) return;
-    const url = generateCartWhatsAppUrl(items);
+    const url = generateCartWhatsAppUrl(
+      items,
+      undefined,
+      appliedCoupon
+        ? {
+            code: appliedCoupon.code,
+            discountAmount: couponDiscount,
+            discountPercent: appliedCoupon.discountPercent,
+          }
+        : undefined
+    );
     window.open(url, '_blank', 'noopener,noreferrer');
   };
 
@@ -113,9 +125,9 @@ const CartSidebar = () => {
                   </Link>
                 </div>
               ) : (
-                items.map(item => (
+                items.map((item, idx) => (
                   <div
-                    key={`${item.product.id}-${item.selectedSize}-${item.isFramed}-${item.selectedFrameColor}-${item.customLabel || ''}`}
+                    key={`${item.product.id}-${item.selectedSize}-${item.isFramed}-${item.selectedFrameColor}-${item.customLabel || ''}-${idx}`}
                     className="flex gap-3.5 bg-white p-3.5 rounded-lg border border-[#E9E5DF] shadow-sm relative group"
                   >
                     {/* Poster Thumbnail */}
@@ -169,6 +181,17 @@ const CartSidebar = () => {
                             </span>
                           )}
                         </div>
+
+                        {item.personalizationDetails &&
+                          Object.keys(item.personalizationDetails).length > 0 && (
+                            <div className="mt-2 p-2 bg-[#FAF9F6] border border-[#E9E5DF] rounded text-[11px] text-[#555555] space-y-0.5">
+                              {Object.entries(item.personalizationDetails).map(([k, v]) => (
+                                <p key={k} className="truncate">
+                                  <span className="font-medium text-[#171717]">{k}:</span> {v}
+                                </p>
+                              ))}
+                            </div>
+                          )}
                       </div>
 
                       {/* Quantity & Item Total */}
@@ -227,6 +250,12 @@ const CartSidebar = () => {
                     <span>Subtotal</span>
                     <span className="font-semibold text-neutral-900">₹{subtotal}</span>
                   </div>
+                  {appliedCoupon && couponDiscount > 0 && (
+                    <div className="flex justify-between text-emerald-700 font-medium">
+                      <span>Coupon ({appliedCoupon.code})</span>
+                      <span>-₹{couponDiscount}</span>
+                    </div>
+                  )}
                   <div className="flex justify-between text-neutral-600">
                     <span>Estimated Shipping</span>
                     <span>

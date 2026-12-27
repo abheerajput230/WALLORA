@@ -424,8 +424,9 @@ export const ThreeLayerFrameSection: React.FC = () => {
               </div>
             </div>
 
-            {/* Frame Border Style (Normal vs White Pati) + Spacing */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+            {/* Frame Spacing (Border Style with White Pati temporarily hidden) */}
+            <div className="grid grid-cols-1 gap-4 pt-1">
+              {/*
               <div className="space-y-2">
                 <label className="text-[11px] font-medium uppercase tracking-[0.18em] text-[#777777] block">
                   Border Style
@@ -455,6 +456,7 @@ export const ThreeLayerFrameSection: React.FC = () => {
                   </button>
                 </div>
               </div>
+              */}
 
               <div className="space-y-2">
                 <label className="text-[11px] font-medium uppercase tracking-[0.18em] text-[#777777] block">

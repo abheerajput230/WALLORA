@@ -43,7 +43,7 @@ export const GalleryWallStudio = () => {
   // 1. Studio Configuration
   const [activeLayout, setActiveLayout] = useState<WallLayout>('quad-4');
   const [selectedFrameColor, setSelectedFrameColor] = useState<FrameFinishColor>('black');
-  const [withMat, setWithMat] = useState<boolean>(true);
+  const [withMat, setWithMat] = useState<boolean>(false);
   const [wallColor, setWallColor] = useState<string>('#FAFAFA');
   const [furnitureBase, setFurnitureBase] = useState<FurnitureBase>('sofa');
   const [lighting, setLighting] = useState<StudioLighting>('spotlights');
@@ -496,8 +496,9 @@ export const GalleryWallStudio = () => {
             </div>
           </div>
 
-          {/* 4. White Matting (Passe-partout) & Glass Sheen Toggles */}
+          {/* 4. Glass Sheen Toggle (White Matting temporarily hidden) */}
           <div className="flex items-center gap-2">
+            {/*
             <button
               type="button"
               onClick={() => setWithMat(!withMat)}
@@ -509,6 +510,7 @@ export const GalleryWallStudio = () => {
             >
               {withMat ? 'White Matting: ON ✓' : 'White Matting: OFF'}
             </button>
+            */}
 
             <button
               type="button"

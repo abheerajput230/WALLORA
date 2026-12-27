@@ -4,6 +4,7 @@ import { SlidersHorizontal, X, Search } from 'lucide-react';
 import ProductCard from '@/components/ProductCard';
 import { products, CATEGORIES_LIST, SIZES_LIST, PosterSize } from '@/data/products';
 import { getRawProducts, getRawCategories } from '@/data/rawPosters';
+import type { BorderWidthId, SheetTypeId } from '@/data/offlineRates';
 
 const Products = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -17,6 +18,8 @@ const Products = () => {
   const [localSearch, setLocalSearch] = useState<string>(searchQuery || '');
   const [globalFrameColor, setGlobalFrameColor] = useState<'black' | 'wood' | 'white' | 'gold'>('black');
   const [globalSize, setGlobalSize] = useState<PosterSize>('A4');
+  const [borderWidth, setBorderWidth] = useState<BorderWidthId>('0.5');
+  const [sheetType, setSheetType] = useState<SheetTypeId>('acrylic');
   const [withMat, setWithMat] = useState<boolean>(false);
 
   // Keep state synced with URL param changes
@@ -200,8 +203,8 @@ const Products = () => {
             ))}
           </div>
 
-          {/* 4 Sizes */}
-          <div className="inline-flex bg-[#F5F3EF] border border-neutral-200 rounded-lg p-0.5 gap-0.5">
+          {/* Sizes (6×8, 7×9, 9×11, 9×13/A4, A3, 12×18, 18×24) */}
+          <div className="inline-flex flex-wrap bg-[#F5F3EF] border border-neutral-200 rounded-lg p-0.5 gap-0.5">
             {SIZES_LIST.map(sz => (
               <button
                 key={sz}
@@ -213,12 +216,45 @@ const Products = () => {
                     : 'text-neutral-700 hover:bg-white'
                 }`}
               >
-                {sz}
+                {sz === 'A4' ? '9×13"' : sz}
               </button>
             ))}
           </div>
 
-          {/* Passe-Partout Mat Pill */}
+          {/* Border Width (0.5" vs 0.75") & Front Sheet (Acrylic vs Glass) */}
+          <div className="flex items-center gap-1.5 flex-wrap">
+            <div className="inline-flex bg-[#F5F3EF] border border-neutral-200 rounded-lg p-0.5 gap-0.5">
+              {(['0.5', '0.75'] as BorderWidthId[]).map(bw => (
+                <button
+                  key={bw}
+                  type="button"
+                  onClick={() => setBorderWidth(bw)}
+                  className={`px-2 py-1 rounded-md text-[11px] font-bold transition-colors ${
+                    borderWidth === bw ? 'bg-neutral-900 text-white' : 'text-neutral-700 hover:bg-white'
+                  }`}
+                >
+                  {bw}&quot;
+                </button>
+              ))}
+            </div>
+
+            <div className="inline-flex bg-[#F5F3EF] border border-neutral-200 rounded-lg p-0.5 gap-0.5">
+              {(['acrylic', 'glass'] as SheetTypeId[]).map(sh => (
+                <button
+                  key={sh}
+                  type="button"
+                  onClick={() => setSheetType(sh)}
+                  className={`px-2 py-1 rounded-md text-[11px] font-bold transition-colors ${
+                    sheetType === sh ? 'bg-neutral-900 text-white' : 'text-neutral-700 hover:bg-white'
+                  }`}
+                >
+                  {sh === 'acrylic' ? 'Acrylic' : 'Glass'}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Passe-Partout Mat Pill temporarily hidden
           <button
             type="button"
             onClick={() => setWithMat(!withMat)}
@@ -230,6 +266,7 @@ const Products = () => {
           >
             Mat {withMat ? 'ON +₹100' : '+₹100'}
           </button>
+          */}
         </div>
 
         {/* Clean 1-Row Category Pills (Zero Duplicates) */}
@@ -384,6 +421,8 @@ const Products = () => {
                 frameColor={globalFrameColor}
                 withMat={withMat}
                 size={globalSize}
+                borderWidth={borderWidth}
+                sheetType={sheetType}
               />
             ))}
           </div>

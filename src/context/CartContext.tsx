@@ -7,6 +7,8 @@ import {
   FREE_SHIPPING_THRESHOLD,
   STANDARD_SHIPPING_COST,
 } from '@/data/products';
+import type { WallStoryCoupon } from '@/types/wallStories';
+import { validateWallStoryCoupon } from '@/utils/wallStoriesStore';
 
 interface CartContextType {
   items: CartItem[];
@@ -19,7 +21,8 @@ interface CartContextType {
     frameColor?: string,
     quantity?: number,
     customUnitPrice?: number,
-    customLabel?: string
+    customLabel?: string,
+    personalizationDetails?: Record<string, string>
   ) => void;
   removeItem: (productId: string, size: PosterSize | string, isFramed: boolean, frameColor?: string) => void;
   updateQuantity: (
@@ -30,6 +33,10 @@ interface CartContextType {
     frameColor?: string
   ) => void;
   clearCart: () => void;
+  appliedCoupon: WallStoryCoupon | null;
+  couponDiscount: number;
+  applyCoupon: (code: string) => { ok: boolean; error?: string; discountAmount?: number };
+  removeCoupon: () => void;
   totalItems: number;
   subtotal: number;
   shippingFee: number;
@@ -40,6 +47,7 @@ interface CartContextType {
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
 const CART_STORAGE_KEY = 'wallora_cart_v1';
+const APPLIED_COUPON_STORAGE_KEY = 'wallora_applied_coupon_code_v1';
 
 export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [items, setItems] = useState<CartItem[]>(() => {
@@ -51,7 +59,24 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   });
 
+  const [appliedCouponCode, setAppliedCouponCode] = useState<string>(() => {
+    try {
+      return localStorage.getItem(APPLIED_COUPON_STORAGE_KEY) || '';
+    } catch {
+      return '';
+    }
+  });
+
   const [isOpen, setIsOpen] = useState(false);
+
+  useEffect(() => {
+    try {
+      if (appliedCouponCode) localStorage.setItem(APPLIED_COUPON_STORAGE_KEY, appliedCouponCode);
+      else localStorage.removeItem(APPLIED_COUPON_STORAGE_KEY);
+    } catch {
+      // Ignore storage errors
+    }
+  }, [appliedCouponCode]);
 
   useEffect(() => {
     try {
@@ -69,12 +94,15 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       frameColor: string = 'Matte Black',
       quantity: number = 1,
       customUnitPrice?: number,
-      customLabel?: string
+      customLabel?: string,
+      personalizationDetails?: Record<string, string>
     ) => {
       const unitPrice =
         typeof customUnitPrice === 'number' && customUnitPrice > 0
           ? customUnitPrice
           : calculatePrice(size, isFramed);
+
+      const personalSig = personalizationDetails ? JSON.stringify(personalizationDetails) : '';
 
       setItems(prev => {
         const existingIdx = prev.findIndex(
@@ -83,7 +111,8 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
             i.selectedSize === size &&
             i.isFramed === isFramed &&
             (!isFramed || i.selectedFrameColor === frameColor) &&
-            (i.customLabel || '') === (customLabel || '')
+            (i.customLabel || '') === (customLabel || '') &&
+            (i.personalizationDetails ? JSON.stringify(i.personalizationDetails) : '') === personalSig
         );
 
         if (existingIdx > -1) {
@@ -104,6 +133,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
           isFramed,
           selectedFrameColor: isFramed ? frameColor : undefined,
           customLabel,
+          personalizationDetails,
           unitPrice,
           totalPrice: unitPrice * quantity,
         };
@@ -168,13 +198,37 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const clearCart = useCallback(() => {
     setItems([]);
+    setAppliedCouponCode('');
   }, []);
 
   const totalItems = items.reduce((sum, item) => sum + item.quantity, 0);
   const subtotal = items.reduce((sum, item) => sum + item.totalPrice, 0);
   const shippingFee = subtotal === 0 ? 0 : subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : STANDARD_SHIPPING_COST;
-  const finalPrice = subtotal + shippingFee;
+
+  const couponCheck = appliedCouponCode
+    ? validateWallStoryCoupon(appliedCouponCode, subtotal)
+    : { valid: false, discountAmount: 0 };
+
+  const appliedCoupon = couponCheck.valid && couponCheck.coupon ? couponCheck.coupon : null;
+  const couponDiscount = couponCheck.valid ? couponCheck.discountAmount : 0;
+  const finalPrice = Math.max(0, subtotal - couponDiscount) + shippingFee;
   const freeShippingRemaining = Math.max(0, FREE_SHIPPING_THRESHOLD - subtotal);
+
+  const applyCoupon = useCallback(
+    (code: string) => {
+      const check = validateWallStoryCoupon(code, subtotal);
+      if (!check.valid || !check.coupon) {
+        return { ok: false, error: check.error || 'Invalid coupon code.' };
+      }
+      setAppliedCouponCode(check.coupon.code);
+      return { ok: true, discountAmount: check.discountAmount };
+    },
+    [subtotal]
+  );
+
+  const removeCoupon = useCallback(() => {
+    setAppliedCouponCode('');
+  }, []);
 
   return (
     <CartContext.Provider
@@ -186,6 +240,10 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         removeItem,
         updateQuantity,
         clearCart,
+        appliedCoupon,
+        couponDiscount,
+        applyCoupon,
+        removeCoupon,
         totalItems,
         subtotal,
         shippingFee,

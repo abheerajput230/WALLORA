@@ -277,6 +277,7 @@ const FrameProductDetail = () => {
             </div>
 
             {/* Frame Style / Border */}
+            {/* Frame Style / White Pati Selector temporarily hidden
             <div className="space-y-3">
               <div className="flex items-center justify-between text-xs">
                 <span className="uppercase tracking-[0.18em] text-[#777777] font-medium">
@@ -316,6 +317,7 @@ const FrameProductDetail = () => {
                 })}
               </div>
             </div>
+            */}
 
             {/* Finish Swatches */}
             <div className="space-y-3">

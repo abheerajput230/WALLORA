@@ -1,13 +1,28 @@
 import { useState } from 'react';
 import { useCart } from '@/context/CartContext';
 import { motion } from 'framer-motion';
-import { Check, MessageCircle, ArrowLeft, ShieldCheck, Truck } from 'lucide-react';
+import { Check, MessageCircle, ArrowLeft, Truck, Tag, X, Camera } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { generateCartWhatsAppUrl, FREE_SHIPPING_THRESHOLD } from '@/data/products';
+import { generateCartWhatsAppUrl } from '@/data/products';
+import { markCouponRedeemed, recordCompletedOrder } from '@/utils/wallStoriesStore';
 
 const Checkout = () => {
-  const { items, subtotal, shippingFee, finalPrice, clearCart } = useCart();
+  const {
+    items,
+    subtotal,
+    shippingFee,
+    finalPrice,
+    clearCart,
+    appliedCoupon,
+    couponDiscount,
+    applyCoupon,
+    removeCoupon,
+  } = useCart();
   const [step, setStep] = useState<'form' | 'success'>('form');
+  const [lastOrderId, setLastOrderId] = useState<string>('');
+  const [lastOrderTotal, setLastOrderTotal] = useState<number>(0);
+  const [couponInput, setCouponInput] = useState('');
+  const [couponError, setCouponError] = useState('');
   const [paymentMethod, setPaymentMethod] = useState('whatsapp');
   const [form, setForm] = useState({
     name: '',
@@ -19,11 +34,61 @@ const Checkout = () => {
     state: '',
   });
 
+  const handleApplyCoupon = () => {
+    setCouponError('');
+    const res = applyCoupon(couponInput);
+    if (!res.ok) {
+      setCouponError(res.error || 'Unable to apply coupon.');
+    } else {
+      setCouponInput('');
+    }
+  };
+
+  const finalizeOrderRecord = (mode: string) => {
+    const itemsSummary = items
+      .map((i) => `${i.product.title} (${i.selectedSize} × ${i.quantity})`)
+      .join(', ');
+
+    const record = recordCompletedOrder({
+      customerName: form.name.trim() || 'WALLORA Customer',
+      phone: form.phone.trim(),
+      email: form.email.trim(),
+      subtotal,
+      discountAmount: couponDiscount,
+      couponCode: appliedCoupon?.code,
+      shippingFee,
+      finalTotal: finalPrice,
+      paymentMethod: mode,
+      itemsSummary,
+      status: 'completed',
+    });
+
+    if (appliedCoupon) {
+      markCouponRedeemed(appliedCoupon.code, record.orderId);
+    }
+
+    setLastOrderId(record.orderId);
+    setLastOrderTotal(finalPrice);
+    return record.orderId;
+  };
+
   const handleWhatsAppCheckout = (e: React.FormEvent) => {
     e.preventDefault();
     if (items.length === 0) return;
 
-    const url = generateCartWhatsAppUrl(items, form);
+    const orderId = finalizeOrderRecord('whatsapp');
+    const url = generateCartWhatsAppUrl(
+      items,
+      form,
+      appliedCoupon
+        ? {
+            code: appliedCoupon.code,
+            discountAmount: couponDiscount,
+            discountPercent: appliedCoupon.discountPercent,
+            orderId,
+          }
+        : { code: '', discountAmount: 0, orderId }
+    );
     window.open(url, '_blank', 'noopener,noreferrer');
     setStep('success');
     clearCart();
@@ -31,27 +96,54 @@ const Checkout = () => {
 
   const handleStandardSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (items.length === 0) return;
+    finalizeOrderRecord('cod');
     setStep('success');
     clearCart();
   };
 
   if (step === 'success') {
     return (
-      <div className="pt-24 pb-24 min-h-[75vh] flex items-center justify-center bg-[#F5F3EF] px-4">
+      <div className="pt-20 pb-24 min-h-[75vh] flex items-center justify-center bg-[#F5F3EF] px-4">
         <motion.div
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
-          className="text-center max-w-md mx-auto p-8 rounded-3xl bg-white border border-[#E9E5DF] shadow-lg"
+          className="text-center max-w-lg mx-auto p-8 rounded-2xl bg-white border border-[#E9E5DF] shadow-lg space-y-5"
         >
-          <div className="w-16 h-16 bg-emerald-100 rounded-full flex items-center justify-center mx-auto mb-5 text-emerald-700">
+          <div className="w-16 h-16 bg-emerald-100 rounded-full flex items-center justify-center mx-auto text-emerald-700">
             <Check size={32} />
           </div>
-          <h1 className="font-display text-3xl font-bold text-neutral-900 mb-2">
-            Order Received!
-          </h1>
-          <p className="text-xs sm:text-sm text-neutral-600 mb-6 leading-relaxed">
-            Thank you for choosing <strong>WALLORA</strong>. We have received your order enquiry and our packaging team is preparing your prints. You will receive tracking details via SMS/WhatsApp within 24 hours.
+          <div>
+            <h1 className="font-display text-3xl font-bold text-neutral-900 mb-1">
+              Order Confirmed!
+            </h1>
+            {lastOrderId && (
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#B69A78]">
+                Order ID: {lastOrderId} • Total Paid/Due: ₹{lastOrderTotal}
+              </p>
+            )}
+          </div>
+          <p className="text-xs sm:text-sm text-neutral-600 leading-relaxed">
+            Thank you for choosing <strong>WALLORA</strong>. We have recorded your order and our packaging team is preparing your frames. Save your Order ID above to claim your photo review reward after mounting!
           </p>
+
+          <div className="bg-[#F5F3EF] border border-[#E9E5DF] rounded-xl p-4 text-left space-y-2">
+            <p className="text-[11px] uppercase tracking-[0.16em] font-semibold text-[#171717] flex items-center gap-1.5">
+              <Camera className="w-3.5 h-3.5 text-[#B69A78]" />
+              WALLORA WALL STORIES – Share Your Wall, Earn Rewards
+            </p>
+            <p className="text-xs text-[#555555]">
+              Once your frames arrive, mount them and share a photo review with Order ID{' '}
+              <strong>{lastOrderId}</strong> to unlock <strong>5%–10% OFF</strong> your next purchase!
+            </p>
+            <Link
+              to={`/wall-stories?order=${encodeURIComponent(lastOrderId)}`}
+              className="inline-flex text-xs font-semibold text-[#171717] underline underline-offset-4 hover:text-[#B69A78]"
+            >
+              Visit Wall Stories & Rewards →
+            </Link>
+          </div>
+
           <Link
             to="/"
             className="inline-flex px-8 py-3.5 bg-neutral-900 text-white font-semibold rounded-xl text-xs hover:bg-neutral-800 transition-colors"
@@ -293,11 +385,70 @@ const Checkout = () => {
               ))}
             </div>
 
+            {/* Wall Stories Reward Coupon */}
+            <div className="pt-4 border-t border-[#E9E5DF] space-y-2.5">
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-semibold text-neutral-800 flex items-center gap-1.5">
+                  <Tag size={13} className="text-[#B69A78]" />
+                  Wall Stories Reward Coupon
+                </span>
+                <Link to="/wall-stories" className="text-[11px] text-[#777777] underline hover:text-[#171717]">
+                  Earn 5–10% OFF
+                </Link>
+              </div>
+
+              {appliedCoupon ? (
+                <div className="flex items-center justify-between bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2 text-xs">
+                  <div>
+                    <p className="font-semibold text-emerald-900">
+                      {appliedCoupon.code} ({appliedCoupon.discountPercent}% OFF)
+                    </p>
+                    <p className="text-[11px] text-emerald-700">
+                      Saving ₹{couponDiscount} on this order
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={removeCoupon}
+                    className="p-1 text-emerald-700 hover:text-rose-600"
+                    aria-label="Remove coupon"
+                  >
+                    <X size={14} />
+                  </button>
+                </div>
+              ) : (
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={couponInput}
+                    onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
+                    placeholder="Enter reward code (e.g. WALL-...)"
+                    className="flex-1 px-3 py-2 text-xs rounded-lg border border-neutral-300 bg-[#F5F3EF] text-neutral-900 uppercase focus:outline-none focus:ring-1 focus:ring-neutral-900"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleApplyCoupon}
+                    className="px-4 py-2 bg-neutral-900 text-white text-xs font-semibold rounded-lg hover:bg-neutral-800 transition-colors"
+                  >
+                    Apply
+                  </button>
+                </div>
+              )}
+
+              {couponError && <p className="text-[11px] text-rose-600 font-medium">{couponError}</p>}
+            </div>
+
             <div className="pt-4 border-t border-[#E9E5DF] space-y-2 text-xs">
               <div className="flex justify-between text-neutral-600">
                 <span>Subtotal</span>
                 <span className="font-semibold text-neutral-900">₹{subtotal}</span>
               </div>
+              {appliedCoupon && couponDiscount > 0 && (
+                <div className="flex justify-between text-emerald-700 font-medium">
+                  <span>Reward Discount ({appliedCoupon.discountPercent}% OFF)</span>
+                  <span>-₹{couponDiscount}</span>
+                </div>
+              )}
               <div className="flex justify-between text-neutral-600">
                 <span>Shipping</span>
                 <span>

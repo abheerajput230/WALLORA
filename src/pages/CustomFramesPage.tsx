@@ -1,4 +1,5 @@
 import CustomFrameSection from '@/components/CustomFrameSection';
+import SignatureFrameAndAdminSection from '@/components/SignatureFrameAndAdminSection';
 import { Link } from 'react-router-dom';
 import { ShieldCheck, Sparkles, ArrowRight } from 'lucide-react';
 import { WALLORA_FRAME_SPECS } from '@/data/galleryWallCollections';
@@ -25,6 +26,7 @@ const CustomFramesPage = () => {
         </div>
       </div>
 
+      <SignatureFrameAndAdminSection publicOnly />
       <CustomFrameSection />
 
       {/* Standard WALLORA Dimensions Reference */}

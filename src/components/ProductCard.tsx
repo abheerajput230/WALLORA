@@ -9,13 +9,23 @@ import {
   calculatePrice,
   calculateOriginalPrice,
 } from '@/data/products';
+import {
+  useSignatureRates,
+  getOnlineFramePriceForSpec,
+  type BorderWidthId,
+  type SheetTypeId,
+} from '@/data/offlineRates';
 import { useCart } from '@/context/CartContext';
 import RealisticFrame from '@/components/RealisticFrame';
 
 const CARD_SIZE_SCALE: Record<PosterSize, { widthClass: string; aspect: string }> = {
-  'A4': { widthClass: 'w-[76%]', aspect: 'aspect-[21/30]' },
+  '6 × 8': { widthClass: 'w-[62%]', aspect: 'aspect-[6/8]' },
+  '7 × 9': { widthClass: 'w-[68%]', aspect: 'aspect-[7/9]' },
+  '9 × 11': { widthClass: 'w-[74%]', aspect: 'aspect-[9/11]' },
+  'A4': { widthClass: 'w-[78%]', aspect: 'aspect-[9/13]' },
   'A3': { widthClass: 'w-[84%]', aspect: 'aspect-[30/42]' },
   '12 × 18': { widthClass: 'w-[90%]', aspect: 'aspect-[2/3]' },
+  '13 × 19': { widthClass: 'w-[92%]', aspect: 'aspect-[13/19]' },
   '18 × 24': { widthClass: 'w-[98%]', aspect: 'aspect-[3/4]' },
 };
 
@@ -26,6 +36,8 @@ export interface ProductCardProps {
   frameColor?: 'black' | 'wood' | 'white' | 'gold';
   withMat?: boolean;
   size?: PosterSize;
+  borderWidth?: BorderWidthId;
+  sheetType?: SheetTypeId;
 }
 
 const ProductCard = ({
@@ -35,8 +47,11 @@ const ProductCard = ({
   frameColor = 'black',
   withMat = false,
   size = 'A4',
+  borderWidth = '0.5',
+  sheetType = 'glass',
 }: ProductCardProps) => {
   const { addItem } = useCart();
+  const { sizeRates, extraRates } = useSignatureRates();
   const [liked, setLiked] = useState(false);
   const [localFrameColor, setLocalFrameColor] = useState<'black' | 'wood' | 'white' | 'gold'>(frameColor);
   const [addedToast, setAddedToast] = useState(false);
@@ -61,11 +76,23 @@ const ProductCard = ({
     }
   };
 
-  const framedUnitPrice = calculatePrice(size, true, withMat);
+  const dynamicBasePrice = getOnlineFramePriceForSpec(
+    size,
+    borderWidth,
+    sheetType,
+    sizeRates,
+    extraRates
+  );
+  const framedUnitPrice =
+    dynamicBasePrice !== null
+      ? dynamicBasePrice + (withMat ? 100 : 0)
+      : calculatePrice(size, true, withMat);
   const framedOriginalPrice = calculateOriginalPrice(size, true, withMat);
   const sizeScale = CARD_SIZE_SCALE[size] || CARD_SIZE_SCALE['A4'];
   const detailParams = new URLSearchParams();
   if (size !== 'A4') detailParams.set('size', size);
+  if (framed && borderWidth !== '0.5') detailParams.set('border', borderWidth);
+  if (framed && sheetType !== 'glass') detailParams.set('sheet', sheetType);
   if (framed && withMat) detailParams.set('mat', '1');
   const detailQuery = detailParams.toString();
   const detailUrl = `/product/${product.id}${detailQuery ? `?${detailQuery}` : ''}`;
@@ -75,14 +102,15 @@ const ProductCard = ({
     e.stopPropagation();
 
     if (framed) {
+      const sheetTxt = sheetType === 'acrylic' ? 'Acrylic Sheet' : 'Clear Glass';
       addItem(
         product,
-        size,
+        size === 'A4' ? '9 × 13"' : size,
         true,
         getFrameName(localFrameColor),
         1,
         framedUnitPrice,
-        withMat ? `${size} + Passe-Partout Mat (+₹100)` : undefined
+        `${borderWidth}" Border • ${sheetTxt}${withMat ? ' + Mat' : ''}`
       );
     } else {
       addItem(product, size, false, undefined, 1);
@@ -257,7 +285,8 @@ const ProductCard = ({
       <div className="p-3 sm:p-3.5 flex items-center justify-between gap-2 bg-white">
         <Link to={detailUrl} className="min-w-0 flex-1">
           <p className="text-[10px] font-bold text-neutral-900 uppercase tracking-wider truncate">
-            {product.category} • {size}
+            {size === 'A4' ? '9×13"' : size} • {borderWidth}&quot; •{' '}
+            {sheetType === 'acrylic' ? 'Acrylic' : 'Glass'}
           </p>
           <div className="flex items-baseline gap-1.5 mt-0.5">
             <span className="text-base font-bold text-neutral-900">

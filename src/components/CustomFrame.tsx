@@ -2530,7 +2530,7 @@ export default function FramePreview() {
                     ----------------------------------------------------------- */}
                 {activeSheet === 'frame' && (
                   <div className="space-y-4">
-                    {/* 4 Authentic Frame Designs: Normal (No Pati) vs Premium (White Pati) */}
+                    {/* 4 Authentic Frame Designs: Normal (No Pati) vs Premium (White Pati) temporarily hidden
                     <div>
                       <div className="flex items-center justify-between mb-2">
                         <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-600">
@@ -2589,6 +2589,7 @@ export default function FramePreview() {
                         })}
                       </div>
                     </div>
+                    */}
 
                     <div className="grid grid-cols-2 gap-2">
                       {SIZE_LIST.map((sz) => {

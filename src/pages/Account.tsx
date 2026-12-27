@@ -92,6 +92,23 @@ const Account = () => {
 
             <div className="bg-[#F5F3EF] border border-[#E9E5DF] p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
+                <h2 className="font-display text-xl font-medium">
+                  WALLORA WALL STORIES – Share Your Wall, Earn Rewards
+                </h2>
+                <p className="text-sm text-[#777777] mt-1">
+                  Post a photo of your installed WALLORA frames to unlock 5%–10% OFF your next purchase.
+                </p>
+              </div>
+              <Link
+                to="/wall-stories"
+                className="inline-flex items-center gap-2 bg-[#171717] text-[#FFFFFF] px-5 py-2.5 text-sm font-medium shrink-0 hover:bg-black transition-colors"
+              >
+                Share &amp; Earn <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
+
+            <div className="bg-[#F5F3EF] border border-[#E9E5DF] p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
                 <h2 className="font-display text-xl font-medium">Continue Curating Your Space</h2>
                 <p className="text-sm text-[#777777] mt-1">
                   Explore our 12 gallery wall collections or configure individual A3, A4, and A5

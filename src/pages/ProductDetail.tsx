@@ -33,14 +33,24 @@ import { getRawProducts } from '@/data/rawPosters';
 import { useCart } from '@/context/CartContext';
 import ProductCard from '@/components/ProductCard';
 import RealisticFrame from '@/components/RealisticFrame';
+import {
+  useSignatureRates,
+  getOnlineFramePriceForSpec,
+  type BorderWidthId,
+  type SheetTypeId,
+} from '@/data/offlineRates';
 
 const SIZE_PREVIEW_SCALE: Record<
   PosterSize,
   { widthPct: number; aspectClass: string; rulerLabel: string }
 > = {
-  'A4': { widthPct: 54, aspectClass: 'aspect-[21/30]', rulerLabel: 'A4 • 21 × 29.7 cm' },
+  '6 × 8': { widthPct: 44, aspectClass: 'aspect-[6/8]', rulerLabel: '6 × 8 in • Poster 5 × 7 in' },
+  '7 × 9': { widthPct: 49, aspectClass: 'aspect-[7/9]', rulerLabel: '7 × 9 in • Poster 6 × 8 in' },
+  '9 × 11': { widthPct: 53, aspectClass: 'aspect-[9/11]', rulerLabel: '9 × 11 in • Poster 8 × 10 in' },
+  'A4': { widthPct: 56, aspectClass: 'aspect-[9/13]', rulerLabel: '9 × 13 in • Poster 8 × 12 in' },
   'A3': { widthPct: 70, aspectClass: 'aspect-[30/42]', rulerLabel: 'A3 • 29.7 × 42 cm' },
   '12 × 18': { widthPct: 80, aspectClass: 'aspect-[2/3]', rulerLabel: '12 × 18 in • 30.5 × 45.7 cm' },
+  '13 × 19': { widthPct: 84, aspectClass: 'aspect-[13/19]', rulerLabel: '13 × 19 in Frame • Poster 12 × 18 in' },
   '18 × 24': { widthPct: 96, aspectClass: 'aspect-[3/4]', rulerLabel: '18 × 24 in • 45.7 × 61 cm' },
 };
 
@@ -61,15 +71,25 @@ const ProductDetail = () => {
   }, [allCatalogProducts, id]);
 
   const { addItem } = useCart();
+  const { sizeRates, extraRates } = useSignatureRates();
 
   const initialSizeParam = searchParams.get('size') as PosterSize | null;
+  const initialBorderParam = searchParams.get('border') as BorderWidthId | null;
+  const initialSheetParam = searchParams.get('sheet') as SheetTypeId | null;
   const validInitialSize: PosterSize =
     initialSizeParam && SIZES_LIST.includes(initialSizeParam) ? initialSizeParam : 'A4';
 
   const [selectedSize, setSelectedSize] = useState<PosterSize>(validInitialSize);
   const [isFramed, setIsFramed] = useState<boolean>(
-    searchParams.get('mat') === '1' || Boolean(initialSizeParam)
+    searchParams.get('mat') === '1' || Boolean(initialSizeParam) || Boolean(initialSheetParam)
   );
+  const [borderWidth, setBorderWidth] = useState<BorderWidthId>(
+    initialBorderParam === '0.75' ? '0.75' : '0.5'
+  );
+  const [sheetType, setSheetType] = useState<SheetTypeId>(
+    initialSheetParam === 'acrylic' ? 'acrylic' : 'glass'
+  );
+  const [withPosterInFrame, setWithPosterInFrame] = useState<boolean>(true);
   const [withMat, setWithMat] = useState<boolean>(searchParams.get('mat') === '1');
   const [selectedFrameColor, setSelectedFrameColor] = useState<string>('Matte Black');
   const [quantity, setQuantity] = useState<number>(1);
@@ -97,8 +117,20 @@ const ProductDetail = () => {
     );
   }
 
-  // Dynamic price calculation
-  const unitPrice = calculatePrice(selectedSize, isFramed, withMat);
+  // Dynamic price calculation synced with Admin Online/Acrylic/Border rates
+  const dynamicFramedBase = getOnlineFramePriceForSpec(
+    selectedSize,
+    borderWidth,
+    sheetType,
+    sizeRates,
+    extraRates,
+    withPosterInFrame
+  );
+  const framedRate =
+    dynamicFramedBase !== null
+      ? dynamicFramedBase + (withMat ? PASSE_PARTOUT_MAT_EXTRA : 0)
+      : calculatePrice(selectedSize, true, withMat);
+  const unitPrice = isFramed ? framedRate : calculatePrice(selectedSize, false, false);
   const originalUnitPrice = calculateOriginalPrice(selectedSize, isFramed, withMat);
   const totalPrice = unitPrice * quantity;
   const discountPercent = Math.round(((originalUnitPrice - unitPrice) / originalUnitPrice) * 100);
@@ -108,15 +140,21 @@ const ProductDetail = () => {
     .filter(p => p.id !== product.id && (p.category === product.category || p.subcategory === product.subcategory))
     .slice(0, 4);
 
+  const specDesc = isFramed
+    ? `${borderWidth}" Border • ${sheetType === 'acrylic' ? 'Acrylic Sheet' : 'Clear Glass'} • ${
+        withPosterInFrame ? 'With 300 GSM Poster' : 'Frame Only (Without Poster)'
+      }${withMat ? ' + Mat' : ''}`
+    : undefined;
+
   const handleAddToCart = () => {
     addItem(
       product,
-      selectedSize,
+      selectedSize === 'A4' ? '9 × 13"' : selectedSize,
       isFramed,
       selectedFrameColor,
       quantity,
       unitPrice,
-      isFramed && withMat ? 'Passe-Partout Mat (+₹100)' : undefined
+      specDesc
     );
     setAddedToast(true);
     setTimeout(() => setAddedToast(false), 2500);
@@ -125,12 +163,12 @@ const ProductDetail = () => {
   const handleBuyNow = () => {
     addItem(
       product,
-      selectedSize,
+      selectedSize === 'A4' ? '9 × 13"' : selectedSize,
       isFramed,
       selectedFrameColor,
       quantity,
       unitPrice,
-      isFramed && withMat ? 'Passe-Partout Mat (+₹100)' : undefined
+      specDesc
     );
     navigate('/checkout');
   };
@@ -337,7 +375,18 @@ const ProductDetail = () => {
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                 {SIZES_LIST.map(size => {
-                  const sizePrice = calculatePrice(size, isFramed, withMat);
+                  const szFramedPrice =
+                    getOnlineFramePriceForSpec(
+                      size,
+                      borderWidth,
+                      sheetType,
+                      sizeRates,
+                      extraRates,
+                      withPosterInFrame
+                    ) ?? calculatePrice(size, true, withMat);
+                  const sizePrice = isFramed
+                    ? szFramedPrice + (withMat ? PASSE_PARTOUT_MAT_EXTRA : 0)
+                    : calculatePrice(size, false, false);
                   const isSelected = selectedSize === size;
                   return (
                     <button
@@ -350,7 +399,9 @@ const ProductDetail = () => {
                           : 'border-[#E5E5E5] bg-white text-neutral-800 hover:border-neutral-400'
                       }`}
                     >
-                      <div className="font-bold text-sm">{size}</div>
+                      <div className="font-bold text-sm">
+                        {size === 'A4' ? '9 × 13" (A4)' : size}
+                      </div>
                       <div
                         className={`text-xs mt-1 font-semibold ${
                           isSelected ? 'text-white' : 'text-neutral-900'
@@ -414,7 +465,7 @@ const ProductDetail = () => {
                       With Premium Frame
                     </span>
                     <span className="text-sm font-bold text-neutral-900">
-                      ₹{SIZE_PRICING[selectedSize].framedPrice + (withMat ? PASSE_PARTOUT_MAT_EXTRA : 0)}
+                      ₹{framedRate}
                     </span>
                   </div>
                   <p className="text-xs text-neutral-500 leading-snug">
@@ -471,6 +522,76 @@ const ProductDetail = () => {
                   })}
                 </div>
 
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+                  <div>
+                    <label className="text-[11px] font-bold uppercase tracking-wider text-neutral-700 block mb-1.5">
+                      Border Moulding Width
+                    </label>
+                    <div className="grid grid-cols-2 gap-2">
+                      {(['0.5', '0.75'] as BorderWidthId[]).map((bw) => (
+                        <button
+                          key={bw}
+                          type="button"
+                          onClick={() => setBorderWidth(bw)}
+                          className={`py-2 px-3 rounded-xl border text-xs font-bold transition-all ${
+                            borderWidth === bw
+                              ? 'border-neutral-900 bg-neutral-900 text-white'
+                              : 'border-[#E5E5E5] bg-white text-neutral-800 hover:border-neutral-300'
+                          }`}
+                        >
+                          {bw} inch Border
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="text-[11px] font-bold uppercase tracking-wider text-neutral-700 block mb-1.5">
+                      Front Sheet Type
+                    </label>
+                    <div className="grid grid-cols-2 gap-2">
+                      {(['acrylic', 'glass'] as SheetTypeId[]).map((sh) => (
+                        <button
+                          key={sh}
+                          type="button"
+                          onClick={() => setSheetType(sh)}
+                          className={`py-2 px-3 rounded-xl border text-xs font-bold transition-all ${
+                            sheetType === sh
+                              ? 'border-neutral-900 bg-neutral-900 text-white'
+                              : 'border-[#E5E5E5] bg-white text-neutral-800 hover:border-neutral-300'
+                          }`}
+                        >
+                          {sh === 'acrylic' ? 'Acrylic Sheet' : 'Clear Glass'}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                {/* With Poster vs Frame Only Toggle */}
+                <div className="pt-1">
+                  <div className="grid grid-cols-2 gap-2">
+                    {[
+                      { val: true, label: 'With 300 GSM Poster' },
+                      { val: false, label: 'Without Poster (Frame Only)' },
+                    ].map((opt) => (
+                      <button
+                        key={String(opt.val)}
+                        type="button"
+                        onClick={() => setWithPosterInFrame(opt.val)}
+                        className={`py-2 px-3 rounded-xl border text-xs font-bold transition-all ${
+                          withPosterInFrame === opt.val
+                            ? 'border-neutral-900 bg-neutral-900 text-white'
+                            : 'border-[#E5E5E5] bg-white text-neutral-800 hover:border-neutral-300'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Passe-Partout White Mat Border temporarily hidden
                 <button
                   type="button"
                   onClick={() => setWithMat(!withMat)}
@@ -485,6 +606,7 @@ const ProductDetail = () => {
                     {withMat ? `ON (+₹${PASSE_PARTOUT_MAT_EXTRA})` : `OFF (+₹${PASSE_PARTOUT_MAT_EXTRA})`}
                   </span>
                 </button>
+                */}
               </motion.div>
             )}
 
