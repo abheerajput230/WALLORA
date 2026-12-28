@@ -82,11 +82,11 @@ const Checkout = () => {
       form,
       appliedCoupon
         ? {
-            code: appliedCoupon.code,
-            discountAmount: couponDiscount,
-            discountPercent: appliedCoupon.discountPercent,
-            orderId,
-          }
+          code: appliedCoupon.code,
+          discountAmount: couponDiscount,
+          discountPercent: appliedCoupon.discountPercent,
+          orderId,
+        }
         : { code: '', discountAmount: 0, orderId }
     );
     window.open(url, '_blank', 'noopener,noreferrer');
@@ -283,11 +283,10 @@ const Checkout = () => {
 
               <div className="space-y-3">
                 <label
-                  className={`flex items-start gap-3 p-4 rounded-xl border cursor-pointer transition-all ${
-                    paymentMethod === 'whatsapp'
+                  className={`flex items-start gap-3 p-4 rounded-xl border cursor-pointer transition-all ${paymentMethod === 'whatsapp'
                       ? 'border-emerald-600 bg-emerald-50/50 ring-1 ring-emerald-600'
                       : 'border-[#E9E5DF] hover:bg-neutral-50'
-                  }`}
+                    }`}
                 >
                   <input
                     type="radio"
@@ -309,11 +308,10 @@ const Checkout = () => {
                 </label>
 
                 <label
-                  className={`flex items-start gap-3 p-4 rounded-xl border cursor-pointer transition-all ${
-                    paymentMethod === 'cod'
+                  className={`flex items-start gap-3 p-4 rounded-xl border cursor-pointer transition-all ${paymentMethod === 'cod'
                       ? 'border-neutral-900 bg-neutral-50 ring-1 ring-neutral-900'
                       : 'border-[#E9E5DF] hover:bg-neutral-50'
-                  }`}
+                    }`}
                 >
                   <input
                     type="radio"
@@ -338,11 +336,10 @@ const Checkout = () => {
             {/* Submit Button */}
             <button
               type="submit"
-              className={`w-full py-4 rounded-xl text-sm font-bold flex items-center justify-center gap-2 shadow-md transition-all ${
-                paymentMethod === 'whatsapp'
+              className={`w-full py-4 rounded-xl text-sm font-bold flex items-center justify-center gap-2 shadow-md transition-all ${paymentMethod === 'whatsapp'
                   ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
                   : 'bg-neutral-900 hover:bg-neutral-800 text-white'
-              }`}
+                }`}
             >
               {paymentMethod === 'whatsapp' ? (
                 <>
@@ -386,7 +383,7 @@ const Checkout = () => {
             </div>
 
             {/* Wall Stories Reward Coupon */}
-            <div className="pt-4 border-t border-[#E9E5DF] space-y-2.5">
+            {/* <div className="pt-4 border-t border-[#E9E5DF] space-y-2.5">
               <div className="flex items-center justify-between text-xs">
                 <span className="font-semibold text-neutral-800 flex items-center gap-1.5">
                   <Tag size={13} className="text-[#B69A78]" />
@@ -436,7 +433,7 @@ const Checkout = () => {
               )}
 
               {couponError && <p className="text-[11px] text-rose-600 font-medium">{couponError}</p>}
-            </div>
+            </div> */}
 
             <div className="pt-4 border-t border-[#E9E5DF] space-y-2 text-xs">
               <div className="flex justify-between text-neutral-600">

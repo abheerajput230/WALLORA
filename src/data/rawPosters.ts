@@ -153,22 +153,29 @@ export const getRawPosters = (): RawPoster[] => {
     // Normalize slashes
     const normalized = path.replace(/\\/g, '/');
 
-    // Extract relative subpath inside /Gods/ or /raw_posters/
-    const isGodsFolder = normalized.includes('/assets/Gods/');
-    const marker = isGodsFolder ? '/assets/Gods/' : '/raw_posters/';
-    const markerIdx = normalized.lastIndexOf(marker);
-    const relative = markerIdx !== -1 ? normalized.slice(markerIdx + marker.length) : normalized;
+    // Extract folder & filename cleanly from /raw_posters/... or /assets/<Folder>/...
+    let folderName = '';
+    let filenameWithExt = '';
 
-    const segments = relative.split('/');
-    const filenameWithExt = segments.pop() || '';
-    const folderName = isGodsFolder
-      ? 'gods'
-      : segments.length > 0
-        ? segments[0].trim()
-        : '';
+    if (normalized.includes('/raw_posters/')) {
+      const markerIdx = normalized.lastIndexOf('/raw_posters/');
+      const relative = normalized.slice(markerIdx + '/raw_posters/'.length);
+      const segments = relative.split('/');
+      filenameWithExt = segments.pop() || '';
+      folderName = segments.length > 0 ? segments[0].trim() : '';
+    } else {
+      const assetMatch = normalized.match(/\/assets\/([^/]+)\/(.+)$/);
+      if (assetMatch) {
+        folderName = assetMatch[1].trim();
+        const subSegments = assetMatch[2].split('/');
+        filenameWithExt = subSegments.pop() || '';
+      } else {
+        filenameWithExt = normalized.split('/').pop() || '';
+      }
+    }
 
     // Prevent duplicate entries if caught by multiple patterns
-    const uniqueId = `raw-${isGodsFolder ? 'gods-' : folderName ? `${folderName}-` : ''}${filenameWithExt}`;
+    const uniqueId = `raw-${folderName ? `${folderName.toLowerCase()}-` : ''}${filenameWithExt}`;
     if (seenIds.has(uniqueId)) continue;
     seenIds.add(uniqueId);
 
@@ -302,7 +309,7 @@ export const getRawProducts = () => {
     subcategory: rp.folder ? rp.folder.charAt(0).toUpperCase() + rp.folder.slice(1) : 'Art Print',
     tags: ['Raw Poster', rp.category, '300 GSM', 'Archival', rp.folder],
     image: rp.imageSrc,
-    description: `High-definition 300 GSM Archival Velvet Paper Poster: ${rp.title}. Printed with non-fade pigment inks and razor-sharp detailing. Available in A4, A3, 12×18, and 18×24 sizes (Framed or Unframed).`,
+    description: `High-definition 300 GSM Archival Velvet Print sized for 9 × 13" Frame — Poster: A4 (8 × 12 in): ${rp.title}. Printed with non-fade pigment inks. Currently available exclusively for A4 (9 × 13") frames.`,
     paperQuality: '300 GSM Heavyweight Archival Velvet Paper',
     rating: 4.8 + ((i % 3) * 0.1),
     reviews: 65 + (i % 80),

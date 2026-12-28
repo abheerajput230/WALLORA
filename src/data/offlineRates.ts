@@ -41,41 +41,10 @@ export interface OfflineExtraRateRow {
 
 export const DEFAULT_FRAME_SIZE_RATES: FrameSizeRateEntry[] = [
   {
-    id: '9x13',
-    frameSize: '9 × 13 inch',
-    shortLabel: '9×13"',
-    posterSize: '8 × 12 inch',
-    paperSpec: '300 GSM',
-    aspectClass: 'aspect-[9/13]',
-    aspectRatio: '9 / 13',
-    comparePrice: 449,
-    posterAddon: 30,
-    borders: {
-      '0.5': {
-        onlineGlass: 249,
-        onlineAcrylic: 199,
-        offlineGlass: 200,
-        offlineAcrylic: 179,
-        bulkQty: 10,
-        bulkOfflineGlass: 175,
-        bulkOfflineAcrylic: 155,
-      },
-      '0.75': {
-        onlineGlass: 289,
-        onlineAcrylic: 249,
-        offlineGlass: 229,
-        offlineAcrylic: 199,
-        bulkQty: 10,
-        bulkOfflineGlass: 199,
-        bulkOfflineAcrylic: 175,
-      },
-    },
-  },
-  {
     id: '13x19',
     frameSize: '13 × 19 inch',
     shortLabel: '13×19"',
-    posterSize: '12 × 18 inch',
+    posterSize: 'A3 (12 × 18 inch)',
     paperSpec: '300 GSM',
     aspectClass: 'aspect-[13/19]',
     aspectRatio: '13 / 19',
@@ -99,6 +68,37 @@ export const DEFAULT_FRAME_SIZE_RATES: FrameSizeRateEntry[] = [
         bulkQty: 10,
         bulkOfflineGlass: 549,
         bulkOfflineAcrylic: 489,
+      },
+    },
+  },
+  {
+    id: '9x13',
+    frameSize: '9 × 13 inch',
+    shortLabel: '9×13"',
+    posterSize: 'A4 (8 × 12 inch)',
+    paperSpec: '300 GSM',
+    aspectClass: 'aspect-[9/13]',
+    aspectRatio: '9 / 13',
+    comparePrice: 449,
+    posterAddon: 30,
+    borders: {
+      '0.5': {
+        onlineGlass: 249,
+        onlineAcrylic: 199,
+        offlineGlass: 200,
+        offlineAcrylic: 179,
+        bulkQty: 10,
+        bulkOfflineGlass: 175,
+        bulkOfflineAcrylic: 155,
+      },
+      '0.75': {
+        onlineGlass: 289,
+        onlineAcrylic: 249,
+        offlineGlass: 229,
+        offlineAcrylic: 199,
+        bulkQty: 10,
+        bulkOfflineGlass: 199,
+        bulkOfflineAcrylic: 175,
       },
     },
   },
@@ -199,9 +199,19 @@ export const DEFAULT_FRAME_SIZE_RATES: FrameSizeRateEntry[] = [
 
 export const DEFAULT_EXTRA_OFFLINE_RATES: OfflineExtraRateRow[] = [
   {
+    id: 'off-poster-a3',
+    name: 'A3 (12 × 18 in) Single Poster Only',
+    spec: '300 GSM Unframed Print (Fits 13×19" Frame)',
+    onlineGlass: 149,
+    onlineAcrylic: 149,
+    offlineGlass: 99,
+    offlineAcrylic: 99,
+    bulkMinQty: 10,
+  },
+  {
     id: 'off-poster-8x12',
-    name: '8×12" Single Poster Only',
-    spec: '300 GSM Unframed Archival Print',
+    name: 'A4 (8 × 12 in) Single Poster Only',
+    spec: '300 GSM Unframed Print (Fits 9×13" Frame)',
     onlineGlass: 30,
     onlineAcrylic: 30,
     offlineGlass: 20,
@@ -209,39 +219,29 @@ export const DEFAULT_EXTRA_OFFLINE_RATES: OfflineExtraRateRow[] = [
     bulkMinQty: 25,
   },
   {
-    id: 'off-a3-frame',
-    name: 'A3 Frame (12 × 16.5") + Poster',
-    spec: '300 GSM Print Included',
-    onlineGlass: 549,
-    onlineAcrylic: 449,
-    offlineGlass: 379,
-    offlineAcrylic: 329,
-    bulkMinQty: 10,
+    id: 'off-3layer-13x19',
+    name: '3-Layer Triptych Set (3× 13×19")',
+    spec: '3 Frames (13×19") • Poster: A3 (12 × 18 in each)',
+    onlineGlass: 1699,
+    onlineAcrylic: 1399,
+    offlineGlass: 1299,
+    offlineAcrylic: 1099,
+    bulkMinQty: 5,
   },
   {
     id: 'off-3layer-9x13',
     name: '3-Layer Triptych Set (3× 9×13")',
-    spec: '3 Matched Frames + Panoramic Split',
+    spec: '3 Frames (9×13") • Poster: A4 (8 × 12 in each)',
     onlineGlass: 749,
     onlineAcrylic: 599,
     offlineGlass: 549,
     offlineAcrylic: 479,
     bulkMinQty: 5,
   },
-  {
-    id: 'off-3layer-a3',
-    name: '3-Layer Triptych Set (3× A3)',
-    spec: '3 Large Frames + Panoramic Split',
-    onlineGlass: 1399,
-    onlineAcrylic: 1149,
-    offlineGlass: 999,
-    offlineAcrylic: 849,
-    bulkMinQty: 5,
-  },
 ];
 
-const STORAGE_SIZE_RATES_KEY = 'wallora_admin_size_rates_v5';
-const STORAGE_EXTRA_RATES_KEY = 'wallora_admin_extra_rates_v3';
+const STORAGE_SIZE_RATES_KEY = 'wallora_admin_size_rates_v6';
+const STORAGE_EXTRA_RATES_KEY = 'wallora_admin_extra_rates_v4';
 const STORAGE_PASS_HASH_KEY = 'wallora_admin_pass_hash_v1';
 const DEFAULT_ADMIN_PASS_HASH = '59b8f44e';
 const RATES_UPDATED_EVENT = 'wallora-rates-updated';

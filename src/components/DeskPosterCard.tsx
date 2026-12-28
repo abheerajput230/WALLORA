@@ -9,19 +9,19 @@ interface DeskPosterCardProps {
   index?: number;
 }
 
-export type DeskSize = 'A5' | 'A4' | 'A3' | '13×19';
+export type DeskSize = '5×7 in' | '8×10 in' | 'A4 (8×12 in)' | 'A3 (12×18 in)';
 
-// Quick price table for the desk poster card
+// Quick price table for unframed posters (with inch dimensions in brackets)
 const DESK_SIZE_PRICES: Record<DeskSize, { price: number; original: number; standardSize: PosterSize }> = {
-  'A5': { price: 20, original: 40, standardSize: 'A4' },
-  'A4': { price: 30, original: 99, standardSize: 'A4' },
-  'A3': { price: 99, original: 249, standardSize: 'A3' },
-  '13×19': { price: 149, original: 349, standardSize: '12 × 18' },
+  '5×7 in': { price: 20, original: 69, standardSize: '6 × 8' },
+  '8×10 in': { price: 20, original: 89, standardSize: '9 × 11' },
+  'A4 (8×12 in)': { price: 30, original: 99, standardSize: '9 × 13' },
+  'A3 (12×18 in)': { price: 149, original: 349, standardSize: '13 × 19' },
 };
 
 export const DeskPosterCard = ({ product, index = 0 }: DeskPosterCardProps) => {
   const { addItem } = useCart();
-  const [selectedDeskSize, setSelectedDeskSize] = useState<DeskSize>('A4');
+  const [selectedDeskSize, setSelectedDeskSize] = useState<DeskSize>('A4 (8×12 in)');
   const [liked, setLiked] = useState<boolean>(false);
   const [addedToast, setAddedToast] = useState<boolean>(false);
 
@@ -134,13 +134,13 @@ export const DeskPosterCard = ({ product, index = 0 }: DeskPosterCardProps) => {
             </span>
           </div>
 
-          {/* In-Card Size Selector Pills: [A5] [A4] [A3] [13×19] */}
-          <div className="grid grid-cols-4 gap-1 mb-2">
-            {(['A5', 'A4', 'A3', '13×19'] as DeskSize[]).map(sz => (
+          {/* In-Card Poster Size Selector Pills */}
+          <div className="grid grid-cols-2 gap-1 mb-2">
+            {(['5×7 in', '8×10 in', 'A4 (8×12 in)', 'A3 (12×18 in)'] as DeskSize[]).map(sz => (
               <button
                 key={sz}
                 onClick={() => setSelectedDeskSize(sz)}
-                className={`py-1 text-[11px] font-bold rounded border transition-all ${
+                className={`py-1 px-1 text-[10px] font-bold rounded border transition-all truncate ${
                   selectedDeskSize === sz
                     ? 'bg-neutral-900 text-white border-neutral-900 shadow-sm'
                     : 'bg-neutral-50 text-neutral-700 border-neutral-200 hover:border-neutral-300'

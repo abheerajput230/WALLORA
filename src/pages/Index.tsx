@@ -9,8 +9,8 @@ import { INSTAGRAM_URL } from '@/components/WalloraLogo';
 const EXPLORE_CARDS = [
   {
     title: 'Single Frames',
-    subtitle: 'Explore A3, A4, A5',
-    to: '/shop',
+    subtitle: 'Explore 9×13" A4 Frames',
+    to: '/products',
     image: WALL_GALLERY_PHOTOS.gooseWarmSideboard,
   },
   {
@@ -107,29 +107,7 @@ const Index = () => {
         </div>
       </section>
 
-      {/* 3. Bestsellers — 4 Products */}
-      <section className="py-16 lg:py-24 bg-[#FFFFFF] border-b border-[#E9E5DF]">
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10">
-          <div className="flex items-end justify-between mb-10 lg:mb-12 gap-4">
-            <h2 className="text-3xl sm:text-4xl font-semibold tracking-[-0.025em] text-[#171717]">
-              Bestsellers
-            </h2>
-            <Link
-              to="/shop"
-              className="text-xs font-medium uppercase tracking-[0.18em] text-[#171717] hover:text-[#777777] inline-flex items-center gap-1 transition-colors"
-            >
-              <span>Shop All</span>
-              <ArrowUpRight size={14} />
-            </Link>
-          </div>
 
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-7">
-            {bestSellers.map((item) => (
-              <FrameProductCard key={item.id} item={item} />
-            ))}
-          </div>
-        </div>
-      </section>
 
       {/* 4. One Wall Combos Promotion */}
       <section className="py-16 lg:py-24 bg-[#F5F3EF] border-b border-[#E9E5DF]">

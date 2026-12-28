@@ -221,14 +221,14 @@ const PosterWallPage = () => {
                 Shop Single Raw Art Prints
               </h2>
               <p className="text-xs text-neutral-500 mt-0.5">
-                Select size on card: A5 (₹79), A4 (₹119), A3 (₹249), 13×19 (₹349) • Buy 4 Get 3 FREE!
+                Poster sizes: 5×7 in (₹20), 8×10 in (₹20), A4 (8×12 in) (₹30), A3 (12×18 in) (₹149) • Frame sizes up to 13×19&quot;
               </p>
             </div>
 
             {/* Filter Pills */}
-            <div className="flex items-center gap-2 text-xs">
+            <div className="flex items-center gap-2 text-xs flex-wrap">
               <span className="text-[10px] font-bold text-neutral-500 uppercase">Size:</span>
-              {(['all', 'A5', 'A4', 'A3', '13×19'] as const).map(sz => (
+              {(['all', '5×7 in', '8×10 in', 'A4 (8×12 in)', 'A3 (12×18 in)'] as const).map(sz => (
                 <button
                   key={sz}
                   onClick={() => setFilterSize(sz)}
@@ -237,7 +237,7 @@ const PosterWallPage = () => {
                     : 'bg-white text-neutral-600 hover:text-neutral-900 border border-neutral-300'
                     }`}
                 >
-                  {sz.toUpperCase()}
+                  {sz === 'all' ? 'ALL' : sz}
                 </button>
               ))}
             </div>

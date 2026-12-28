@@ -23,16 +23,11 @@ interface ProductCalculatorTabProps {
 }
 
 const FRAME_SIZES: StudioFrameSize[] = [
-  '6×8',
-  '7×9',
-  '8×12',
-  '9×11',
-  '9×13',
-  'A5',
-  'A4',
-  'A3',
-  '12×18',
   '13×19',
+  '9×13',
+  '9×11',
+  '7×9',
+  '6×8',
   'Custom',
 ];
 

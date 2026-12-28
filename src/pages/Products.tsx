@@ -2,7 +2,7 @@ import { useState, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { SlidersHorizontal, X, Search } from 'lucide-react';
 import ProductCard from '@/components/ProductCard';
-import { products, CATEGORIES_LIST, SIZES_LIST, PosterSize } from '@/data/products';
+import { PosterSize } from '@/data/products';
 import { getRawProducts, getRawCategories } from '@/data/rawPosters';
 import type { BorderWidthId, SheetTypeId } from '@/data/offlineRates';
 
@@ -17,27 +17,24 @@ const Products = () => {
   const [sortBy, setSortBy] = useState<string>('default');
   const [localSearch, setLocalSearch] = useState<string>(searchQuery || '');
   const [globalFrameColor, setGlobalFrameColor] = useState<'black' | 'wood' | 'white' | 'gold'>('black');
-  const [globalSize, setGlobalSize] = useState<PosterSize>('A4');
+  const [globalSize] = useState<PosterSize>('9 × 13');
   const [borderWidth, setBorderWidth] = useState<BorderWidthId>('0.5');
   const [sheetType, setSheetType] = useState<SheetTypeId>('acrylic');
-  const [withMat, setWithMat] = useState<boolean>(false);
+  const withMat = false;
 
   // Keep state synced with URL param changes
   useMemo(() => {
     setSelectedCategory(categoryParam);
   }, [categoryParam]);
 
-  // Combine real raw posters + catalog products
+  // Only show real artwork inside src/assets (Gods + raw_posters)
   const allCatalogProducts = useMemo(() => {
-    const raw = getRawProducts();
-    return [...raw, ...products];
+    return getRawProducts();
   }, []);
 
-  // Dynamically merged categories cleanly deduplicated
+  // Categories strictly derived from src/assets folders
   const allAvailableCategories = useMemo(() => {
-    const rawCats = getRawCategories().filter(c => c !== 'All');
-    const set = new Set([...rawCats, ...CATEGORIES_LIST]);
-    return Array.from(set).sort((a, b) => a.localeCompare(b));
+    return getRawCategories().filter(c => c !== 'All');
   }, []);
 
   // Category counts across all catalog products
@@ -203,22 +200,14 @@ const Products = () => {
             ))}
           </div>
 
-          {/* Sizes (6×8, 7×9, 9×11, 9×13/A4, A3, 12×18, 18×24) */}
-          <div className="inline-flex flex-wrap bg-[#F5F3EF] border border-neutral-200 rounded-lg p-0.5 gap-0.5">
-            {SIZES_LIST.map(sz => (
-              <button
-                key={sz}
-                type="button"
-                onClick={() => setGlobalSize(sz)}
-                className={`px-2 py-1 rounded-md text-[11px] font-bold transition-colors whitespace-nowrap ${
-                  globalSize === sz
-                    ? 'bg-neutral-900 text-white'
-                    : 'text-neutral-700 hover:bg-white'
-                }`}
-              >
-                {sz === 'A4' ? '9×13"' : sz}
-              </button>
-            ))}
+          {/* Only A4 / 9×13" Frame Available Notice */}
+          <div className="inline-flex items-center gap-2 bg-[#F5F3EF] border border-neutral-200 rounded-lg px-2.5 py-1">
+            <span className="text-[11px] font-bold text-neutral-900">
+              9×13&quot; Frame • A4 (8×12 in)
+            </span>
+            <span className="text-[10px] text-neutral-500 hidden sm:inline">
+              • Short / small sizes unavailable
+            </span>
           </div>
 
           {/* Border Width (0.5" vs 0.75") & Front Sheet (Acrylic vs Glass) */}

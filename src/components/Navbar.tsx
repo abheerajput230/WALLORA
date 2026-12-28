@@ -19,11 +19,11 @@ interface DropdownItem {
 
 const DROPDOWN_MENUS: Record<'frames' | 'combos' | 'gifts' | 'custom' | 'about', DropdownItem[]> = {
   frames: [
-    { label: 'A3 Frames', to: '/shop/a3-frames' },
-    { label: 'A4 Frames', to: '/shop/a4-frames' },
-    { label: 'A5 Frames', to: '/shop/a5-frames' },
-    { label: 'Individual Frames', to: '/shop/individual-frames' },
-    { label: 'All Frames', to: '/shop' },
+    { label: 'All A4 Frames (9×13")', to: '/products' },
+    { label: 'Gods & Devotional', to: '/products?category=Gods%20%26%20Devotional' },
+    { label: 'Cars & Supercars', to: '/products?category=Cars%20%26%20Supercars' },
+    { label: 'Anime & Manga', to: '/products?category=Anime%20%26%20Manga' },
+    { label: 'Movies & Cinema', to: '/products?category=Movies%20%26%20Cinema' },
   ],
   combos: [
     { label: 'Make Your Wall', to: '/make-your-wall' },
@@ -35,8 +35,11 @@ const DROPDOWN_MENUS: Record<'frames' | 'combos' | 'gifts' | 'custom' | 'about',
     { label: 'Birthday', to: '/gifts/category/birthday-gifts' },
     { label: 'Anniversary', to: '/gifts/category/anniversary-gifts' },
     { label: 'Couple', to: '/gifts/category/couple-gifts' },
-    { label: 'Wedding', to: '/gifts/category/wedding-gifts' },
-    { label: 'Best Friend', to: '/gifts/category/best-friend-gifts' },
+    { label: 'Family', to: '/gifts/category/family-gifts' },
+    { label: 'Friendship', to: '/gifts/category/friendship-gifts' },
+    { label: 'Baby Welcome', to: '/gifts/category/baby-welcome-gifts' },
+    { label: 'Papa & Father', to: '/gifts/category/fathers-day-gifts' },
+    { label: 'All Gifts', to: '/gifts' },
   ],
   custom: [
     { label: 'Custom Size', to: '/custom-frames' },
@@ -88,7 +91,7 @@ const Navbar = () => {
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (searchQuery.trim()) {
-      navigate(`/shop?search=${encodeURIComponent(searchQuery.trim())}`);
+      navigate(`/products?search=${encodeURIComponent(searchQuery.trim())}`);
       setSearchOpen(false);
       setMobileOpen(false);
       setSearchQuery('');
@@ -140,7 +143,7 @@ const Navbar = () => {
 
               {(
                 [
-                  { id: 'frames', label: 'Frames', to: '/shop' },
+                  { id: 'frames', label: 'Frames', to: '/products' },
                   { id: 'combos', label: 'Wall Combos', to: '/gallery-walls' },
                   { id: 'gifts', label: 'Gifts', to: '/gifts' },
                   { id: 'custom', label: 'Custom', to: '/custom-frames' },
@@ -241,7 +244,7 @@ const Navbar = () => {
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search A3, A4, Wall Combos, or Gifts..."
+                    placeholder="Search A4 framed art, Gods, Cars, Anime..."
                     autoFocus
                     className="w-full bg-transparent text-sm text-[#171717] placeholder:text-[#777777] focus:outline-none"
                   />

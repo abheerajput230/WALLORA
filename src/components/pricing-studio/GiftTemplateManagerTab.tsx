@@ -31,7 +31,7 @@ interface GiftTemplateManagerTabProps {
   settings: GlobalPricingSettings;
 }
 
-const SIZE_CHOICES = ['A3', 'A4', 'A5', '6×8', '7×9', '8×12', '9×11', '9×13', '13×19', 'Custom'];
+const SIZE_CHOICES = ['13×19', '9×13', '9×11', '7×9', '6×8', 'Custom'];
 
 const FIELD_TOGGLE_LABELS: { key: keyof GiftPersonalizationFieldsConfig; label: string }[] = [
   { key: 'name', label: 'Recipient Name' },

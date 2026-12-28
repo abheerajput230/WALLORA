@@ -2,7 +2,7 @@ import React, { useState, type ChangeEvent } from 'react';
 import { Check, Upload, RotateCcw } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 
-type TriptychSizeKey = 'A4' | 'A3';
+type TriptychSizeKey = '9×13"' | '13×19"';
 type TriptychBorderKey = 'borderless' | 'white-pati';
 type TriptychGapKey = 'tight' | 'gallery';
 
@@ -80,17 +80,17 @@ const SIZE_SPECS: Record<
     comparePrice: number;
   }
 > = {
-  A4: {
-    label: '3× A4 Set',
-    eachDim: '3 × (21 × 29.7 cm)',
-    totalSpan: '66 × 30 cm Wall Span',
+  '9×13"': {
+    label: '3× 9×13" Set',
+    eachDim: '3 × 9×13" Frames • Poster: A4 (8×12 in)',
+    totalSpan: '31 × 15 in Wall Span',
     basePrice: 749,
     comparePrice: 1099,
   },
-  A3: {
-    label: '3× A3 Set',
-    eachDim: '3 × (29.7 × 42 cm)',
-    totalSpan: '93 × 42 cm Wall Span',
+  '13×19"': {
+    label: '3× 13×19" Set',
+    eachDim: '3 × 13×19" Frames • Poster: A3 (12×18 in)',
+    totalSpan: '42 × 21 in Wall Span',
     basePrice: 1399,
     comparePrice: 1899,
   },
@@ -102,7 +102,7 @@ export const ThreeLayerFrameSection: React.FC = () => {
   const { addItem } = useCart();
 
   const [selectedPresetIdx, setSelectedPresetIdx] = useState<number>(0);
-  const [selectedSize, setSelectedSize] = useState<TriptychSizeKey>('A3');
+  const [selectedSize, setSelectedSize] = useState<TriptychSizeKey>('13×19"');
   const [selectedFinishIdx, setSelectedFinishIdx] = useState<number>(0);
   const [borderStyle, setBorderStyle] = useState<TriptychBorderKey>('borderless');
   const [panelGap, setPanelGap] = useState<TriptychGapKey>('tight');
@@ -197,9 +197,8 @@ export const ThreeLayerFrameSection: React.FC = () => {
 
               {/* Three Synchronized Portrait Frames */}
               <div
-                className={`relative z-10 grid grid-cols-3 mx-auto max-w-[660px] transition-all duration-300 ${
-                  panelGap === 'tight' ? 'gap-2 sm:gap-3.5' : 'gap-3.5 sm:gap-6'
-                }`}
+                className={`relative z-10 grid grid-cols-3 mx-auto max-w-[660px] transition-all duration-300 ${panelGap === 'tight' ? 'gap-0 sm:gap-0' : 'gap-0 sm:gap-2'
+                  }`}
               >
                 {PANEL_OFFSETS.map((offsetX, panelIdx) => (
                   <div
@@ -207,7 +206,7 @@ export const ThreeLayerFrameSection: React.FC = () => {
                     className="relative aspect-[3/4] transition-all duration-300"
                     style={{
                       backgroundColor: activeFinish.frameBg,
-                      padding: selectedSize === 'A3' ? '9px' : '7px',
+                      padding: selectedSize === '13×19"' ? '9px' : '7px',
                       boxShadow:
                         '0 14px 28px -8px rgba(23,23,23,0.22), 0 4px 10px -2px rgba(23,23,23,0.12)',
                       border: `1px solid ${activeFinish.innerEdge}`,
@@ -348,11 +347,10 @@ export const ThreeLayerFrameSection: React.FC = () => {
                         setSelectedPresetIdx(idx);
                       }}
                       title={preset.title}
-                      className={`group relative aspect-[3/2] overflow-hidden rounded-[2px] border transition-all ${
-                        active
-                          ? 'border-[#171717] ring-1 ring-[#171717]'
-                          : 'border-[#E9E5DF] hover:border-[#171717]/60'
-                      }`}
+                      className={`group relative aspect-[3/2] overflow-hidden rounded-[2px] border transition-all ${active
+                        ? 'border-[#171717] ring-1 ring-[#171717]'
+                        : 'border-[#E9E5DF] hover:border-[#171717]/60'
+                        }`}
                     >
                       <img
                         src={preset.image}
@@ -389,7 +387,7 @@ export const ThreeLayerFrameSection: React.FC = () => {
                 Set Dimensions (Includes 3 Frames)
               </label>
               <div className="grid grid-cols-2 gap-2.5">
-                {(['A4', 'A3'] as TriptychSizeKey[]).map((key) => {
+                {(['9×13"', '13×19"'] as TriptychSizeKey[]).map((key) => {
                   const active = selectedSize === key;
                   const info = SIZE_SPECS[key];
                   return (
@@ -397,11 +395,10 @@ export const ThreeLayerFrameSection: React.FC = () => {
                       key={key}
                       type="button"
                       onClick={() => setSelectedSize(key)}
-                      className={`p-3 text-left rounded-[2px] border transition-colors ${
-                        active
-                          ? 'bg-[#171717] text-white border-[#171717]'
-                          : 'bg-[#FFFFFF] text-[#171717] border-[#E9E5DF] hover:border-[#171717]'
-                      }`}
+                      className={`p-3 text-left rounded-[2px] border transition-colors ${active
+                        ? 'bg-[#171717] text-white border-[#171717]'
+                        : 'bg-[#FFFFFF] text-[#171717] border-[#E9E5DF] hover:border-[#171717]'
+                        }`}
                     >
                       <div className="flex items-center justify-between">
                         <span className="text-xs font-semibold uppercase tracking-[0.12em]">
@@ -412,9 +409,8 @@ export const ThreeLayerFrameSection: React.FC = () => {
                         </span>
                       </div>
                       <p
-                        className={`text-[11px] mt-1 font-light ${
-                          active ? 'text-[#E9E5DF]' : 'text-[#777777]'
-                        }`}
+                        className={`text-[11px] mt-1 font-light ${active ? 'text-[#E9E5DF]' : 'text-[#777777]'
+                          }`}
                       >
                         {info.eachDim}
                       </p>
@@ -466,22 +462,20 @@ export const ThreeLayerFrameSection: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setPanelGap('tight')}
-                    className={`py-2 px-2.5 font-medium transition-colors ${
-                      panelGap === 'tight'
-                        ? 'bg-[#171717] text-white'
-                        : 'bg-white text-[#171717] hover:bg-[#F5F3EF]'
-                    }`}
+                    className={`py-2 px-2.5 font-medium transition-colors ${panelGap === 'tight'
+                      ? 'bg-[#171717] text-white'
+                      : 'bg-white text-[#171717] hover:bg-[#F5F3EF]'
+                      }`}
                   >
                     Tight (1.5 cm)
                   </button>
                   <button
                     type="button"
                     onClick={() => setPanelGap('gallery')}
-                    className={`py-2 px-2.5 font-medium border-l border-[#E9E5DF] transition-colors ${
-                      panelGap === 'gallery'
-                        ? 'bg-[#171717] text-white'
-                        : 'bg-white text-[#171717] hover:bg-[#F5F3EF]'
-                    }`}
+                    className={`py-2 px-2.5 font-medium border-l border-[#E9E5DF] transition-colors ${panelGap === 'gallery'
+                      ? 'bg-[#171717] text-white'
+                      : 'bg-white text-[#171717] hover:bg-[#F5F3EF]'
+                      }`}
                   >
                     Gallery (3 cm)
                   </button>
@@ -507,11 +501,10 @@ export const ThreeLayerFrameSection: React.FC = () => {
                       onClick={() => setSelectedFinishIdx(idx)}
                       aria-label={fin.name}
                       title={fin.name}
-                      className={`w-7 h-7 rounded-full border transition-all ${
-                        active
-                          ? 'ring-2 ring-[#171717] ring-offset-2 border-[#171717]'
-                          : 'border-[#D5CFC6] hover:border-[#171717]'
-                      }`}
+                      className={`w-7 h-7 rounded-full border transition-all ${active
+                        ? 'ring-2 ring-[#171717] ring-offset-2 border-[#171717]'
+                        : 'border-[#D5CFC6] hover:border-[#171717]'
+                        }`}
                       style={{ backgroundColor: fin.swatch }}
                     />
                   );
@@ -558,3 +551,5 @@ export const ThreeLayerFrameSection: React.FC = () => {
 };
 
 export default ThreeLayerFrameSection;
+
+

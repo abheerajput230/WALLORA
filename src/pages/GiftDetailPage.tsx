@@ -138,9 +138,8 @@ const GiftDetailPage: React.FC = () => {
       personalizationDetails['Gift Packaging'] = activePackaging.name;
     }
 
-    const customSummary = `${selectedSize} • ${
-      sheetType === 'acrylic' ? 'Acrylic Sheet' : 'Clear Glass'
-    } • ${activePackaging?.name || 'Standard Packaging'}`;
+    const customSummary = `${selectedSize} • ${sheetType === 'acrylic' ? 'Acrylic Sheet' : 'Clear Glass'
+      } • ${activePackaging?.name || 'Standard Packaging'}`;
 
     addItem(
       {
@@ -152,9 +151,8 @@ const GiftDetailPage: React.FC = () => {
         tags: ['Personalized Gift', selectedSize, sheetType],
         image: template.previewImage,
         description: template.description,
-        paperQuality: `${template.material} • ${
-          sheetType === 'acrylic' ? 'Acrylic Sheet' : 'Clear Glass'
-        }`,
+        paperQuality: `${template.material} • ${sheetType === 'acrylic' ? 'Acrylic Sheet' : 'Clear Glass'
+          }`,
         rating: 5.0,
         reviews: 64,
       },
@@ -186,64 +184,20 @@ const GiftDetailPage: React.FC = () => {
           {/* LEFT: Live Personalized Template Frame Preview */}
           <div className="lg:col-span-6 space-y-4">
             <div className="aspect-[4/5] bg-[#F5F3EF] border border-[#E9E5DF] rounded-[2px] p-6 sm:p-10 flex items-center justify-center">
-              <div className="w-full h-full max-w-[390px] bg-[#171717] p-[12px] shadow-[0_24px_48px_rgba(23,23,23,0.28)]">
+              <div className="w-full h-[500px] max-w-[390px] bg-[#171717] p-[12px] shadow-[0_24px_48px_rgba(23,23,23,0.28)]">
                 <div
-                  className="w-full h-full relative overflow-hidden p-3 flex flex-col justify-between"
+                  className="w-full h-full relative overflow-hidden flex flex-col justify-between"
                   style={{ backgroundColor: activeVariation?.accentHex || '#FFFFFF' }}
                 >
                   <div className="flex-1 overflow-hidden relative bg-[#EAE4DA]">
                     <img
                       src={previewUrl}
                       alt={template.name}
-                      className="w-full h-full object-cover"
+                      className="w-full h-full object-fill"
                     />
                   </div>
 
-                  {/* Live Personalization Plate Overlay */}
-                  <div className="pt-3 pb-1 text-center space-y-1">
-                    {shortWishes && (
-                      <p
-                        className={`text-[10px] uppercase tracking-[0.22em] font-semibold ${
-                          activeVariation?.accentHex === '#171717'
-                            ? 'text-[#B69A78]'
-                            : 'text-[#B69A78]'
-                        }`}
-                      >
-                        {shortWishes}
-                      </p>
-                    )}
-                    <p
-                      className={`text-sm sm:text-base font-semibold tracking-tight ${
-                        activeVariation?.accentHex === '#171717'
-                          ? 'text-white'
-                          : 'text-[#171717]'
-                      }`}
-                    >
-                      {coupleNames || recipientName || template.name}
-                    </p>
-                    {(birthdayDate || anniversaryDate) && (
-                      <p
-                        className={`text-[11px] ${
-                          activeVariation?.accentHex === '#171717'
-                            ? 'text-[#D4D4D4]'
-                            : 'text-[#777777]'
-                        }`}
-                      >
-                        {anniversaryDate || birthdayDate}
-                      </p>
-                    )}
-                    {customMessage && (
-                      <p
-                        className={`text-[11px] italic line-clamp-2 ${
-                          activeVariation?.accentHex === '#171717'
-                            ? 'text-[#E5E5E0]'
-                            : 'text-[#555555]'
-                        }`}
-                      >
-                        &ldquo;{customMessage}&rdquo;
-                      </p>
-                    )}
-                  </div>
+
                 </div>
               </div>
             </div>
@@ -258,11 +212,10 @@ const GiftDetailPage: React.FC = () => {
                       setUploadedPhotoData('');
                       setActiveImage(src);
                     }}
-                    className={`w-16 h-20 border overflow-hidden rounded-[2px] shrink-0 ${
-                      (activeImage || template.previewImage) === src && !uploadedPhotoData
-                        ? 'border-[#171717] ring-1 ring-[#171717]'
-                        : 'border-[#E9E5DF]'
-                    }`}
+                    className={`w-16 h-20 border overflow-hidden rounded-[2px] shrink-0 ${(activeImage || template.previewImage) === src && !uploadedPhotoData
+                      ? 'border-[#171717] ring-1 ring-[#171717]'
+                      : 'border-[#E9E5DF]'
+                      }`}
                   >
                     <img src={src} alt={`Preview ${i + 1}`} className="w-full h-full object-cover" />
                   </button>
@@ -308,11 +261,10 @@ const GiftDetailPage: React.FC = () => {
                       key={sz}
                       type="button"
                       onClick={() => setSelectedSize(sz)}
-                      className={`px-3 py-2 text-xs font-medium rounded-[2px] border ${
-                        selectedSize === sz
-                          ? 'bg-[#171717] text-white border-[#171717]'
-                          : 'bg-white text-[#171717] border-[#E9E5DF] hover:border-[#171717]'
-                      }`}
+                      className={`px-3 py-2 text-xs font-medium rounded-[2px] border ${selectedSize === sz
+                        ? 'bg-[#171717] text-white border-[#171717]'
+                        : 'bg-white text-[#171717] border-[#E9E5DF] hover:border-[#171717]'
+                        }`}
                     >
                       {sz}
                     </button>
@@ -329,11 +281,10 @@ const GiftDetailPage: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => setSheetType('acrylic')}
-                      className={`py-2 px-3 text-xs font-medium rounded-[2px] border ${
-                        sheetType === 'acrylic'
-                          ? 'bg-[#171717] text-white border-[#171717]'
-                          : 'bg-white text-[#171717] border-[#E9E5DF]'
-                      }`}
+                      className={`py-2 px-3 text-xs font-medium rounded-[2px] border ${sheetType === 'acrylic'
+                        ? 'bg-[#171717] text-white border-[#171717]'
+                        : 'bg-white text-[#171717] border-[#E9E5DF]'
+                        }`}
                     >
                       Acrylic Sheet
                     </button>
@@ -342,11 +293,10 @@ const GiftDetailPage: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => setSheetType('glass')}
-                      className={`py-2 px-3 text-xs font-medium rounded-[2px] border ${
-                        sheetType === 'glass'
-                          ? 'bg-[#171717] text-white border-[#171717]'
-                          : 'bg-white text-[#171717] border-[#E9E5DF]'
-                      }`}
+                      className={`py-2 px-3 text-xs font-medium rounded-[2px] border ${sheetType === 'glass'
+                        ? 'bg-[#171717] text-white border-[#171717]'
+                        : 'bg-white text-[#171717] border-[#E9E5DF]'
+                        }`}
                     >
                       Clear Glass (+₹40)
                     </button>
@@ -367,11 +317,10 @@ const GiftDetailPage: React.FC = () => {
                       key={v.id}
                       type="button"
                       onClick={() => setVariationId(v.id)}
-                      className={`px-3 py-2 text-xs rounded-[2px] border flex items-center gap-2 ${
-                        variationId === v.id
-                          ? 'border-[#171717] bg-[#F5F3EF] font-semibold'
-                          : 'border-[#E9E5DF] bg-white'
-                      }`}
+                      className={`px-3 py-2 text-xs rounded-[2px] border flex items-center gap-2 ${variationId === v.id
+                        ? 'border-[#171717] bg-[#F5F3EF] font-semibold'
+                        : 'border-[#E9E5DF] bg-white'
+                        }`}
                     >
                       <span
                         className="w-3.5 h-3.5 rounded-full border border-black/15"
@@ -384,121 +333,146 @@ const GiftDetailPage: React.FC = () => {
               </div>
             )}
 
-            {/* Admin-Enabled Personalization Fields */}
-            <div className="bg-[#FAF9F6] border border-[#E9E5DF] rounded-[2px] p-5 space-y-4">
-              <h2 className="text-xs font-semibold uppercase tracking-[0.18em] text-[#171717]">
-                Personalize Your Frame
-              </h2>
+            {/* Admin-Enabled Personalization Fields (only renders when at least 1 input is enabled) */}
+            {(template.enabledFields.name ||
+              template.enabledFields.coupleNames ||
+              template.enabledFields.birthdayDate ||
+              template.enabledFields.anniversaryDate ||
+              template.enabledFields.shortWishes ||
+              template.enabledFields.customMessage ||
+              template.enabledFields.photoUpload) && (
+                <div className="bg-[#FAF9F6] border border-[#E9E5DF] rounded-[2px] p-5 space-y-4">
+                  <h2 className="text-xs font-semibold uppercase tracking-[0.18em] text-[#171717]">
+                    Personalize Your Frame
+                  </h2>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs">
-                {template.enabledFields.name && (
-                  <div>
-                    <label className="text-[11px] text-[#555555] block mb-1">Recipient Name</label>
-                    <input
-                      type="text"
-                      value={recipientName}
-                      onChange={(e) => setRecipientName(e.target.value)}
-                      placeholder="e.g. Aarav Sharma"
-                      className="w-full px-3 py-2 border border-[#E9E5DF] bg-white rounded-[2px] focus:outline-none focus:border-[#171717]"
-                    />
-                  </div>
-                )}
+                  {(template.enabledFields.name ||
+                    template.enabledFields.coupleNames ||
+                    template.enabledFields.birthdayDate ||
+                    template.enabledFields.anniversaryDate ||
+                    template.enabledFields.shortWishes ||
+                    template.enabledFields.customMessage) && (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs">
+                        {template.enabledFields.name && (
+                          <div>
+                            <label className="text-[11px] text-[#555555] block mb-1">
+                              {category?.slug === 'baby-welcome-gifts'
+                                ? 'Baby Name'
+                                : category?.slug === 'family-gifts'
+                                  ? 'Family / Surname'
+                                  : category?.slug === 'friendship-gifts'
+                                    ? 'Friend Name(s)'
+                                    : 'Name'}
+                            </label>
+                            <input
+                              type="text"
+                              value={recipientName}
+                              onChange={(e) => setRecipientName(e.target.value)}
+                              placeholder="e.g. Aarav Sharma"
+                              className="w-full px-3 py-2 border border-[#E9E5DF] bg-white rounded-[2px] focus:outline-none focus:border-[#171717]"
+                            />
+                          </div>
+                        )}
 
-                {template.enabledFields.coupleNames && (
-                  <div>
-                    <label className="text-[11px] text-[#555555] block mb-1">Couple Names</label>
-                    <input
-                      type="text"
-                      value={coupleNames}
-                      onChange={(e) => setCoupleNames(e.target.value)}
-                      placeholder="e.g. Rohan & Ananya"
-                      className="w-full px-3 py-2 border border-[#E9E5DF] bg-white rounded-[2px] focus:outline-none focus:border-[#171717]"
-                    />
-                  </div>
-                )}
+                        {template.enabledFields.coupleNames && (
+                          <div>
+                            <label className="text-[11px] text-[#555555] block mb-1">Couple Names</label>
+                            <input
+                              type="text"
+                              value={coupleNames}
+                              onChange={(e) => setCoupleNames(e.target.value)}
+                              placeholder="e.g. Rohan & Ananya"
+                              className="w-full px-3 py-2 border border-[#E9E5DF] bg-white rounded-[2px] focus:outline-none focus:border-[#171717]"
+                            />
+                          </div>
+                        )}
 
-                {template.enabledFields.birthdayDate && (
-                  <div>
-                    <label className="text-[11px] text-[#555555] block mb-1">Birthday Date</label>
-                    <input
-                      type="text"
-                      value={birthdayDate}
-                      onChange={(e) => setBirthdayDate(e.target.value)}
-                      placeholder="e.g. 14 October 2026"
-                      className="w-full px-3 py-2 border border-[#E9E5DF] bg-white rounded-[2px] focus:outline-none focus:border-[#171717]"
-                    />
-                  </div>
-                )}
+                        {template.enabledFields.birthdayDate && (
+                          <div>
+                            <label className="text-[11px] text-[#555555] block mb-1">
+                              {category?.slug === 'baby-welcome-gifts' ? 'Birth Date' : 'Birthday Date'}
+                            </label>
+                            <input
+                              type="text"
+                              value={birthdayDate}
+                              onChange={(e) => setBirthdayDate(e.target.value)}
+                              placeholder="e.g. 14 October 2026"
+                              className="w-full px-3 py-2 border border-[#E9E5DF] bg-white rounded-[2px] focus:outline-none focus:border-[#171717]"
+                            />
+                          </div>
+                        )}
 
-                {template.enabledFields.anniversaryDate && (
-                  <div>
-                    <label className="text-[11px] text-[#555555] block mb-1">
-                      Anniversary / Special Date
-                    </label>
-                    <input
-                      type="text"
-                      value={anniversaryDate}
-                      onChange={(e) => setAnniversaryDate(e.target.value)}
-                      placeholder="e.g. 22 November 2021"
-                      className="w-full px-3 py-2 border border-[#E9E5DF] bg-white rounded-[2px] focus:outline-none focus:border-[#171717]"
-                    />
-                  </div>
-                )}
+                        {template.enabledFields.anniversaryDate && (
+                          <div>
+                            <label className="text-[11px] text-[#555555] block mb-1">
+                              Anniversary / Special Date
+                            </label>
+                            <input
+                              type="text"
+                              value={anniversaryDate}
+                              onChange={(e) => setAnniversaryDate(e.target.value)}
+                              placeholder="e.g. 22 November 2021"
+                              className="w-full px-3 py-2 border border-[#E9E5DF] bg-white rounded-[2px] focus:outline-none focus:border-[#171717]"
+                            />
+                          </div>
+                        )}
 
-                {template.enabledFields.shortWishes && (
-                  <div className="sm:col-span-2">
-                    <label className="text-[11px] text-[#555555] block mb-1">
-                      Short Wish / Headline
-                    </label>
-                    <input
-                      type="text"
-                      value={shortWishes}
-                      onChange={(e) => setShortWishes(e.target.value)}
-                      placeholder="e.g. Happy 25th Birthday • Forever & Always"
-                      className="w-full px-3 py-2 border border-[#E9E5DF] bg-white rounded-[2px] focus:outline-none focus:border-[#171717]"
-                    />
-                  </div>
-                )}
+                        {template.enabledFields.shortWishes && (
+                          <div className="sm:col-span-2">
+                            <label className="text-[11px] text-[#555555] block mb-1">
+                              Short Wish / Headline
+                            </label>
+                            <input
+                              type="text"
+                              value={shortWishes}
+                              onChange={(e) => setShortWishes(e.target.value)}
+                              placeholder="e.g. Happy 25th Birthday • Forever & Always"
+                              className="w-full px-3 py-2 border border-[#E9E5DF] bg-white rounded-[2px] focus:outline-none focus:border-[#171717]"
+                            />
+                          </div>
+                        )}
 
-                {template.enabledFields.customMessage && (
-                  <div className="sm:col-span-2">
-                    <label className="text-[11px] text-[#555555] block mb-1">
-                      Custom Dedication Message
-                    </label>
-                    <textarea
-                      rows={2}
-                      value={customMessage}
-                      onChange={(e) => setCustomMessage(e.target.value)}
-                      placeholder="Write a personal note printed below your photograph..."
-                      className="w-full px-3 py-2 border border-[#E9E5DF] bg-white rounded-[2px] focus:outline-none focus:border-[#171717]"
-                    />
-                  </div>
-                )}
-              </div>
+                        {template.enabledFields.customMessage && (
+                          <div className="sm:col-span-2">
+                            <label className="text-[11px] text-[#555555] block mb-1">
+                              Custom Dedication Message
+                            </label>
+                            <textarea
+                              rows={2}
+                              value={customMessage}
+                              onChange={(e) => setCustomMessage(e.target.value)}
+                              placeholder="Write a personal note printed below your photograph..."
+                              className="w-full px-3 py-2 border border-[#E9E5DF] bg-white rounded-[2px] focus:outline-none focus:border-[#171717]"
+                            />
+                          </div>
+                        )}
+                      </div>
+                    )}
 
-              {template.enabledFields.photoUpload && (
-                <div className="pt-1 space-y-1.5">
-                  <label className="w-full py-3 px-4 border border-dashed border-[#B69A78] bg-white hover:bg-[#F5F3EF] rounded-[2px] cursor-pointer flex items-center justify-center gap-2 text-xs font-medium text-[#171717]">
-                    <Upload size={14} />
-                    <span>
-                      {uploadedPhotoName
-                        ? `Uploaded: ${uploadedPhotoName} (Click to replace)`
-                        : 'Upload Personal Photograph (JPG/PNG, max 10MB)'}
-                    </span>
-                    <input
-                      type="file"
-                      accept="image/*"
-                      onChange={handleCustomerPhotoUpload}
-                      className="sr-only"
-                    />
-                  </label>
-                  {uploadError && <p className="text-[11px] text-rose-600">{uploadError}</p>}
+                  {template.enabledFields.photoUpload && (
+                    <div className="pt-1 space-y-1.5">
+                      <label className="w-full py-3 px-4 border border-dashed border-[#B69A78] bg-white hover:bg-[#F5F3EF] rounded-[2px] cursor-pointer flex items-center justify-center gap-2 text-xs font-medium text-[#171717]">
+                        <Upload size={14} />
+                        <span>
+                          {uploadedPhotoName
+                            ? `Uploaded: ${uploadedPhotoName} (Click to replace)`
+                            : 'Upload Personal Photograph (JPG/PNG, max 10MB)'}
+                        </span>
+                        <input
+                          type="file"
+                          accept="image/*"
+                          onChange={handleCustomerPhotoUpload}
+                          className="sr-only"
+                        />
+                      </label>
+                      {uploadError && <p className="text-[11px] text-rose-600">{uploadError}</p>}
+                    </div>
+                  )}
                 </div>
               )}
-            </div>
 
             {/* Special Gift Packaging Selector */}
-            <div className="space-y-2">
+            {/* <div className="space-y-2">
               <label className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#777777] block">
                 Special Gift Packaging
               </label>
@@ -510,11 +484,10 @@ const GiftDetailPage: React.FC = () => {
                       key={pkg.id}
                       type="button"
                       onClick={() => setPackagingId(pkg.id)}
-                      className={`p-3 text-left rounded-[2px] border transition-colors ${
-                        packagingId === pkg.id
-                          ? 'bg-[#171717] text-white border-[#171717]'
-                          : 'bg-white text-[#171717] border-[#E9E5DF] hover:border-[#171717]'
-                      }`}
+                      className={`p-3 text-left rounded-[2px] border transition-colors ${packagingId === pkg.id
+                        ? 'bg-[#171717] text-white border-[#171717]'
+                        : 'bg-white text-[#171717] border-[#E9E5DF] hover:border-[#171717]'
+                        }`}
                     >
                       <div className="flex items-center justify-between">
                         <span className="font-semibold">{pkg.name}</span>
@@ -523,16 +496,15 @@ const GiftDetailPage: React.FC = () => {
                         </span>
                       </div>
                       <p
-                        className={`text-[10px] mt-0.5 ${
-                          packagingId === pkg.id ? 'text-[#D4D4D4]' : 'text-[#777777]'
-                        }`}
+                        className={`text-[10px] mt-0.5 ${packagingId === pkg.id ? 'text-[#D4D4D4]' : 'text-[#777777]'
+                          }`}
                       >
                         {pkg.description}
                       </p>
                     </button>
                   ))}
               </div>
-            </div>
+            </div> */}
 
             {/* Submit Personalized Gift */}
             <button

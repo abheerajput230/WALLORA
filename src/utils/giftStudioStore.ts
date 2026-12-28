@@ -17,13 +17,249 @@ import {
   loadStudioSettings,
 } from '@/utils/pricingEngine';
 
-const IMG_BIRTHDAY =
-  'https://images.unsplash.com/photo-1513519245088-0e12902e5a38?w=700&auto=format&fit=crop&q=80';
-const IMG_ANNIVERSARY =
-  'https://images.unsplash.com/photo-1518998053901-5348d3961a04?w=700&auto=format&fit=crop&q=80';
-const IMG_COUPLE = WALL_GALLERY_PHOTOS.modernGridFamily;
+const giftAssetModules = import.meta.glob<string>(
+  [
+    '../assets/Aniversery/*.{jfif,jpeg,jpg,png,webp,avif,svg}',
+    '../assets/Aniversery/**/*.{jfif,jpeg,jpg,png,webp,avif,svg}',
+    '../assets/baby/*.{jfif,jpeg,jpg,png,webp,avif,svg}',
+    '../assets/baby/**/*.{jfif,jpeg,jpg,png,webp,avif,svg}',
+    '../assets/Birthday/*.{jfif,jpeg,jpg,png,webp,avif,svg}',
+    '../assets/Birthday/**/*.{jfif,jpeg,jpg,png,webp,avif,svg}',
+    '../assets/couples/*.{jfif,jpeg,jpg,png,webp,avif,svg}',
+    '../assets/couples/**/*.{jfif,jpeg,jpg,png,webp,avif,svg}',
+    '../assets/Family/*.{jfif,jpeg,jpg,png,webp,avif,svg}',
+    '../assets/Family/**/*.{jfif,jpeg,jpg,png,webp,avif,svg}',
+    '../assets/Friendship/*.{jfif,jpeg,jpg,png,webp,avif,svg}',
+    '../assets/Friendship/**/*.{jfif,jpeg,jpg,png,webp,avif,svg}',
+    '../assets/Papa/*.{jfif,jpeg,jpg,png,webp,avif,svg}',
+    '../assets/Papa/**/*.{jfif,jpeg,jpg,png,webp,avif,svg}',
+  ],
+  { eager: true, query: '?url', import: 'default' }
+);
+
+interface AssetGiftEntry {
+  folderKey: string;
+  title: string;
+  slug: string;
+  imageUrl: string;
+}
+
+const FOLDER_TO_OCCASION: Record<
+  string,
+  {
+    categoryId: string;
+    label: string;
+    price: number;
+    compare: number;
+  }
+> = {
+  birthday: {
+    categoryId: 'occ-birthday',
+    label: 'Birthday',
+    price: 349,
+    compare: 499,
+  },
+  aniversery: {
+    categoryId: 'occ-anniversary',
+    label: 'Anniversary',
+    price: 349,
+    compare: 599,
+  },
+  couples: {
+    categoryId: 'occ-couple',
+    label: 'Couple',
+    price: 349,
+    compare: 499,
+  },
+  family: {
+    categoryId: 'occ-family',
+    label: 'Family',
+    price: 349,
+    compare: 499,
+  },
+  friendship: {
+    categoryId: 'occ-friendship',
+    label: 'Friendship',
+    price: 299,
+    compare: 449,
+  },
+  baby: {
+    categoryId: 'occ-baby-welcome',
+    label: 'Baby Welcome',
+    price: 349,
+    compare: 499,
+  },
+  papa: {
+    categoryId: 'occ-fathers-day',
+    label: 'Papa & Father',
+    price: 349,
+    compare: 499,
+  },
+};
+
+function resolveFieldsForGiftAsset(
+  folderKey: string,
+  title: string
+): GiftTemplateRecord['enabledFields'] {
+  const t = title.toLowerCase();
+  const isCollage =
+    t.includes('collage') ||
+    t.includes('scrapbook') ||
+    t.includes('book') ||
+    t.includes('pic') ||
+    t.includes('memories');
+  const isGreetingOrCard = t.includes('greeting') || t.includes('card');
+  const hasPhoto = isCollage || t.includes('photo') || t.includes('frame') || t.includes('poster');
+
+  switch (folderKey) {
+    case 'aniversery':
+      return {
+        name: false,
+        coupleNames: true,
+        birthdayDate: false,
+        anniversaryDate: true,
+        customMessage: false,
+        shortWishes: false,
+        photoUpload: hasPhoto || isCollage,
+        designVariation: false,
+      };
+    case 'couples':
+      return {
+        name: false,
+        coupleNames: true,
+        birthdayDate: false,
+        anniversaryDate: t.includes('casamento') || t.includes('moment'),
+        customMessage: false,
+        shortWishes: false,
+        photoUpload: !t.includes('convite'),
+        designVariation: false,
+      };
+    case 'birthday':
+      return {
+        name: true,
+        coupleNames: false,
+        birthdayDate: true,
+        anniversaryDate: false,
+        customMessage: isGreetingOrCard && !isCollage,
+        shortWishes: isGreetingOrCard && !isCollage,
+        photoUpload: !isGreetingOrCard || t.includes('photo') || isCollage,
+        designVariation: false,
+      };
+    case 'baby':
+      return {
+        name: true,
+        coupleNames: false,
+        birthdayDate: true,
+        anniversaryDate: false,
+        customMessage: false,
+        shortWishes: false,
+        photoUpload: true,
+        designVariation: false,
+      };
+    case 'family':
+      return {
+        name: true,
+        coupleNames: false,
+        birthdayDate: false,
+        anniversaryDate: false,
+        customMessage: false,
+        shortWishes: false,
+        photoUpload: true,
+        designVariation: false,
+      };
+    case 'friendship':
+      return {
+        name: !t.includes('untitled'),
+        coupleNames: false,
+        birthdayDate: false,
+        anniversaryDate: false,
+        customMessage: false,
+        shortWishes: false,
+        photoUpload: true,
+        designVariation: false,
+      };
+    case 'papa':
+      return {
+        name: true,
+        coupleNames: false,
+        birthdayDate: false,
+        anniversaryDate: false,
+        customMessage: isGreetingOrCard && !isCollage,
+        shortWishes: isGreetingOrCard && !isCollage,
+        photoUpload: isCollage || t.includes('photo'),
+        designVariation: false,
+      };
+    default:
+      return {
+        name: true,
+        coupleNames: false,
+        birthdayDate: false,
+        anniversaryDate: false,
+        customMessage: false,
+        shortWishes: false,
+        photoUpload: true,
+        designVariation: false,
+      };
+  }
+}
+
+function collectGiftAssets(): AssetGiftEntry[] {
+  const entries: AssetGiftEntry[] = [];
+  const seen = new Set<string>();
+
+  for (const rawPath in giftAssetModules) {
+    const imageUrl = giftAssetModules[rawPath];
+    if (!imageUrl || typeof imageUrl !== 'string') continue;
+
+    const normalized = rawPath.replace(/\\/g, '/');
+    const match = normalized.match(/\/assets\/([^/]+)\/(.+)$/);
+    if (!match) continue;
+
+    const folderKey = match[1].trim().toLowerCase();
+    if (!FOLDER_TO_OCCASION[folderKey]) continue;
+
+    const filename = match[2].split('/').pop() || '';
+    const uniqueKey = `${folderKey}-${filename}`;
+    if (seen.has(uniqueKey)) continue;
+    seen.add(uniqueKey);
+
+    const baseName = filename.replace(/\.(jfif|jpeg|jpg|png|webp|avif|svg)+$/i, '');
+    const cleanTitle =
+      baseName
+        .replace(/[_-]+/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .slice(0, 48) || `${FOLDER_TO_OCCASION[folderKey].label} Frame`;
+
+    const slug = `gift-${folderKey}-${baseName
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '')
+      .slice(0, 42)}-${entries.length + 1}`;
+
+    entries.push({ folderKey, title: cleanTitle, slug, imageUrl });
+  }
+  return entries;
+}
+
+const COLLECTED_GIFT_ASSETS = collectGiftAssets();
+const firstAssetFor = (folderKey: string, fallback: string): string =>
+  COLLECTED_GIFT_ASSETS.find((a) => a.folderKey === folderKey)?.imageUrl || fallback;
+
+const IMG_BIRTHDAY = firstAssetFor(
+  'birthday',
+  'https://images.unsplash.com/photo-1513519245088-0e12902e5a38?w=700&auto=format&fit=crop&q=80'
+);
+const IMG_ANNIVERSARY = firstAssetFor(
+  'aniversery',
+  'https://images.unsplash.com/photo-1518998053901-5348d3961a04?w=700&auto=format&fit=crop&q=80'
+);
+const IMG_COUPLE = firstAssetFor('couples', WALL_GALLERY_PHOTOS.modernGridFamily);
+const IMG_FAMILY = firstAssetFor('family', WALL_GALLERY_PHOTOS.modernGridFamily);
+const IMG_BABY = firstAssetFor('baby', WALL_GALLERY_PHOTOS.squareClusterSage);
+const IMG_PAPA = firstAssetFor('papa', WALL_GALLERY_PHOTOS.balancedFiveLiving);
 const IMG_WEDDING = WALL_GALLERY_PHOTOS.squareClusterSage;
-const IMG_FRIENDS = WALL_GALLERY_PHOTOS.musicTravelLiving;
+const IMG_FRIENDS = firstAssetFor('friendship', WALL_GALLERY_PHOTOS.musicTravelLiving);
 const IMG_SPECIAL = WALL_GALLERY_PHOTOS.balancedFiveLiving;
 const IMG_MINIMAL =
   'https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?w=700&auto=format&fit=crop&q=80';
@@ -93,13 +329,23 @@ export const DEFAULT_OCCASION_CATEGORIES: GiftOccasionCategory[] = [
   },
   {
     id: 'occ-fathers-day',
-    name: "Father's Day Gifts",
+    name: 'Papa & Father Gifts',
     slug: 'fathers-day-gifts',
-    description: 'Classic black oak keepsake prints honoring Dad with personalized typography.',
-    coverImage: IMG_SPECIAL,
-    featuredOnHomepage: false,
+    description: 'Classic black oak keepsake prints honoring Dad & Papa with personalized typography.',
+    coverImage: IMG_PAPA,
+    featuredOnHomepage: true,
     active: true,
     displayOrder: 7,
+  },
+  {
+    id: 'occ-family',
+    name: 'Family Collage Gifts',
+    slug: 'family-gifts',
+    description: 'Illustrated and photo collage family wall frames celebrating every generation.',
+    coverImage: IMG_FAMILY,
+    featuredOnHomepage: true,
+    active: true,
+    displayOrder: 8,
   },
   {
     id: 'occ-best-friend',
@@ -109,27 +355,27 @@ export const DEFAULT_OCCASION_CATEGORIES: GiftOccasionCategory[] = [
     coverImage: IMG_FRIENDS,
     featuredOnHomepage: true,
     active: true,
-    displayOrder: 8,
+    displayOrder: 9,
   },
   {
     id: 'occ-baby-welcome',
     name: 'Baby Welcome Gifts',
     slug: 'baby-welcome-gifts',
-    description: 'Nursery name plaques and welcome home nursery art frames.',
-    coverImage: IMG_WEDDING,
-    featuredOnHomepage: false,
+    description: 'Nursery name plaques and welcome home baby keepsake photo frames.',
+    coverImage: IMG_BABY,
+    featuredOnHomepage: true,
     active: true,
-    displayOrder: 9,
+    displayOrder: 10,
   },
   {
     id: 'occ-newborn',
     name: 'New Born Baby Gifts',
     slug: 'new-born-baby-gifts',
     description: 'Birth weight, date, time & first portrait nursery keepsake frames.',
-    coverImage: IMG_MINIMAL,
+    coverImage: IMG_BABY,
     featuredOnHomepage: false,
     active: true,
-    displayOrder: 10,
+    displayOrder: 11,
   },
   {
     id: 'occ-friendship',
@@ -137,9 +383,9 @@ export const DEFAULT_OCCASION_CATEGORIES: GiftOccasionCategory[] = [
     slug: 'friendship-gifts',
     description: 'Group hangout memories framed with short custom friendship quotes.',
     coverImage: IMG_FRIENDS,
-    featuredOnHomepage: false,
+    featuredOnHomepage: true,
     active: true,
-    displayOrder: 11,
+    displayOrder: 12,
   },
   {
     id: 'occ-housewarming',
@@ -218,207 +464,41 @@ export const DEFAULT_GIFT_PACKAGING: GiftPackagingOption[] = [
   },
 ];
 
-export const DEFAULT_GIFT_TEMPLATES: GiftTemplateRecord[] = [
-  {
-    id: 'tpl-bday-timeline',
-    slug: 'milestone-birthday-edition-frame',
-    name: 'Milestone Birthday Portrait Edition',
-    categoryId: 'occ-birthday',
-    description:
-      'Personalized birthday keepsake featuring custom name, birth date, short wish headline, and your chosen portrait.',
-    previewImage: IMG_BIRTHDAY,
-    additionalPreviews: [IMG_ANNIVERSARY, IMG_SPECIAL],
+const ASSET_GIFT_TEMPLATES: GiftTemplateRecord[] = COLLECTED_GIFT_ASSETS.map((item, idx) => {
+  const cfg = FOLDER_TO_OCCASION[item.folderKey];
+  const resolvedFields = resolveFieldsForGiftAsset(item.folderKey, item.title);
+  return {
+    id: `tpl-asset-${idx + 1}`,
+    slug: item.slug,
+    name: item.title,
+    categoryId: cfg.categoryId,
+    description: `Personalized ${cfg.label} framed keepsake crafted for 9 × 13" (Poster: A4 • 8 × 12 in) on 300 GSM archival stock.`,
+    previewImage: item.imageUrl,
+    additionalPreviews: [],
     linkedProductId: 'wlr-9x13-acr-050',
-    availableSizes: ['9×13', '9×11', '13×19', 'A3'],
+    availableSizes: ['9×13'],
     material: 'Matte Black Engineered Wood',
     enableAcrylic: true,
     enableGlass: true,
     defaultSheet: 'acrylic',
-    baseSellingPrice: 449,
-    discountedPrice: 349,
-    customPrintingSurcharge: 35,
-    stockQty: 40,
-    active: true,
-    published: true,
-    featured: true,
-    enabledFields: {
-      name: true,
-      coupleNames: false,
-      birthdayDate: true,
-      anniversaryDate: false,
-      customMessage: true,
-      shortWishes: true,
-      photoUpload: true,
-      designVariation: true,
-    },
-    designVariations: [
-      { id: 'v-ivory', name: 'Warm Ivory Matte', accentHex: '#F5F3EF' },
-      { id: 'v-noir', name: 'Midnight Noir', accentHex: '#171717' },
-      { id: 'v-champagne', name: 'Champagne Gold Accent', accentHex: '#B69A78' },
-    ],
-    createdAt: '2026-12-12T10:00:00.000Z',
-    updatedAt: '2026-12-27T10:00:00.000Z',
-  },
-  {
-    id: 'tpl-anniv-forever',
-    slug: 'eternal-anniversary-couple-keepsake',
-    name: 'Eternal Anniversary Couple Keepsake',
-    categoryId: 'occ-anniversary',
-    description:
-      'Celebrate years together with engraved-style couple typography, special anniversary date, and your favorite moment.',
-    previewImage: IMG_ANNIVERSARY,
-    additionalPreviews: [IMG_COUPLE, IMG_WEDDING],
-    linkedProductId: 'wlr-9x13-acr-050',
-    availableSizes: ['9×13', '13×19', 'A4', 'A3'],
-    material: 'Natural Oak & Matte Black',
-    enableAcrylic: true,
-    enableGlass: true,
-    defaultSheet: 'acrylic',
-    baseSellingPrice: 499,
-    discountedPrice: 399,
-    customPrintingSurcharge: 40,
+    baseSellingPrice: cfg.compare,
+    discountedPrice: cfg.price,
+    customPrintingSurcharge: 30,
     stockQty: 30,
     active: true,
     published: true,
-    featured: true,
-    enabledFields: {
-      name: false,
-      coupleNames: true,
-      birthdayDate: false,
-      anniversaryDate: true,
-      customMessage: true,
-      shortWishes: true,
-      photoUpload: true,
-      designVariation: true,
-    },
-    designVariations: [
-      { id: 'v-editorial', name: 'Editorial Serif', accentHex: '#171717' },
-      { id: 'v-gold', name: 'Champagne Foil Print', accentHex: '#B69A78' },
-    ],
-    createdAt: '2026-12-12T10:00:00.000Z',
-    updatedAt: '2026-12-27T10:00:00.000Z',
-  },
-  {
-    id: 'tpl-couple-duo',
-    slug: 'couple-story-minimal-frame',
-    name: 'Our Story Couple Editorial Frame',
-    categoryId: 'occ-couple',
-    description:
-      'Minimalist museum-style couple portrait with personalized names and custom dedication message.',
-    previewImage: IMG_COUPLE,
-    additionalPreviews: [IMG_ANNIVERSARY],
-    linkedProductId: 'wlr-9x11-acr-050',
-    availableSizes: ['9×11', '9×13', '13×19'],
-    material: 'Matte Black Solid Wood',
-    enableAcrylic: true,
-    enableGlass: true,
-    defaultSheet: 'acrylic',
-    baseSellingPrice: 399,
-    discountedPrice: 329,
-    customPrintingSurcharge: 30,
-    stockQty: 25,
-    active: true,
-    published: true,
-    featured: true,
-    enabledFields: {
-      name: false,
-      coupleNames: true,
-      birthdayDate: false,
-      anniversaryDate: true,
-      customMessage: true,
-      shortWishes: false,
-      photoUpload: true,
-      designVariation: true,
-    },
-    designVariations: [
-      { id: 'v-mono', name: 'Monochrome Studio', accentHex: '#171717' },
-      { id: 'v-sand', name: 'Warm Sand Border', accentHex: '#D8CFC2' },
-    ],
-    createdAt: '2026-12-12T10:00:00.000Z',
-    updatedAt: '2026-12-27T10:00:00.000Z',
-  },
-  {
-    id: 'tpl-bestie-collage',
-    slug: 'best-friend-forever-memory-frame',
-    name: 'Best Friend Memory Tribute Frame',
-    categoryId: 'occ-best-friend',
-    description:
-      'Custom friend spotlight frame featuring your inside-joke caption, friendship date, and uploaded photo.',
-    previewImage: IMG_FRIENDS,
-    additionalPreviews: [IMG_BIRTHDAY],
-    linkedProductId: 'wlr-7x9-acr-050',
-    availableSizes: ['7×9', '9×11', '9×13'],
-    material: 'Matte Black Engineered Wood',
-    enableAcrylic: true,
-    enableGlass: false,
-    defaultSheet: 'acrylic',
-    baseSellingPrice: 349,
-    discountedPrice: 279,
-    customPrintingSurcharge: 25,
-    stockQty: 35,
-    active: true,
-    published: true,
-    featured: true,
-    enabledFields: {
-      name: true,
-      coupleNames: false,
-      birthdayDate: false,
-      anniversaryDate: false,
-      customMessage: true,
-      shortWishes: true,
-      photoUpload: true,
-      designVariation: true,
-    },
-    designVariations: [
-      { id: 'v-classic', name: 'Clean Archive', accentHex: '#171717' },
-      { id: 'v-beige', name: 'Soft Warm Beige', accentHex: '#EAE4DA' },
-    ],
-    createdAt: '2026-12-12T10:00:00.000Z',
-    updatedAt: '2026-12-27T10:00:00.000Z',
-  },
-  {
-    id: 'tpl-wedding-blessing',
-    slug: 'wedding-vows-keepsake-frame',
-    name: 'Sacred Vows Wedding Frame',
-    categoryId: 'occ-wedding',
-    description:
-      'Display bride & groom names, wedding date, and a custom blessing quote framed on 300 GSM archival stock.',
-    previewImage: IMG_WEDDING,
-    additionalPreviews: [IMG_ANNIVERSARY, IMG_SPECIAL],
-    linkedProductId: 'wlr-13x19-acr-050',
-    availableSizes: ['9×13', '13×19', 'A3'],
-    material: 'Champagne & Matte Black Wood',
-    enableAcrylic: true,
-    enableGlass: true,
-    defaultSheet: 'glass',
-    baseSellingPrice: 799,
-    discountedPrice: 649,
-    customPrintingSurcharge: 45,
-    stockQty: 20,
-    active: true,
-    published: true,
-    featured: true,
-    enabledFields: {
-      name: false,
-      coupleNames: true,
-      birthdayDate: false,
-      anniversaryDate: true,
-      customMessage: true,
-      shortWishes: true,
-      photoUpload: true,
-      designVariation: true,
-    },
-    designVariations: [
-      { id: 'v-goldleaf', name: 'Gold Foil Aesthetic', accentHex: '#B69A78' },
-      { id: 'v-obsidian', name: 'Obsidian Gallery', accentHex: '#171717' },
-    ],
-    createdAt: '2026-12-12T10:00:00.000Z',
-    updatedAt: '2026-12-27T10:00:00.000Z',
-  },
-];
+    featured: idx < 8,
+    enabledFields: resolvedFields,
+    designVariations: [],
+    createdAt: '2026-12-28T10:00:00.000Z',
+    updatedAt: '2026-12-28T10:00:00.000Z',
+  };
+});
 
-const KEY_CATEGORIES = 'wallora_gift_categories_v1';
-const KEY_TEMPLATES = 'wallora_gift_templates_v1';
+export const DEFAULT_GIFT_TEMPLATES: GiftTemplateRecord[] = ASSET_GIFT_TEMPLATES;
+
+const KEY_CATEGORIES = 'wallora_gift_categories_v2';
+const KEY_TEMPLATES = 'wallora_gift_templates_v3';
 const KEY_PACKAGING = 'wallora_gift_packaging_v1';
 const GIFT_UPDATED_EVENT = 'wallora-gift-studio-updated';
 

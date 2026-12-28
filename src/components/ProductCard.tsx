@@ -22,11 +22,12 @@ const CARD_SIZE_SCALE: Record<PosterSize, { widthClass: string; aspect: string }
   '6 × 8': { widthClass: 'w-[62%]', aspect: 'aspect-[6/8]' },
   '7 × 9': { widthClass: 'w-[68%]', aspect: 'aspect-[7/9]' },
   '9 × 11': { widthClass: 'w-[74%]', aspect: 'aspect-[9/11]' },
-  'A4': { widthClass: 'w-[78%]', aspect: 'aspect-[9/13]' },
-  'A3': { widthClass: 'w-[84%]', aspect: 'aspect-[30/42]' },
-  '12 × 18': { widthClass: 'w-[90%]', aspect: 'aspect-[2/3]' },
+  '9 × 13': { widthClass: 'w-[80%]', aspect: 'aspect-[9/13]' },
+  'A4': { widthClass: 'w-[80%]', aspect: 'aspect-[9/13]' },
+  'A3': { widthClass: 'w-[92%]', aspect: 'aspect-[13/19]' },
+  '12 × 18': { widthClass: 'w-[92%]', aspect: 'aspect-[13/19]' },
   '13 × 19': { widthClass: 'w-[92%]', aspect: 'aspect-[13/19]' },
-  '18 × 24': { widthClass: 'w-[98%]', aspect: 'aspect-[3/4]' },
+  '18 × 24': { widthClass: 'w-[92%]', aspect: 'aspect-[13/19]' },
 };
 
 export interface ProductCardProps {
@@ -46,7 +47,7 @@ const ProductCard = ({
   framed = false,
   frameColor = 'black',
   withMat = false,
-  size = 'A4',
+  size = '9 × 13',
   borderWidth = '0.5',
   sheetType = 'glass',
 }: ProductCardProps) => {

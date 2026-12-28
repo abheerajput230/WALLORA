@@ -44,14 +44,15 @@ const SIZE_PREVIEW_SCALE: Record<
   PosterSize,
   { widthPct: number; aspectClass: string; rulerLabel: string }
 > = {
-  '6 × 8': { widthPct: 44, aspectClass: 'aspect-[6/8]', rulerLabel: '6 × 8 in • Poster 5 × 7 in' },
-  '7 × 9': { widthPct: 49, aspectClass: 'aspect-[7/9]', rulerLabel: '7 × 9 in • Poster 6 × 8 in' },
-  '9 × 11': { widthPct: 53, aspectClass: 'aspect-[9/11]', rulerLabel: '9 × 11 in • Poster 8 × 10 in' },
-  'A4': { widthPct: 56, aspectClass: 'aspect-[9/13]', rulerLabel: '9 × 13 in • Poster 8 × 12 in' },
-  'A3': { widthPct: 70, aspectClass: 'aspect-[30/42]', rulerLabel: 'A3 • 29.7 × 42 cm' },
-  '12 × 18': { widthPct: 80, aspectClass: 'aspect-[2/3]', rulerLabel: '12 × 18 in • 30.5 × 45.7 cm' },
-  '13 × 19': { widthPct: 84, aspectClass: 'aspect-[13/19]', rulerLabel: '13 × 19 in Frame • Poster 12 × 18 in' },
-  '18 × 24': { widthPct: 96, aspectClass: 'aspect-[3/4]', rulerLabel: '18 × 24 in • 45.7 × 61 cm' },
+  '6 × 8': { widthPct: 44, aspectClass: 'aspect-[6/8]', rulerLabel: '6 × 8 in Frame • Poster: 5 × 7 in' },
+  '7 × 9': { widthPct: 49, aspectClass: 'aspect-[7/9]', rulerLabel: '7 × 9 in Frame • Poster: 6 × 8 in' },
+  '9 × 11': { widthPct: 55, aspectClass: 'aspect-[9/11]', rulerLabel: '9 × 11 in Frame • Poster: 8 × 10 in' },
+  '9 × 13': { widthPct: 62, aspectClass: 'aspect-[9/13]', rulerLabel: '9 × 13 in Frame • Poster: A4 (8 × 12 in)' },
+  'A4': { widthPct: 62, aspectClass: 'aspect-[9/13]', rulerLabel: '9 × 13 in Frame • Poster: A4 (8 × 12 in)' },
+  'A3': { widthPct: 84, aspectClass: 'aspect-[13/19]', rulerLabel: '13 × 19 in Frame • Poster: A3 (12 × 18 in)' },
+  '12 × 18': { widthPct: 84, aspectClass: 'aspect-[13/19]', rulerLabel: '13 × 19 in Frame • Poster: A3 (12 × 18 in)' },
+  '13 × 19': { widthPct: 84, aspectClass: 'aspect-[13/19]', rulerLabel: '13 × 19 in Frame • Poster: A3 (12 × 18 in)' },
+  '18 × 24': { widthPct: 84, aspectClass: 'aspect-[13/19]', rulerLabel: '13 × 19 in Frame • Poster: A3 (12 × 18 in)' },
 };
 
 const ProductDetail = () => {
@@ -59,10 +60,9 @@ const ProductDetail = () => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
 
-  // Load all catalog products including real raw posters
+  // Load only real assets catalog
   const allCatalogProducts = useMemo(() => {
-    const raw = getRawProducts();
-    return [...raw, ...products];
+    return getRawProducts();
   }, []);
 
   // Find product by id
@@ -77,7 +77,7 @@ const ProductDetail = () => {
   const initialBorderParam = searchParams.get('border') as BorderWidthId | null;
   const initialSheetParam = searchParams.get('sheet') as SheetTypeId | null;
   const validInitialSize: PosterSize =
-    initialSizeParam && SIZES_LIST.includes(initialSizeParam) ? initialSizeParam : 'A4';
+    initialSizeParam && SIZES_LIST.includes(initialSizeParam) ? initialSizeParam : '9 × 13';
 
   const [selectedSize, setSelectedSize] = useState<PosterSize>(validInitialSize);
   const [isFramed, setIsFramed] = useState<boolean>(
@@ -96,7 +96,7 @@ const ProductDetail = () => {
   const [liked, setLiked] = useState<boolean>(false);
   const [addedToast, setAddedToast] = useState<boolean>(false);
 
-  const activeSizeScale = SIZE_PREVIEW_SCALE[selectedSize] || SIZE_PREVIEW_SCALE['A4'];
+  const activeSizeScale = SIZE_PREVIEW_SCALE[selectedSize] || SIZE_PREVIEW_SCALE['9 × 13'];
 
   if (!product) {
     return (
@@ -366,14 +366,14 @@ const ProductDetail = () => {
             <div>
               <div className="flex items-center justify-between mb-2.5">
                 <label className="text-xs font-bold uppercase tracking-wider text-neutral-800">
-                  1. Select Poster Size
+                  1. Frame Size (A4 Exclusive)
                 </label>
                 <span className="text-xs text-neutral-500">
                   {SIZE_PRICING[selectedSize].dimensions}
                 </span>
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              <div className="grid grid-cols-1 gap-2.5">
                 {SIZES_LIST.map(size => {
                   const szFramedPrice =
                     getOnlineFramePriceForSpec(
@@ -393,17 +393,24 @@ const ProductDetail = () => {
                       key={size}
                       type="button"
                       onClick={() => setSelectedSize(size)}
-                      className={`p-3 rounded-xl border text-left transition-all ${
+                      className={`p-3 rounded-xl border text-left transition-all flex items-center justify-between ${
                         isSelected
                           ? 'border-neutral-900 bg-neutral-900 text-white shadow-md'
                           : 'border-[#E5E5E5] bg-white text-neutral-800 hover:border-neutral-400'
                       }`}
                     >
-                      <div className="font-bold text-sm">
-                        {size === 'A4' ? '9 × 13" (A4)' : size}
+                      <div>
+                        <div className="font-bold text-sm">{size}&quot; Frame</div>
+                        <div
+                          className={`text-[11px] mt-0.5 ${
+                            isSelected ? 'text-neutral-300' : 'text-neutral-500'
+                          }`}
+                        >
+                          Poster: A4 (8 × 12 in, 300 GSM) • Short / other sizes unavailable
+                        </div>
                       </div>
                       <div
-                        className={`text-xs mt-1 font-semibold ${
+                        className={`text-sm font-semibold ${
                           isSelected ? 'text-white' : 'text-neutral-900'
                         }`}
                       >

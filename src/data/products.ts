@@ -1,4 +1,4 @@
-export type PosterSize = '6 × 8' | '7 × 9' | '9 × 11' | 'A4' | 'A3' | '12 × 18' | '13 × 19' | '18 × 24';
+export type PosterSize = '6 × 8' | '7 × 9' | '9 × 11' | '9 × 13' | 'A4' | 'A3' | '12 × 18' | '13 × 19' | '18 × 24';
 
 export interface SizeOption {
   label: PosterSize;
@@ -52,7 +52,7 @@ export interface CartItem {
 export const SIZE_PRICING: Record<PosterSize, SizeOption> = {
   '6 × 8': {
     label: '6 × 8',
-    dimensions: '6 × 8 in Frame • 5 × 7 in (300 GSM)',
+    dimensions: '6 × 8 in Frame • Poster: 5 × 7 in (300 GSM)',
     unframedPrice: 20,
     framedPrice: 149,
     originalUnframedPrice: 69,
@@ -62,7 +62,7 @@ export const SIZE_PRICING: Record<PosterSize, SizeOption> = {
   },
   '7 × 9': {
     label: '7 × 9',
-    dimensions: '7 × 9 in Frame • 6 × 8 in (300 GSM)',
+    dimensions: '7 × 9 in Frame • Poster: 6 × 8 in (300 GSM)',
     unframedPrice: 25,
     framedPrice: 179,
     originalUnframedPrice: 79,
@@ -72,17 +72,17 @@ export const SIZE_PRICING: Record<PosterSize, SizeOption> = {
   },
   '9 × 11': {
     label: '9 × 11',
-    dimensions: '9 × 11 in Frame • 8 × 10 in (300 GSM)',
+    dimensions: '9 × 11 in Frame • Poster: 8 × 10 in (300 GSM)',
     unframedPrice: 20,
     framedPrice: 199,
     originalUnframedPrice: 89,
     originalFramedPrice: 399,
     bestFor: 'Workspace walls, portraits & balanced grids',
-    badge: 'Popular Size',
+    badge: 'Popular Compact',
   },
-  'A4': {
-    label: 'A4',
-    dimensions: '9 × 13 in Frame • 8 × 12 in (300 GSM)',
+  '9 × 13': {
+    label: '9 × 13',
+    dimensions: '9 × 13 in Frame • Poster: A4 (8 × 12 in, 300 GSM)',
     unframedPrice: 30,
     framedPrice: 249,
     originalUnframedPrice: 99,
@@ -90,57 +90,63 @@ export const SIZE_PRICING: Record<PosterSize, SizeOption> = {
     competitorPriceUnframed: 149,
     competitorPriceFramed: 499,
     bestFor: 'Study desks, bedroom collage walls & multi-poster packs',
-    badge: 'Super Value',
+    badge: 'Bestselling 9×13"',
+  },
+  'A4': {
+    label: 'A4',
+    dimensions: '9 × 13 in Frame • Poster: A4 (8 × 12 in, 300 GSM)',
+    unframedPrice: 30,
+    framedPrice: 249,
+    originalUnframedPrice: 99,
+    originalFramedPrice: 699,
+    competitorPriceUnframed: 149,
+    competitorPriceFramed: 499,
+    bestFor: 'Study desks, bedroom collage walls & multi-poster packs',
+    badge: 'Bestselling 9×13"',
   },
   'A3': {
     label: 'A3',
-    dimensions: '11.7 × 16.5 in (29.7 × 42 cm)',
-    unframedPrice: 99,
-    framedPrice: 549,
-    originalUnframedPrice: 249,
-    originalFramedPrice: 999,
-    competitorPriceUnframed: 249,
-    competitorPriceFramed: 799,
-    bestFor: 'Bedroom art, anime & gaming setups, studio rooms',
-    badge: 'Anime & Pop Culture',
-  },
-  '12 × 18': {
-    label: '12 × 18',
-    dimensions: '12 × 18 in (30.5 × 45.7 cm)',
-    unframedPrice: 149,
-    framedPrice: 549,
-    originalUnframedPrice: 349,
-    originalFramedPrice: 1299,
-    competitorPriceUnframed: 299,
-    competitorPriceFramed: 999,
-    bestFor: 'Gaming dens, living room accent walls & iconic movie prints',
-    badge: '★ #1 Best Seller in India',
-  },
-  '13 × 19': {
-    label: '13 × 19',
-    dimensions: '13 × 19 in Frame • 12 × 18 in (300 GSM)',
+    dimensions: '13 × 19 in Frame • Poster: A3 (12 × 18 in, 300 GSM)',
     unframedPrice: 149,
     framedPrice: 649,
     originalUnframedPrice: 349,
     originalFramedPrice: 1299,
-    bestFor: 'Large statement frames in Acrylic or Clear Glass',
-    badge: 'Large Frame Edition',
+    bestFor: 'Main living room centerpiece • Poster: A3 (12 × 18 in)',
+    badge: 'Largest Frame',
+  },
+  '12 × 18': {
+    label: '12 × 18',
+    dimensions: '13 × 19 in Frame • Poster: A3 (12 × 18 in, 300 GSM)',
+    unframedPrice: 149,
+    framedPrice: 649,
+    originalUnframedPrice: 349,
+    originalFramedPrice: 1299,
+    bestFor: 'Gaming dens, living room accent walls & iconic prints',
+    badge: 'A3 Poster (12 × 18 in)',
+  },
+  '13 × 19': {
+    label: '13 × 19',
+    dimensions: '13 × 19 in Frame • Poster: A3 (12 × 18 in, 300 GSM)',
+    unframedPrice: 149,
+    framedPrice: 649,
+    originalUnframedPrice: 349,
+    originalFramedPrice: 1299,
+    bestFor: 'Largest statement frame • Poster: A3 (12 × 18 in)',
+    badge: '★ Largest Frame (13×19")',
   },
   '18 × 24': {
     label: '18 × 24',
-    dimensions: '18 × 24 in (45.7 × 61 cm)',
-    unframedPrice: 299,
-    framedPrice: 1199,
-    originalUnframedPrice: 699,
-    originalFramedPrice: 2199,
-    competitorPriceUnframed: 499,
-    competitorPriceFramed: 1799,
-    bestFor: 'Master living room centerpiece, main hallway & office lobby',
+    dimensions: '13 × 19 in Frame • Poster: A3 (12 × 18 in, 300 GSM)',
+    unframedPrice: 149,
+    framedPrice: 649,
+    originalUnframedPrice: 349,
+    originalFramedPrice: 1299,
+    bestFor: 'Master living room centerpiece',
     badge: 'Grand Statement',
   },
 };
 
-export const SIZES_LIST: PosterSize[] = ['6 × 8', '7 × 9', '9 × 11', 'A4', 'A3', '13 × 19', '18 × 24'];
+export const SIZES_LIST: PosterSize[] = ['9 × 13'];
 
 export const FRAME_OPTIONS: FrameOption[] = [
   { label: 'Matte Black', colorCode: '#111111', description: 'Deep satin black synthetic wood moulding' },
