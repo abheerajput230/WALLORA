@@ -43,7 +43,7 @@ const Hero = () => {
       <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-10 sm:py-14 lg:py-16">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           {/* Left Editorial Typography Column */}
-          <div className="lg:col-span-5 space-y-6 lg:pr-4 order-2 lg:order-1">
+          <div className="lg:col-span-5 space-y-6 lg:pr-4 order-1">
             <div className="inline-flex items-center gap-2.5 text-[11px] font-medium uppercase tracking-[0.24em] text-[#777777]">
               <span className="w-6 h-[1px] bg-[#B69A78]" />
               <span>Turn Your Walls Into Art</span>
@@ -95,7 +95,7 @@ const Hero = () => {
           </div>
 
           {/* Right: Live Framed Showcase of 6 Occasion Categories */}
-          <div className="lg:col-span-7 order-1 lg:order-2">
+          <div className="lg:col-span-7 order-2">
             <div className="bg-[#FAF8F4] border border-[#E4DFD6] rounded-[2px] p-5 sm:p-8 space-y-6">
               {/* Highlighted Active & Companion Framed Keepsakes */}
               <div className="grid grid-cols-1 sm:grid-cols-12 gap-6 items-center">
