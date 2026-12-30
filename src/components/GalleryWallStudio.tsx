@@ -66,17 +66,17 @@ export const GalleryWallStudio = () => {
     const raw = allRawPosters;
     return {
       slot1:
-        raw.find(r => r.folder.toLowerCase().includes('car') || r.title.toLowerCase().includes('porsche') || r.title.toLowerCase().includes('bmw')) ||
-        raw[0] || { imageSrc: products[0]?.image || '', title: 'The Porsche Legend' },
+        raw.find(r => r.folder.toLowerCase().includes('aesthetic') || r.folder.toLowerCase().includes('typography')) ||
+        raw[0] || { imageSrc: products[0]?.image || '', title: 'Editorial Minimal Print' },
       slot2:
-        raw.find(r => r.folder.toLowerCase().includes('anime') || r.title.toLowerCase().includes('itachi') || r.title.toLowerCase().includes('sukuna')) ||
-        raw[1] || { imageSrc: products[1]?.image || '', title: 'Anime Masterpiece' },
+        raw.find(r => r.folder.toLowerCase().includes('minimal')) ||
+        raw[1] || { imageSrc: products[1]?.image || '', title: 'Minimalist Wall Art' },
       slot3:
         raw.find(r => r.folder.toLowerCase().includes('sport') || r.title.toLowerCase().includes('ronaldo') || r.title.toLowerCase().includes('dhoni')) ||
         raw[2] || { imageSrc: products[2]?.image || '', title: 'Sports Icon Tribute' },
       slot4:
-        raw.find(r => r.folder.toLowerCase().includes('bike') || r.title.toLowerCase().includes('ducati') || r.title.toLowerCase().includes('s1000rr')) ||
-        raw[3] || { imageSrc: products[3]?.image || '', title: 'Ducati Superbike' },
+        raw.find(r => r.folder.toLowerCase().includes('bike')) ||
+        raw[3] || { imageSrc: products[3]?.image || '', title: 'Superbike Study' },
       slot5:
         raw.find(r => r.folder.toLowerCase().includes('god') || r.title.toLowerCase().includes('krishna') || r.title.toLowerCase().includes('mahadev')) ||
         raw[4] || { imageSrc: products[4]?.image || '', title: 'Sacred Devotion' },

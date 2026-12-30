@@ -34,6 +34,7 @@ import {
 } from '@/utils/pricingEngine';
 import {
   attemptAdminLogin,
+  fetchProtectedAdminData,
   getOwnerEmail,
   isAdminSessionUnlocked,
   lockAdminSession,
@@ -67,10 +68,19 @@ const PricingStudioPage: React.FC = () => {
   const [password, setPassword] = useState('');
   const [showPass, setShowPass] = useState(false);
   const [authError, setAuthError] = useState('');
+  const [isVerifying, setIsVerifying] = useState(false);
   const requiredOwnerEmail = getOwnerEmail();
 
   useEffect(() => {
     if (!isUnlocked) return;
+    fetchProtectedAdminData().then((res) => {
+      if (!res.ok) {
+        setIsUnlocked(false);
+        return;
+      }
+      if (res.data?.studioProducts) setProducts(res.data.studioProducts);
+      if (res.data?.studioSettings) setSettings(res.data.studioSettings);
+    });
     const onActivity = () => touchAdminSession();
     window.addEventListener('pointerdown', onActivity);
     window.addEventListener('keydown', onActivity);
@@ -92,15 +102,24 @@ const PricingStudioPage: React.FC = () => {
   const [combos, setCombos] = useState<ComboPackage[]>(() => loadStudioCombos());
   const [editingProduct, setEditingProduct] = useState<FramePricingProduct | null>(null);
 
-  const handleUnlock = (e: React.FormEvent) => {
+  const handleUnlock = async (e: React.FormEvent) => {
     e.preventDefault();
-    const res = attemptAdminLogin(password, ownerEmailInput);
-    if (res.ok) {
-      setIsUnlocked(true);
-      setPassword('');
-      setAuthError('');
-    } else {
-      setAuthError(res.error || 'Incorrect owner credentials.');
+    if (isVerifying) return;
+    setIsVerifying(true);
+    setAuthError('');
+    try {
+      const res = await attemptAdminLogin(password, ownerEmailInput);
+      if (res.ok) {
+        if (res.data?.studioProducts) setProducts(res.data.studioProducts);
+        if (res.data?.studioSettings) setSettings(res.data.studioSettings);
+        setIsUnlocked(true);
+        setPassword('');
+        setAuthError('');
+      } else {
+        setAuthError(res.error || 'Incorrect owner credentials.');
+      }
+    } finally {
+      setIsVerifying(false);
     }
   };
 
@@ -151,13 +170,17 @@ const PricingStudioPage: React.FC = () => {
     saveStudioSettings(next);
   };
 
-  const handleResetAllStudio = () => {
-    setSettings(DEFAULT_GLOBAL_SETTINGS);
-    setProducts(DEFAULT_STUDIO_PRODUCTS);
+  const handleResetAllStudio = async () => {
     setCombos(DEFAULT_COMBO_PACKAGES);
-    saveStudioSettings(DEFAULT_GLOBAL_SETTINGS);
-    saveStudioProducts(DEFAULT_STUDIO_PRODUCTS);
     saveStudioCombos(DEFAULT_COMBO_PACKAGES);
+    const fresh = await fetchProtectedAdminData();
+    if (fresh.ok && fresh.data?.studioProducts && fresh.data?.studioSettings) {
+      setProducts(fresh.data.studioProducts);
+      setSettings(fresh.data.studioSettings);
+    } else {
+      setSettings(DEFAULT_GLOBAL_SETTINGS);
+      setProducts(DEFAULT_STUDIO_PRODUCTS);
+    }
     setEditingProduct(null);
   };
 
@@ -217,10 +240,11 @@ const PricingStudioPage: React.FC = () => {
 
             <button
               type="submit"
-              className="w-full py-2.5 bg-[#171717] hover:bg-black text-white text-xs font-semibold uppercase tracking-[0.18em] rounded-[4px] inline-flex items-center justify-center gap-2 transition-colors"
+              disabled={isVerifying}
+              className="w-full py-2.5 bg-[#171717] hover:bg-black disabled:opacity-60 text-white text-xs font-semibold uppercase tracking-[0.18em] rounded-[4px] inline-flex items-center justify-center gap-2 transition-colors"
             >
               <Unlock size={14} />
-              <span>Unlock Studio</span>
+              <span>{isVerifying ? 'Verifying...' : 'Unlock Studio'}</span>
             </button>
           </form>
         </div>

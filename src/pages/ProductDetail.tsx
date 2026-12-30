@@ -20,25 +20,40 @@ import {
   SIZE_PRICING,
   FRAME_OPTIONS,
   PosterSize,
-  calculatePrice,
   calculateOriginalPrice,
-  PASSE_PARTOUT_MAT_EXTRA,
   generateProductWhatsAppUrl,
-  FREE_SHIPPING_THRESHOLD,
+  HARYANA_SHIPPING_COST,
+  OUTSIDE_HARYANA_SHIPPING_COST,
   MINIMUM_ORDER_AMOUNT,
 } from '@/data/products';
 
-const PRODUCT_DETAIL_SIZES: PosterSize[] = ['9 × 13', '13 × 19'];
+const PRODUCT_DETAIL_SIZES: PosterSize[] = ['6 × 8', '7 × 9', '9 × 11', '9 × 13', '13 × 19'];
+
+const PACK_OPTIONS: { id: PricePackKey; label: string; frames: number }[] = [
+  { id: 'set3', label: 'Set of 3 Frames', frames: 3 },
+  { id: 'set4', label: 'Set of 4 Frames', frames: 4 },
+  { id: 'set5', label: 'Set of 5 Frames', frames: 5 },
+  { id: 'set6', label: 'Set of 6 Frames', frames: 6 },
+];
+
+const POSTER_DIMENSIONS_LABEL: Record<string, string> = {
+  '6 × 8': 'Poster: 5 × 7 in (300 GSM)',
+  '7 × 9': 'Poster: 6 × 8 in (300 GSM)',
+  '9 × 11': 'Poster: 8 × 10 in (300 GSM)',
+  '9 × 13': 'Poster: A4 • 8 × 12 in (300 GSM)',
+  '13 × 19': 'Poster: A3 • 12 × 18 in (300 GSM)',
+};
 import { getRawProducts } from '@/data/rawPosters';
 import { useCart } from '@/context/CartContext';
 import ProductCard from '@/components/ProductCard';
 import RealisticFrame from '@/components/RealisticFrame';
 import {
-  useSignatureRates,
-  getOnlineFramePriceForSpec,
-  type BorderWidthId,
-  type SheetTypeId,
-} from '@/data/offlineRates';
+  getWebsitePrice,
+  normalizeStandardSizeKey,
+  PACK_FRAME_COUNTS,
+  type PricePackKey,
+} from '@/data/websitePriceList';
+import { type BorderWidthId } from '@/data/offlineRates';
 
 const SIZE_PREVIEW_SCALE: Record<
   PosterSize,
@@ -71,24 +86,23 @@ const ProductDetail = () => {
   }, [allCatalogProducts, id]);
 
   const { addItem } = useCart();
-  const { sizeRates, extraRates } = useSignatureRates();
 
   const initialSizeParam = searchParams.get('size') as PosterSize | null;
   const initialBorderParam = searchParams.get('border') as BorderWidthId | null;
-  const initialSheetParam = searchParams.get('sheet') as SheetTypeId | null;
+  const initialPackParam = searchParams.get('pack') as PricePackKey | null;
   const validInitialSize: PosterSize =
     initialSizeParam && PRODUCT_DETAIL_SIZES.includes(initialSizeParam) ? initialSizeParam : '9 × 13';
+  const validInitialPack: PricePackKey =
+    initialPackParam && ['set3', 'set4', 'set5', 'set6'].includes(initialPackParam)
+      ? initialPackParam
+      : 'set3';
 
   const [selectedSize, setSelectedSize] = useState<PosterSize>(validInitialSize);
+  const [selectedPack, setSelectedPack] = useState<PricePackKey>(validInitialPack);
   const isFramed = true;
   const [borderWidth, setBorderWidth] = useState<BorderWidthId>(
     initialBorderParam === '1' ? '1' : '0.75'
   );
-  const [sheetType, setSheetType] = useState<SheetTypeId>(
-    initialSheetParam === 'glass' ? 'glass' : 'acrylic'
-  );
-  const [withPosterInFrame, setWithPosterInFrame] = useState<boolean>(true);
-  const [withMat, setWithMat] = useState<boolean>(searchParams.get('mat') === '1');
   const [selectedFrameColor, setSelectedFrameColor] = useState<string>('Matte Black');
   const [quantity, setQuantity] = useState<number>(1);
   const [liked, setLiked] = useState<boolean>(false);
@@ -115,40 +129,31 @@ const ProductDetail = () => {
     );
   }
 
-  // Dynamic price calculation synced with Admin Online/Acrylic/Border rates
-  const dynamicFramedBase = getOnlineFramePriceForSpec(
-    selectedSize,
-    borderWidth,
-    sheetType,
-    sizeRates,
-    extraRates,
-    withPosterInFrame
-  );
-  const framedRate =
-    dynamicFramedBase !== null
-      ? dynamicFramedBase + (withMat ? PASSE_PARTOUT_MAT_EXTRA : 0)
-      : calculatePrice(selectedSize, true, withMat);
-  const unitPrice = framedRate;
-  const originalUnitPrice = calculateOriginalPrice(selectedSize, true, withMat);
+  // Dynamic Set of 3–6 price synced with Website Price List (300 GSM poster + Clear Glass included)
+  const standardSizeKey = normalizeStandardSizeKey(selectedSize);
+  const packFrameCount = PACK_FRAME_COUNTS[selectedPack];
+  const unitPrice = getWebsitePrice(standardSizeKey, selectedPack, borderWidth);
+  const originalUnitPrice =
+    calculateOriginalPrice(selectedSize, true, false) * Math.max(2, packFrameCount - 1);
   const totalPrice = unitPrice * quantity;
   const meetsMinimumOrder = totalPrice >= MINIMUM_ORDER_AMOUNT;
-  const discountPercent = Math.round(((originalUnitPrice - unitPrice) / originalUnitPrice) * 100);
+  const discountPercent = Math.max(
+    10,
+    Math.min(70, Math.round(((originalUnitPrice - unitPrice) / originalUnitPrice) * 100))
+  );
 
   // Related posters matching current poster category
   const related = allCatalogProducts
     .filter(p => p.id !== product.id && (p.category === product.category || p.subcategory === product.subcategory))
     .slice(0, 4);
 
-  const specDesc = isFramed
-    ? `${borderWidth}" Border • ${sheetType === 'acrylic' ? 'Acrylic Sheet' : 'Clear Glass'} • ${withPosterInFrame ? 'With 300 GSM Poster' : 'Frame Only (Without Poster)'
-    }${withMat ? ' + Mat' : ''}`
-    : undefined;
+  const specDesc = `Set of ${packFrameCount} • ${borderWidth}" Border • Clear Glass • With 300 GSM Poster`;
 
   const handleAddToCart = () => {
     addItem(
       product,
-      selectedSize === 'A4' ? '9 × 13"' : selectedSize,
-      isFramed,
+      `${standardSizeKey}" • Set of ${packFrameCount}`,
+      true,
       selectedFrameColor,
       quantity,
       unitPrice,
@@ -161,8 +166,8 @@ const ProductDetail = () => {
   const handleBuyNow = () => {
     addItem(
       product,
-      selectedSize === 'A4' ? '9 × 13"' : selectedSize,
-      isFramed,
+      `${standardSizeKey}" • Set of ${packFrameCount}`,
+      true,
       selectedFrameColor,
       quantity,
       unitPrice,
@@ -176,14 +181,12 @@ const ProductDetail = () => {
     const url = generateProductWhatsAppUrl(
       product,
       selectedSize,
-      isFramed,
+      true,
       selectedFrameColor,
       quantity,
-      withMat,
+      false,
       unitPrice,
-      `${borderWidth}" Border • ${sheetType === 'acrylic' ? 'Acrylic Sheet' : 'Clear Glass'} • ${
-        withPosterInFrame ? 'With 300 GSM Poster' : 'Frame Only'
-      }`
+      `Set of ${packFrameCount} • ${borderWidth}" Border • Clear Glass • 300 GSM Poster Included`
     );
     window.open(url, '_blank', 'noopener,noreferrer');
   };
@@ -243,7 +246,7 @@ const ProductDetail = () => {
                       }
                       aspectRatio={activeSizeScale.aspectClass}
                       sizeLabel={selectedSize}
-                      withMat={withMat}
+                      withMat={false}
                       className="w-full flex items-center justify-center"
                     />
                   ) : (
@@ -329,10 +332,11 @@ const ProductDetail = () => {
 
               <div className="mt-2 text-xs text-neutral-500 flex items-center justify-between">
                 <span>
-                  Configured: <strong className="text-neutral-800">{selectedSize}</strong> •{' '}
+                  Configured:{' '}
                   <strong className="text-neutral-800">
-                    {isFramed ? `With Frame (${selectedFrameColor})` : 'Without Frame (Rolled)'}
-                  </strong>
+                    {selectedSize} • Set of {packFrameCount}
+                  </strong>{' '}
+                  • <strong className="text-neutral-800">{selectedFrameColor} • {borderWidth}&quot; Clear Glass</strong>
                 </span>
                 {quantity > 1 && (
                   <span className="font-bold text-neutral-900">
@@ -353,23 +357,11 @@ const ProductDetail = () => {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 {PRODUCT_DETAIL_SIZES.map(size => {
-                  const szFramedPrice =
-                    getOnlineFramePriceForSpec(
-                      size,
-                      borderWidth,
-                      sheetType,
-                      sizeRates,
-                      extraRates,
-                      withPosterInFrame
-                    ) ?? calculatePrice(size, true, withMat);
-                  const sizePrice = isFramed
-                    ? szFramedPrice + (withMat ? PASSE_PARTOUT_MAT_EXTRA : 0)
-                    : calculatePrice(size, false, false);
+                  const sKey = normalizeStandardSizeKey(size);
+                  const sizePrice = getWebsitePrice(sKey, selectedPack, borderWidth);
                   const isSelected = selectedSize === size;
                   const posterLabel =
-                    size === '13 × 19'
-                      ? 'Poster: 12 × 18 in (A3, 300 GSM)'
-                      : 'Poster: 8 × 12 in (A4, 300 GSM)';
+                    POSTER_DIMENSIONS_LABEL[size] || SIZE_PRICING[size]?.dimensions || '';
                   return (
                     <button
                       key={size}
@@ -401,17 +393,41 @@ const ProductDetail = () => {
               </div>
             </div>
 
-            {/* 2. Framing Note (Single unframed poster disabled; framed editions start at ₹349) */}
-            <div className="p-3.5 rounded-xl bg-white border border-[#E5E5E5] flex items-center justify-between gap-3">
-              <div>
-                <span className="text-xs font-bold uppercase tracking-wider text-neutral-900 block">
-                  Framed Edition Included
+            {/* 2. Set Quantity Selector (Normal frames sold in Sets of 3 to 6) */}
+            <div className="space-y-2.5 pt-1">
+              <div className="flex items-center justify-between">
+                <label className="text-xs font-bold uppercase tracking-wider text-neutral-800">
+                  2. Select Frame Set (3 to 6 Frames)
+                </label>
+                <span className="text-[11px] font-semibold text-neutral-600">
+                  3 frames from ₹280
                 </span>
-                <p className="text-[11px] text-neutral-500 mt-0.5">
-                  Single unframed posters are not sold individually. Minimum order ₹{MINIMUM_ORDER_AMOUNT}.
-                </p>
               </div>
-              <span className="text-sm font-bold text-neutral-900 shrink-0">₹{framedRate}</span>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                {PACK_OPTIONS.map((pk) => {
+                  const pkPrice = getWebsitePrice(standardSizeKey, pk.id, borderWidth);
+                  const active = selectedPack === pk.id;
+                  return (
+                    <button
+                      key={pk.id}
+                      type="button"
+                      onClick={() => setSelectedPack(pk.id)}
+                      className={`p-2.5 rounded-xl border text-left transition-all ${active
+                        ? 'border-neutral-900 bg-neutral-900 text-white shadow-sm'
+                        : 'border-[#E5E5E5] bg-white text-neutral-800 hover:border-neutral-400'
+                        }`}
+                    >
+                      <div className="text-xs font-bold">Set of {pk.frames}</div>
+                      <div className={`text-xs font-semibold mt-0.5 ${active ? 'text-neutral-200' : 'text-neutral-600'}`}>
+                        ₹{pkPrice}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+              <p className="text-[11px] text-neutral-500">
+                Normal frames are sold in sets of 3 to 6. Clear Glass &amp; 300 GSM poster included. Single personalised frames start at ₹249 in Gift Studio.
+              </p>
             </div>
 
             {/* 3. Frame Color (Only when framed) */}
@@ -481,62 +497,18 @@ const ProductDetail = () => {
                     <label className="text-[11px] font-bold uppercase tracking-wider text-neutral-700 block mb-1.5">
                       Front Sheet Type
                     </label>
-                    <div className="grid grid-cols-2 gap-2">
-                      {(['acrylic', 'glass'] as SheetTypeId[]).map((sh) => (
-                        <button
-                          key={sh}
-                          type="button"
-                          onClick={() => setSheetType(sh)}
-                          className={`py-2 px-3 rounded-xl border text-xs font-bold transition-all ${sheetType === sh
-                            ? 'border-neutral-900 bg-neutral-900 text-white'
-                            : 'border-[#E5E5E5] bg-white text-neutral-800 hover:border-neutral-300'
-                            }`}
-                        >
-                          {sh === 'acrylic' ? 'Acrylic Sheet' : 'Clear Glass'}
-                        </button>
-                      ))}
+                    <div className="grid grid-cols-1 gap-2">
+                      <div className="py-2 px-3 rounded-xl border border-neutral-900 bg-neutral-900 text-white text-xs font-bold text-center">
+                        Clear Glass
+                      </div>
                     </div>
                   </div>
                 </div>
 
-                {/* With Poster vs Frame Only Toggle */}
-                <div className="pt-1">
-                  <div className="grid grid-cols-2 gap-2">
-                    {[
-                      { val: true, label: 'With 300 GSM Poster' },
-                      { val: false, label: 'Without Poster (Frame Only)' },
-                    ].map((opt) => (
-                      <button
-                        key={String(opt.val)}
-                        type="button"
-                        onClick={() => setWithPosterInFrame(opt.val)}
-                        className={`py-2 px-3 rounded-xl border text-xs font-bold transition-all ${withPosterInFrame === opt.val
-                          ? 'border-neutral-900 bg-neutral-900 text-white'
-                          : 'border-[#E5E5E5] bg-white text-neutral-800 hover:border-neutral-300'
-                          }`}
-                      >
-                        {opt.label}
-                      </button>
-                    ))}
-                  </div>
+                {/* 300 GSM Poster & Clear Glass Included */}
+                <div className="p-2.5 rounded-xl bg-neutral-100 border border-neutral-200 text-xs font-medium text-neutral-800">
+                  300 GSM Archival Poster + Clear Glass included in every frame ({packFrameCount} frames total).
                 </div>
-
-                {/* Passe-Partout White Mat Border temporarily hidden
-                <button
-                  type="button"
-                  onClick={() => setWithMat(!withMat)}
-                  className={`w-full mt-2 px-4 py-2.5 rounded-xl border text-xs font-semibold flex items-center justify-between transition-all ${
-                    withMat
-                      ? 'border-neutral-900 bg-neutral-100 text-neutral-950'
-                      : 'border-[#E5E5E5] bg-white text-neutral-700 hover:border-neutral-300'
-                  }`}
-                >
-                  <span>Passe-Partout White Mat Border</span>
-                  <span className="font-bold">
-                    {withMat ? `ON (+₹${PASSE_PARTOUT_MAT_EXTRA})` : `OFF (+₹${PASSE_PARTOUT_MAT_EXTRA})`}
-                  </span>
-                </button>
-                */}
               </motion.div>
             )}
 
@@ -573,8 +545,7 @@ const ProductDetail = () => {
             <div className="space-y-3 pt-2">
               {!meetsMinimumOrder && (
                 <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
-                  Minimum order amount is <strong>₹{MINIMUM_ORDER_AMOUNT}</strong>. Increase quantity or choose{' '}
-                  <strong>With 300 GSM Poster</strong> to reach ₹{MINIMUM_ORDER_AMOUNT}.
+                  Minimum order amount is <strong>₹{MINIMUM_ORDER_AMOUNT}</strong>. Increase set quantity or select a larger size.
                 </div>
               )}
 
@@ -583,11 +554,10 @@ const ProductDetail = () => {
                 type="button"
                 onClick={handleWhatsAppOrder}
                 disabled={!meetsMinimumOrder}
-                className={`w-full py-4 px-6 font-bold rounded-xl text-sm flex items-center justify-center gap-2.5 transition-all ${
-                  meetsMinimumOrder
-                    ? 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-lg shadow-emerald-700/20 hover:scale-[1.01] active:scale-[0.99]'
-                    : 'bg-neutral-200 text-neutral-500 cursor-not-allowed'
-                }`}
+                className={`w-full py-4 px-6 font-bold rounded-xl text-sm flex items-center justify-center gap-2.5 transition-all ${meetsMinimumOrder
+                  ? 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-lg shadow-emerald-700/20 hover:scale-[1.01] active:scale-[0.99]'
+                  : 'bg-neutral-200 text-neutral-500 cursor-not-allowed'
+                  }`}
               >
                 <MessageCircle size={20} />
                 <span>
@@ -622,11 +592,9 @@ const ProductDetail = () => {
             {/* Delivery & Shipping Info Card */}
             <div className="p-4 rounded-2xl bg-white border border-[#E5E5E5] space-y-3 text-xs text-neutral-700">
               <div className="flex items-center gap-2.5 font-semibold text-neutral-900">
-                <Truck size={17} className="text-neutral-700" />
+                <Truck size={17} className="text-neutral-800 shrink-0" />
                 <span>
-                  {totalPrice >= FREE_SHIPPING_THRESHOLD
-                    ? '🎉 Free Express Shipping unlocked on this order!'
-                    : `Free shipping on orders above ₹${FREE_SHIPPING_THRESHOLD} (Flat ₹50 below)`}
+                  Haryana Delivery: ₹{HARYANA_SHIPPING_COST} • Other States: ₹{OUTSIDE_HARYANA_SHIPPING_COST} (13×19 sets charged by weight)
                 </span>
               </div>
               <div className="flex items-center gap-2.5">
@@ -662,7 +630,7 @@ const ProductDetail = () => {
                 <div className="p-3 rounded-xl bg-white border border-[#E5E5E5]">
                   <span className="font-bold text-neutral-800 block mb-1">Framing Spec</span>
                   <span className="text-neutral-600">
-                    1" engineered pine moulding with 1.5mm acrylic glass.
+                    0.75&quot; / 1&quot; engineered pine moulding with Clear Glass front.
                   </span>
                 </div>
               </div>

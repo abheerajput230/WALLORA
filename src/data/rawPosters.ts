@@ -21,6 +21,10 @@ const rawImageModules = import.meta.glob<string>(
     '../assets/Minimalist Collection/**/*.{jfif,jpeg,jpg,png,webp,avif,svg}',
     '../assets/raw_posters/*.{jfif,jpeg,jpg,png,webp,avif,svg}',
     '../assets/raw_posters/**/*.{jfif,jpeg,jpg,png,webp,avif,svg}',
+    '!../assets/raw_posters/cars/**',
+    '!../assets/raw_posters/anime/**',
+    '!../assets/raw_posters/marvel/**',
+    '!../assets/raw_posters/dc/**',
   ],
   {
     eager: true,
@@ -44,13 +48,8 @@ export const formatCategoryName = (folder: string): string => {
   // Smart friendly display names for all poster folders
   if (lower === 'gods' || lower === 'god' || lower === 'devotional') return 'Gods & Devotional';
   if (lower === 'sports' || lower === 'sport') return 'Sports & Legends';
-  if (lower === 'cars' || lower === 'car') return 'Cars & Supercars';
   if (lower === 'bikes' || lower === 'bike') return 'Bikes & Superbikes';
-  if (lower === 'anime') return 'Anime & Manga';
-  if (lower === 'marvel' || lower === 'avengers') return 'Marvel';
-  if (lower === 'dc' || lower === 'batman') return 'DC';
   if (lower === 'movie poster' || lower === 'movies' || lower === 'cinema') return 'Movies & Cinema';
-  // if (lower === 'cartoon' || lower === 'cartoons') return 'Cartoon & Toons';
   if (lower === 'india graphic' || lower === 'indian' || lower === 'desi') return 'India Graphic';
   if (lower === 'gym' || lower === 'fitness') return 'Gym & Motivational';
   if (lower === 'music' || lower === 'bands') return 'Music & Pop Culture';
@@ -71,25 +70,104 @@ export const formatCategoryName = (folder: string): string => {
     .join(' ');
 };
 
+// Unlicensed third-party IP filter (Marvel, DC, anime, and branded car posters excluded without licence)
+const UNLICENSED_FOLDERS = new Set([
+  'cars',
+  'car',
+  'anime',
+  'marvel',
+  'dc',
+  'avengers',
+  'batman',
+]);
+
+const UNLICENSED_IP_KEYWORDS = [
+  'marvel',
+  'avengers',
+  'iron man',
+  'ironman',
+  'spider-man',
+  'spiderman',
+  'spidy',
+  'venom',
+  'thor',
+  'loki',
+  'hulk',
+  'wakanda',
+  'vakanda',
+  'captain america',
+  'deadpool',
+  'wolverine',
+  'batman',
+  'superman',
+  'joker',
+  'harley quinn',
+  'justice league',
+  'dc comic',
+  'gotham',
+  'anime',
+  'naruto',
+  'sasuke',
+  'itachi',
+  'uchiha',
+  'kakashi',
+  'sukuna',
+  'gojo',
+  'jujutsu',
+  'one piece',
+  'luffy',
+  'zoro',
+  'dragon ball',
+  'goku',
+  'vegeta',
+  'solo leveling',
+  'attack on titan',
+  'eren',
+  'demon slayer',
+  'tanjiro',
+  'shinchan',
+  'chainsaw man',
+  'porsche',
+  'bmw',
+  'mercedes',
+  'ferrari',
+  'lamborghini',
+  'mclaren',
+  'rolls royce',
+  'rolls-royce',
+  'defender',
+  'aston martin',
+  'supra',
+  'skyline',
+  'gtr',
+  'gt-r',
+  'mustang',
+  'corvette',
+  'camaro',
+  'bugatti',
+  'koenigsegg',
+  'pagani',
+  'audi ',
+  'f1 ',
+  'formula 1',
+];
+
+export const isUnlicensedIpPoster = (
+  folderName: string,
+  filename: string,
+  title: string
+): boolean => {
+  const folder = folderName.trim().toLowerCase();
+  if (UNLICENSED_FOLDERS.has(folder)) return true;
+
+  const combined = `${folder} ${filename.toLowerCase()} ${title.toLowerCase()}`;
+  return UNLICENSED_IP_KEYWORDS.some((kw) => combined.includes(kw));
+};
+
 // Fallback keyword classification for images sitting directly in the root folder
 const detectCategoryFromKeywords = (filename: string, title: string): string => {
   const fn = filename.toLowerCase();
   const t = title.toLowerCase();
-
-  if (
-    fn.includes('porsche') ||
-    fn.includes('defender') ||
-    fn.includes('bmw') ||
-    fn.includes('mercedes') ||
-    fn.includes('rolls') ||
-    fn.includes('aston') ||
-    fn.includes('supra') ||
-    fn.includes('car') ||
-    t.includes('porsche') ||
-    t.includes('bmw')
-  ) {
-    return 'Cars & Supercars';
-  }
 
   if (
     fn.includes('panigale') ||
@@ -116,17 +194,6 @@ const detectCategoryFromKeywords = (filename: string, title: string): string => 
   }
 
   if (
-    fn.includes('itachi') ||
-    fn.includes('solo') ||
-    fn.includes('sukuna') ||
-    fn.includes('kakashi') ||
-    fn.includes('shinchan') ||
-    fn.includes('anime')
-  ) {
-    return 'Anime & Manga';
-  }
-
-  if (
     fn.includes('virat') ||
     fn.includes('football') ||
     fn.includes('messi') ||
@@ -139,28 +206,11 @@ const detectCategoryFromKeywords = (filename: string, title: string): string => 
     return 'Sports & Legends';
   }
 
-  if (
-    fn.includes('batman') ||
-    fn.includes('superman') ||
-    fn.includes('joker')
-  ) {
-    return 'DC';
+  if (t.includes('quote') || fn.includes('mindset') || fn.includes('hustle')) {
+    return 'Gym & Motivational';
   }
 
-  if (
-    fn.includes('spidy') ||
-    fn.includes('venom') ||
-    fn.includes('avenger') ||
-    fn.includes('iron') ||
-    fn.includes('hul') ||
-    fn.includes('vakanda') ||
-    t.includes('spider') ||
-    t.includes('iron man')
-  ) {
-    return 'Marvel';
-  }
-
-  return 'Movies & Cinema';
+  return 'Aesthetic & Minimalist';
 };
 
 // Retrieve all raw posters with dynamic folder & category detection
@@ -216,6 +266,10 @@ export const getRawPosters = (): RawPoster[] => {
       cleanTitle = 'Poster Art';
     } else {
       cleanTitle = cleanTitle.slice(0, 36);
+    }
+
+    if (isUnlicensedIpPoster(folderName, filenameWithExt, cleanTitle)) {
+      continue;
     }
 
     // Dynamic category resolution:

@@ -2,30 +2,30 @@ import React, { useState, type ChangeEvent } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, Check, ShoppingBag, Sparkles, Upload } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
-import type { FrontSheetOption } from '@/types/pricingStudio';
 import { useGiftStudio } from '@/utils/giftStudioStore';
-import {
-  useSignatureRates,
-  getOnlineFramePriceForSpec,
-  type BorderWidthId,
-  type SheetTypeId,
-} from '@/data/offlineRates';
+import type { BorderWidthId, SheetTypeId } from '@/data/offlineRates';
 import { calculateOriginalPrice } from '@/data/products';
+import {
+  getPersonalisedSinglePrice,
+  SIZE_POSTER_LABELS,
+  STANDARD_PRICE_SIZES,
+} from '@/data/websitePriceList';
 
 const GiftDetailPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
   const { categories, templates, packagingOptions } = useGiftStudio();
   const { addItem } = useCart();
-  const { sizeRates, extraRates } = useSignatureRates();
 
   const template = templates.find((t) => t.slug === slug || t.id === slug);
 
   const [activeImage, setActiveImage] = useState<string>('');
-  const [selectedSize, setSelectedSize] = useState<string>(template?.availableSizes[0] || '9×13');
-  const [borderWidth, setBorderWidth] = useState<BorderWidthId>('0.75');
-  const [sheetType, setSheetType] = useState<SheetTypeId>(
-    template?.defaultSheet === 'glass' ? 'glass' : 'acrylic'
+  const [selectedSize, setSelectedSize] = useState<string>(
+    template?.availableSizes.includes('9×13')
+      ? '9×13'
+      : template?.availableSizes[0] || '9×13'
   );
+  const [borderWidth, setBorderWidth] = useState<BorderWidthId>('0.75');
+  const sheetType: SheetTypeId = 'glass';
   const [variationId, setVariationId] = useState<string>(
     template?.designVariations[0]?.id || ''
   );
@@ -65,15 +65,12 @@ const GiftDetailPage: React.FC = () => {
 
   const getUnifiedGiftPrice = (
     sz: string,
-    bw: BorderWidthId = borderWidth,
-    sh: SheetTypeId = sheetType
+    bw: BorderWidthId = borderWidth
   ) => {
-    const official = getOnlineFramePriceForSpec(sz, bw, sh, sizeRates, extraRates, true);
-    if (official !== null) return official;
-    return getOnlineFramePriceForSpec('9×13', bw, sh, sizeRates, extraRates, true) ?? 349;
+    return getPersonalisedSinglePrice(sz, bw);
   };
 
-  const sizeBasePrice = getUnifiedGiftPrice(selectedSize, borderWidth, sheetType);
+  const sizeBasePrice = getUnifiedGiftPrice(selectedSize, borderWidth);
   const sizeComparePrice = calculateOriginalPrice(
     selectedSize === '13×19' ? '13 × 19' : '9 × 13',
     true,
@@ -81,16 +78,11 @@ const GiftDetailPage: React.FC = () => {
   );
   const pkgAddon = activePackaging ? activePackaging.customerPrice : 0;
 
-  const finalCalculatedPrice = Math.max(99, sizeBasePrice + pkgAddon);
+  const finalCalculatedPrice = Math.max(249, sizeBasePrice + pkgAddon);
   const wideBorderExtra = Math.max(
     0,
-    getUnifiedGiftPrice(selectedSize, '1', sheetType) -
-      getUnifiedGiftPrice(selectedSize, '0.75', sheetType)
-  );
-  const glassSheetExtra = Math.max(
-    0,
-    getUnifiedGiftPrice(selectedSize, borderWidth, 'glass') -
-      getUnifiedGiftPrice(selectedSize, borderWidth, 'acrylic')
+    getUnifiedGiftPrice(selectedSize, '1') -
+      getUnifiedGiftPrice(selectedSize, '0.75')
   );
 
   const previewUrl =
@@ -273,29 +265,27 @@ const GiftDetailPage: React.FC = () => {
 
             {/* Frame Size, Border Width & Front Sheet Selectors */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="space-y-2">
+              <div className="space-y-2 sm:col-span-2">
                 <label className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#777777] block">
-                  Frame Size
+                  Frame Size (Personalised Single • Includes 300 GSM Print &amp; Clear Glass)
                 </label>
-                <div className="flex flex-wrap gap-1.5">
-                  {template.availableSizes.map((sz) => {
-                    const szPrice = getUnifiedGiftPrice(sz, borderWidth, sheetType);
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
+                  {STANDARD_PRICE_SIZES.map((sz) => {
+                    const szPrice = getUnifiedGiftPrice(sz, borderWidth);
                     return (
                       <button
                         key={sz}
                         type="button"
                         onClick={() => setSelectedSize(sz)}
-                        className={`px-3 py-2 text-xs font-medium rounded-[2px] border ${
+                        title={SIZE_POSTER_LABELS[sz]}
+                        className={`px-3 py-2 text-xs font-medium rounded-[2px] border text-left flex items-center justify-between gap-2 ${
                           selectedSize === sz
                             ? 'bg-[#171717] text-white border-[#171717]'
                             : 'bg-white text-[#171717] border-[#E9E5DF] hover:border-[#171717]'
                         }`}
                       >
-                        {sz === '13×19'
-                          ? `13×19" (A3: 12×18 in) — ₹${szPrice}`
-                          : sz === '9×13'
-                          ? `9×13" (A4: 8×12 in) — ₹${szPrice}`
-                          : `${sz} — ₹${szPrice}`}
+                        <span>{sz}&quot;</span>
+                        <span className="font-bold tabular-nums">₹{szPrice}</span>
                       </button>
                     );
                   })}
@@ -336,33 +326,8 @@ const GiftDetailPage: React.FC = () => {
                 <label className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#777777] block">
                   Front Sheet ({template.material})
                 </label>
-                <div className="grid grid-cols-2 gap-2">
-                  {template.enableAcrylic && (
-                    <button
-                      type="button"
-                      onClick={() => setSheetType('acrylic')}
-                      className={`py-2 px-3 text-xs font-medium rounded-[2px] border ${
-                        sheetType === 'acrylic'
-                          ? 'bg-[#171717] text-white border-[#171717]'
-                          : 'bg-white text-[#171717] border-[#E9E5DF]'
-                      }`}
-                    >
-                      Acrylic Sheet
-                    </button>
-                  )}
-                  {template.enableGlass && (
-                    <button
-                      type="button"
-                      onClick={() => setSheetType('glass')}
-                      className={`py-2 px-3 text-xs font-medium rounded-[2px] border ${
-                        sheetType === 'glass'
-                          ? 'bg-[#171717] text-white border-[#171717]'
-                          : 'bg-white text-[#171717] border-[#E9E5DF]'
-                      }`}
-                    >
-                      Clear Glass {glassSheetExtra > 0 ? `(+₹${glassSheetExtra})` : ''}
-                    </button>
-                  )}
+                <div className="py-2 px-3 text-xs font-medium rounded-[2px] border bg-[#171717] text-white border-[#171717] text-center">
+                  Clear Glass Included
                 </div>
               </div>
             </div>

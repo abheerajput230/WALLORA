@@ -6,12 +6,13 @@ import {
   Product,
   PosterSize,
   generateProductWhatsAppUrl,
-  calculatePrice,
   calculateOriginalPrice,
 } from '@/data/products';
 import {
-  useSignatureRates,
-  getOnlineFramePriceForSpec,
+  getWebsitePrice,
+  normalizeStandardSizeKey,
+} from '@/data/websitePriceList';
+import {
   type BorderWidthId,
   type SheetTypeId,
 } from '@/data/offlineRates';
@@ -49,10 +50,9 @@ const ProductCard = ({
   withMat = false,
   size = '9 × 13',
   borderWidth = '0.75',
-  sheetType = 'acrylic',
+  sheetType = 'glass',
 }: ProductCardProps) => {
   const { addItem } = useCart();
-  const { sizeRates, extraRates } = useSignatureRates();
   const [liked, setLiked] = useState(false);
   const [localFrameColor, setLocalFrameColor] = useState<'black' | 'wood' | 'white' | 'gold'>(frameColor);
   const [addedToast, setAddedToast] = useState(false);
@@ -74,24 +74,13 @@ const ProductCard = ({
     }
   };
 
-  const dynamicBasePrice = getOnlineFramePriceForSpec(
-    size,
-    borderWidth,
-    sheetType,
-    sizeRates,
-    extraRates
-  );
-  const framedUnitPrice =
-    dynamicBasePrice !== null
-      ? dynamicBasePrice + (withMat ? 100 : 0)
-      : calculatePrice(size, true, withMat);
-  const framedOriginalPrice = calculateOriginalPrice(size, true, withMat);
+  const standardSizeKey = normalizeStandardSizeKey(size);
+  const framedUnitPrice = getWebsitePrice(standardSizeKey, 'set3', borderWidth);
+  const framedOriginalPrice = calculateOriginalPrice(size, true, false) * 2;
   const sizeScale = CARD_SIZE_SCALE[size] || CARD_SIZE_SCALE['A4'];
   const detailParams = new URLSearchParams();
-  if (size !== 'A4') detailParams.set('size', size);
+  if (size !== '9 × 13') detailParams.set('size', size);
   if (framed && borderWidth !== '0.75') detailParams.set('border', borderWidth);
-  if (framed && sheetType !== 'glass') detailParams.set('sheet', sheetType);
-  if (framed && withMat) detailParams.set('mat', '1');
   const detailQuery = detailParams.toString();
   const detailUrl = `/product/${product.id}${detailQuery ? `?${detailQuery}` : ''}`;
 
@@ -100,15 +89,14 @@ const ProductCard = ({
     e.stopPropagation();
 
     if (framed) {
-      const sheetTxt = sheetType === 'acrylic' ? 'Acrylic Sheet' : 'Clear Glass';
       addItem(
         product,
-        size === 'A4' ? '9 × 13"' : size,
+        `${standardSizeKey}" • Set of 3`,
         true,
         getFrameName(localFrameColor),
         1,
         framedUnitPrice,
-        `${borderWidth}" Border • ${sheetTxt}${withMat ? ' + Mat' : ''}`
+        `Set of 3 • ${borderWidth}" Border • Clear Glass • With 300 GSM Poster`
       );
     } else {
       addItem(product, size, false, undefined, 1);
@@ -122,16 +110,15 @@ const ProductCard = ({
     e.preventDefault();
     e.stopPropagation();
     const frameName = getFrameName(localFrameColor);
-    const sheetTxt = sheetType === 'acrylic' ? 'Acrylic Sheet' : 'Clear Glass';
     const url = generateProductWhatsAppUrl(
       product,
       size,
       framed,
       frameName,
       1,
-      withMat,
+      false,
       framed ? framedUnitPrice : undefined,
-      framed ? `${borderWidth}" Border • ${sheetTxt}` : undefined
+      framed ? `Set of 3 • ${borderWidth}" Border • Clear Glass • 300 GSM Poster` : undefined
     );
     window.open(url, '_blank', 'noopener,noreferrer');
   };
@@ -281,31 +268,28 @@ const ProductCard = ({
       <div className="p-3 sm:p-3.5 flex items-center justify-between gap-2 bg-white">
         <Link to={detailUrl} className="min-w-0 flex-1">
           <p className="text-[10px] font-bold text-neutral-900 uppercase tracking-wider truncate">
-            {size === 'A4' ? '9×13"' : size} • {borderWidth}&quot; •{' '}
-            {sheetType === 'acrylic' ? 'Acrylic' : 'Glass'}
+            Set of 3 • {standardSizeKey}&quot; • {borderWidth}&quot; Glass
           </p>
           <div className="flex items-baseline gap-1.5 mt-0.5">
             <span className="text-base font-bold text-neutral-900">
-              {framed ? `₹${framedUnitPrice}` : '₹30'}
+              ₹{framedUnitPrice}
             </span>
             <span className="text-xs text-neutral-400 line-through">
-              {framed ? `₹${framedOriginalPrice}` : '₹99'}
+              ₹{framedOriginalPrice}
             </span>
-            {withMat && framed && (
-              <span className="text-[10px] font-semibold text-neutral-900">+Mat</span>
-            )}
           </div>
+          <p className="text-[10px] text-neutral-500 mt-0.5">3 frames from ₹280</p>
         </Link>
 
         <div className="flex items-center gap-1.5 shrink-0">
           <button
             type="button"
             onClick={handleQuickAdd}
-            title="Add to Cart"
+            title="Add Set of 3 to Cart"
             className="px-2.5 py-1.5 bg-neutral-900 hover:bg-neutral-800 text-white rounded-lg text-xs font-semibold flex items-center gap-1 transition-colors"
           >
             {addedToast ? <Check size={13} className="text-emerald-400" /> : <ShoppingCart size={13} />}
-            <span>{addedToast ? 'Added' : 'Add'}</span>
+            <span>{addedToast ? 'Added' : 'Set of 3'}</span>
           </button>
           <Link
             to={detailUrl}

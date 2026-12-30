@@ -7,6 +7,7 @@ import {
   FREE_SHIPPING_THRESHOLD,
   STANDARD_SHIPPING_COST,
   MINIMUM_ORDER_AMOUNT,
+  calculateCartDeliveryFee,
 } from '@/data/products';
 import type { WallStoryCoupon } from '@/types/wallStories';
 import { validateWallStoryCoupon } from '@/utils/wallStoriesStore';
@@ -207,7 +208,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const totalItems = items.reduce((sum, item) => sum + item.quantity, 0);
   const subtotal = items.reduce((sum, item) => sum + item.totalPrice, 0);
-  const shippingFee = subtotal === 0 ? 0 : subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : STANDARD_SHIPPING_COST;
+  const shippingFee = items.length === 0 ? 0 : calculateCartDeliveryFee(items, 'Haryana').fee;
 
   const couponCheck = appliedCouponCode
     ? validateWallStoryCoupon(appliedCouponCode, subtotal)

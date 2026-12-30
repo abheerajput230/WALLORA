@@ -3,6 +3,11 @@ import react from "@vitejs/plugin-react-swc";
 import fs from "fs";
 import path from "path";
 import { componentTagger } from "lovable-tagger";
+import {
+  handleAdminLogin,
+  handleGetAdminData,
+  handleUpdatePasscode,
+} from "./server/adminBackend";
 
 /**
  * Automatically strips URL-breaking characters (#, ?, %) from asset filenames
@@ -52,6 +57,68 @@ function walloraAssetSanitizerPlugin(): Plugin {
   };
 }
 
+function walloraAdminApiPlugin(): Plugin {
+  return {
+    name: "wallora-admin-api",
+    configureServer(server) {
+      server.middlewares.use("/api/admin/", (req, res, next) => {
+        const url = req.url || "/";
+        const readJsonBody = () =>
+          new Promise<Record<string, unknown>>((resolve) => {
+            let raw = "";
+            req.on("data", (chunk) => {
+              raw += chunk;
+            });
+            req.on("end", () => {
+              try {
+                resolve(raw ? JSON.parse(raw) : {});
+              } catch {
+                resolve({});
+              }
+            });
+          });
+
+        const sendJson = (status: number, body: Record<string, unknown>) => {
+          res.statusCode = status;
+          res.setHeader("Content-Type", "application/json");
+          res.end(JSON.stringify(body));
+        };
+
+        if (url.startsWith("/login") && req.method === "POST") {
+          readJsonBody().then((body) => {
+            const clientIp = req.socket?.remoteAddress || "dev";
+            const result = handleAdminLogin(
+              String(body.password || ""),
+              typeof body.ownerEmail === "string" ? body.ownerEmail : undefined,
+              clientIp
+            );
+            sendJson(result.status, result.body);
+          });
+          return;
+        }
+
+        if (url.startsWith("/data") && req.method === "GET") {
+          const authHeader = (req.headers["authorization"] as string) || "";
+          const result = handleGetAdminData(authHeader);
+          sendJson(result.status, result.body);
+          return;
+        }
+
+        if (url.startsWith("/password") && req.method === "POST") {
+          readJsonBody().then((body) => {
+            const authHeader = (req.headers["authorization"] as string) || "";
+            const result = handleUpdatePasscode(authHeader, String(body.nextPassword || ""));
+            sendJson(result.status, result.body);
+          });
+          return;
+        }
+
+        next();
+      });
+    },
+  };
+}
+
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => ({
   server: {
@@ -69,7 +136,7 @@ export default defineConfig(({ mode }) => ({
       },
     },
   },
-  plugins: [walloraAssetSanitizerPlugin(), react(), mode === "development" && componentTagger()].filter(Boolean),
+  plugins: [walloraAssetSanitizerPlugin(), walloraAdminApiPlugin(), react(), mode === "development" && componentTagger()].filter(Boolean),
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),

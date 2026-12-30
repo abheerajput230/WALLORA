@@ -16,15 +16,15 @@ const POLICIES: Record<string, PolicyContent> = {
     sections: [
       {
         heading: 'Dispatch Timelines',
-        body: 'Standard individual A5, A4, and A3 frames dispatch within 2–3 business days from our Jaipur atelier. Custom-sized frames and complete Gallery Wall Collage Sets require 3–5 business days for precision joinery, glazing inspection, and protective packaging.',
+        body: 'Standard 6×8", 7×9", 9×11", 9×13", and 13×19" Clear Glass frame sets and personalised gift frames dispatch within 2–3 business days. Gallery Wall sets and custom layouts require 3–5 business days for precision joinery, clear glass inspection, and protective packaging.',
       },
       {
         heading: 'Protective Packaging',
-        body: 'Every frame is wrapped with high-density corner guards, moisture-resistant film, and corrugated honeycomb layers to ensure damage-free transit across India.',
+        body: 'Every Clear Glass frame is wrapped with high-density corner guards, moisture-resistant film, and corrugated honeycomb layers to ensure damage-free transit across India.',
       },
       {
-        heading: 'Shipping Charges & Complimentary Delivery',
-        body: 'Orders of ₹999 and above qualify for complimentary tracked delivery across serviceable Indian pin codes. Orders below ₹999 carry a flat ₹79 protective courier fee.',
+        heading: 'Delivery Charges (Temporary Courier Tariff)',
+        body: 'Until flat national courier contract rates are finalised, standard parcel delivery is ₹150 across Haryana and ₹250 across all other Indian states. Large 13×19" multi-frame sets are billed according to packed parcel weight at checkout.',
       },
     ],
   },
@@ -57,8 +57,8 @@ const POLICIES: Record<string, PolicyContent> = {
         body: 'We collect only the contact, shipping, and preference details required to fulfil frame orders, custom framing requests, and customer inquiries.',
       },
       {
-        heading: 'Uploaded Preview Photographs',
-        body: 'Images uploaded in the WALLORA Custom Frame preview tool remain in your browser session for live framing visualisation and are never shared with third parties.',
+        heading: 'Uploaded Photographs & Custom Printing',
+        body: 'Customer photos uploaded for personalised frames or custom wall prints are saved securely solely to print, frame, verify quality, and fulfil your orders. We never publish, sell, or share customer photographs with third parties.',
       },
       {
         heading: 'Data Security & Contact',
@@ -91,8 +91,8 @@ const POLICIES: Record<string, PolicyContent> = {
     updated: 'WALLORA Concierge',
     sections: [
       {
-        heading: 'Are glazing fronts glass or shatterproof acrylic?',
-        body: 'All frames ship with optical-grade, UV-filtered shatterproof 2mm acrylic glass for gallery clarity and transit safety.',
+        heading: 'What front sheet is included with WALLORA frames?',
+        body: 'All WALLORA frames ship with optical-grade Clear Glass fronts and a 300 GSM archival poster included inside the frame.',
       },
       {
         heading: 'Do Gallery Wall Collage sets include hanging templates?',
@@ -111,7 +111,7 @@ const POLICIES: Record<string, PolicyContent> = {
     sections: [
       {
         heading: 'Order Confirmation & Production Window',
-        body: 'Standard A3, A4, and A5 frames ship within 2–3 business days. Made-to-measure Custom Frames and Wall Collage sets dispatch within 3–5 business days from our Jaipur atelier.',
+        body: 'Standard framed sets and personalised gifts ship within 2–3 business days. Made-to-measure Custom Frames and Gallery Wall sets dispatch within 3–5 business days.',
       },
       {
         heading: 'Instant WhatsApp & Email Tracking',

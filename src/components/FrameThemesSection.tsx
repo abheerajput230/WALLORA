@@ -10,11 +10,11 @@ import {
 } from '@/data/frameDesigns';
 import { useCart } from '@/context/CartContext';
 import {
-  useSignatureRates,
-  getOnlineFramePriceForSpec,
-  type BorderWidthId,
-  type SheetTypeId,
-} from '@/data/offlineRates';
+  getWebsitePrice,
+  normalizeStandardSizeKey,
+  type StandardSizeKey,
+} from '@/data/websitePriceList';
+import { type BorderWidthId } from '@/data/offlineRates';
 
 interface ThemeTab {
   id: string;
@@ -27,43 +27,37 @@ const THEME_TABS: ThemeTab[] = [
   { id: 'typography', label: 'Typography Art', matchKey: 'Typography Art' },
   { id: 'aesthetic', label: 'Aesthetic Prints', matchKey: 'Aesthetic Prints' },
   { id: 'minimalist', label: 'Minimalist Collection', matchKey: 'Minimalist Collection' },
-  { id: 'cars', label: 'Cars', matchKey: 'Cars & Supercars' },
   { id: 'bikes', label: 'Bikes', matchKey: 'Bikes & Superbikes' },
   { id: 'art', label: 'Art & Vintage', matchKey: 'Vintage & Retro' },
   { id: 'movies', label: 'Movies', matchKey: 'Movies & Cinema' },
-  { id: 'anime', label: 'Anime', matchKey: 'Anime & Manga' },
   { id: 'sports', label: 'Sports', matchKey: 'Sports & Legends' },
   { id: 'music', label: 'Music', matchKey: 'Music & Pop Culture' },
 ];
 
-type GenreSizeKey = '9x13' | '9x11' | '7x9' | '6x8' | '13x19' | 'A3';
+type GenreSizeKey = '6x8' | '7x9' | '9x11' | '9x13' | '13x19';
 
-const GENRE_SIZE_OPTIONS: { id: GenreSizeKey; label: string; poster: string }[] = [
-  { id: '9x13', label: '9×13"', poster: '8×12" Poster' },
-  { id: '13x19', label: '13×19"', poster: '12×18" Poster' },
-  { id: '9x11', label: '9×11"', poster: '8×10" Poster' },
-  { id: '7x9', label: '7×9"', poster: '6×8" Poster' },
-  { id: '6x8', label: '6×8"', poster: '5×7" Poster' },
-  { id: 'A3', label: 'A3', poster: '12×16.5" Poster' },
+const GENRE_SIZE_OPTIONS: { id: GenreSizeKey; standardKey: StandardSizeKey; label: string; poster: string }[] = [
+  { id: '6x8', standardKey: '6×8', label: '6×8"', poster: '5×7" Poster' },
+  { id: '7x9', standardKey: '7×9', label: '7×9"', poster: '6×8" Poster' },
+  { id: '9x11', standardKey: '9×11', label: '9×11"', poster: '8×10" Poster' },
+  { id: '9x13', standardKey: '9×13', label: '9×13"', poster: '8×12" Poster' },
+  { id: '13x19', standardKey: '13×19', label: '13×19"', poster: '12×18" Poster' },
 ];
 
 export const FrameThemesSection: React.FC = () => {
   const { addItem } = useCart();
-  const { sizeRates, extraRates } = useSignatureRates();
   const [activeThemeId, setActiveThemeId] = useState<string>('gods');
-  const [selectedDesignId, setSelectedDesignId] = useState<FrameDesignId>('classic-borderless');
+  const [selectedDesignId] = useState<FrameDesignId>('classic-borderless');
   const [selectedSize, setSelectedSize] = useState<GenreSizeKey>('9x13');
   const [borderWidth, setBorderWidth] = useState<BorderWidthId>('0.75');
-  const [sheetType, setSheetType] = useState<SheetTypeId>('acrylic');
   const [addedId, setAddedId] = useState<string | null>(null);
 
   const activeTheme = THEME_TABS.find((t) => t.id === activeThemeId) || THEME_TABS[0];
   const selectedDesign = getFrameDesignById(selectedDesignId);
-  const sizeMeta = GENRE_SIZE_OPTIONS.find((s) => s.id === selectedSize) || GENRE_SIZE_OPTIONS[0];
-  const liveOnlinePrice =
-    getOnlineFramePriceForSpec(selectedSize, borderWidth, sheetType, sizeRates, extraRates) ??
-    349;
-  const unitPrice = liveOnlinePrice + selectedDesign.premiumAddon;
+  const sizeMeta = GENRE_SIZE_OPTIONS.find((s) => s.id === selectedSize) || GENRE_SIZE_OPTIONS[3];
+  const unitPrice =
+    getWebsitePrice(normalizeStandardSizeKey(sizeMeta.standardKey), 'set3', borderWidth) +
+    selectedDesign.premiumAddon;
 
   const themeArtworks = useMemo(() => {
     const items = getThemedRawPosters(activeTheme.matchKey, false);
@@ -78,23 +72,23 @@ export const FrameThemesSection: React.FC = () => {
   const handleQuickAdd = (e: React.MouseEvent, artId: string, title: string, imageSrc: string) => {
     e.preventDefault();
     e.stopPropagation();
-    const sheetLabel = sheetType === 'acrylic' ? 'Acrylic Sheet' : 'Clear Glass';
-    const specLabel = `${sizeMeta.label} (${borderWidth}" • ${sheetLabel}) • ${sizeMeta.poster}`;
+    const sheetLabel = 'Clear Glass';
+    const specLabel = `Set of 3 • ${sizeMeta.label} (${borderWidth}" • ${sheetLabel}) • ${sizeMeta.poster}`;
     addItem(
       {
-        id: `${artId}-${selectedDesign.id}-${selectedSize}-${borderWidth}-${sheetType}`,
-        title: `${title} (${sizeMeta.label} • ${borderWidth}" • ${sheetLabel})`,
+        id: `${artId}-${selectedDesign.id}-${selectedSize}-${borderWidth}-set3`,
+        title: `${title} (Set of 3 • ${sizeMeta.label})`,
         slug: artId,
         category: activeTheme.matchKey,
         subcategory: selectedDesign.name,
-        tags: [sizeMeta.label, 'Matte Black', `${borderWidth}" Border`, sheetLabel],
+        tags: [sizeMeta.label, 'Set of 3', 'Matte Black', `${borderWidth}" Border`, sheetLabel],
         image: imageSrc,
-        description: `${title} in ${sizeMeta.label} frame with ${borderWidth}" border, ${sheetLabel}, and ${sizeMeta.poster}.`,
+        description: `${title} in Set of 3 (${sizeMeta.label}) with ${borderWidth}" border, ${sheetLabel}, and ${sizeMeta.poster} included.`,
         paperQuality: `${sizeMeta.poster} 300 GSM • ${sheetLabel}`,
         rating: 4.9,
         reviews: 92,
       },
-      `${sizeMeta.label} (${borderWidth}" • ${sheetLabel})`,
+      `${sizeMeta.label} (Set of 3 • ${borderWidth}" • ${sheetLabel})`,
       true,
       'Matte Black',
       1,
@@ -136,20 +130,8 @@ export const FrameThemesSection: React.FC = () => {
               ))}
             </div>
 
-            <div className="inline-flex border border-[#E9E5DF] rounded-[2px]">
-              {(['acrylic', 'glass'] as SheetTypeId[]).map((sh) => (
-                <button
-                  key={sh}
-                  type="button"
-                  onClick={() => setSheetType(sh)}
-                  className={`px-2.5 py-1.5 text-[11px] font-medium capitalize transition-colors ${sheetType === sh
-                      ? 'bg-[#171717] text-white'
-                      : 'text-[#777777] hover:text-[#171717]'
-                    }`}
-                >
-                  {sh === 'acrylic' ? 'Acrylic' : 'Glass'}
-                </button>
-              ))}
+            <div className="inline-flex border border-[#E9E5DF] rounded-[2px] px-2.5 py-1.5 text-[11px] font-medium bg-[#171717] text-white">
+              Clear Glass
             </div>
 
             <div className="inline-flex border border-[#E9E5DF] rounded-[2px]">
@@ -267,7 +249,7 @@ export const FrameThemesSection: React.FC = () => {
                         <span>Added</span>
                       </>
                     ) : (
-                      <span>Quick Add • ₹{unitPrice}</span>
+                      <span>Add Set of 3 • ₹{unitPrice}</span>
                     )}
                   </button>
                 </Link>
@@ -280,8 +262,7 @@ export const FrameThemesSection: React.FC = () => {
                     <span className="text-sm font-medium text-[#171717] shrink-0">₹{unitPrice}</span>
                   </div>
                   <p className="text-xs text-[#777777] font-light">
-                    {sizeMeta.label} • {borderWidth}&quot; •{' '}
-                    {sheetType === 'acrylic' ? 'Acrylic' : 'Glass'} • {sizeMeta.poster}
+                    Set of 3 • {sizeMeta.label} • {borderWidth}&quot; Glass • {sizeMeta.poster}
                   </p>
                 </Link>
               </div>

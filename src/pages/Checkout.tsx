@@ -3,15 +3,18 @@ import { useCart } from '@/context/CartContext';
 import { motion } from 'framer-motion';
 import { Check, MessageCircle, ArrowLeft, Truck, Tag, X, Camera } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { generateCartWhatsAppUrl } from '@/data/products';
+import {
+  generateCartWhatsAppUrl,
+  calculateCartDeliveryFee,
+  HARYANA_SHIPPING_COST,
+  OUTSIDE_HARYANA_SHIPPING_COST,
+} from '@/data/products';
 import { markCouponRedeemed, recordCompletedOrder } from '@/utils/wallStoriesStore';
 
 const Checkout = () => {
   const {
     items,
     subtotal,
-    shippingFee,
-    finalPrice,
     clearCart,
     appliedCoupon,
     couponDiscount,
@@ -34,8 +37,13 @@ const Checkout = () => {
     address: '',
     city: '',
     pincode: '',
-    state: '',
+    state: 'Haryana',
   });
+
+  const deliveryCalc = calculateCartDeliveryFee(items, form.state, form.pincode);
+  const isHaryana = deliveryCalc.isHaryana;
+  const effectiveShippingFee = deliveryCalc.fee;
+  const checkoutFinalPrice = Math.max(0, subtotal - couponDiscount) + effectiveShippingFee;
 
   const handleApplyCoupon = () => {
     setCouponError('');
@@ -59,8 +67,8 @@ const Checkout = () => {
       subtotal,
       discountAmount: couponDiscount,
       couponCode: appliedCoupon?.code,
-      shippingFee,
-      finalTotal: finalPrice,
+      shippingFee: effectiveShippingFee,
+      finalTotal: checkoutFinalPrice,
       paymentMethod: mode,
       itemsSummary,
       status: 'completed',
@@ -71,7 +79,7 @@ const Checkout = () => {
     }
 
     setLastOrderId(record.orderId);
-    setLastOrderTotal(finalPrice);
+    setLastOrderTotal(checkoutFinalPrice);
     return record.orderId;
   };
 
@@ -90,7 +98,8 @@ const Checkout = () => {
           discountPercent: appliedCoupon.discountPercent,
           orderId,
         }
-        : { code: '', discountAmount: 0, orderId }
+        : { code: '', discountAmount: 0, orderId },
+      effectiveShippingFee
     );
     window.open(url, '_blank', 'noopener,noreferrer');
     setStep('success');
@@ -281,7 +290,7 @@ const Checkout = () => {
                     required
                     value={form.city}
                     onChange={e => setForm({ ...form, city: e.target.value })}
-                    placeholder="e.g. Mumbai"
+                    placeholder="e.g. Hisar, Gurugram, Delhi..."
                     className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 bg-[#F5F3EF] text-neutral-900 focus:outline-none focus:ring-1 focus:ring-neutral-900"
                   />
                 </div>
@@ -292,10 +301,49 @@ const Checkout = () => {
                     type="text"
                     required
                     value={form.pincode}
-                    onChange={e => setForm({ ...form, pincode: e.target.value })}
-                    placeholder="e.g. 400001"
+                    onChange={e => {
+                      const nextPin = e.target.value;
+                      const detectedHaryana = /^1[23]\d{4}$/.test(nextPin.replace(/\s+/g, ''));
+                      setForm({
+                        ...form,
+                        pincode: nextPin,
+                        state: detectedHaryana ? 'Haryana' : form.state,
+                      });
+                    }}
+                    placeholder="e.g. 125001"
                     className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 bg-[#F5F3EF] text-neutral-900 focus:outline-none focus:ring-1 focus:ring-neutral-900"
                   />
+                </div>
+
+                <div className="sm:col-span-2">
+                  <label className="block font-semibold text-neutral-700 mb-1">
+                    Delivery State / Region *
+                  </label>
+                  <select
+                    value={form.state}
+                    onChange={e => setForm({ ...form, state: e.target.value })}
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 bg-[#F5F3EF] text-neutral-900 font-medium focus:outline-none focus:ring-1 focus:ring-neutral-900"
+                  >
+                    <option value="Haryana">Haryana — ₹{HARYANA_SHIPPING_COST} Base Delivery</option>
+                    <option value="Delhi NCR / Rajasthan / Punjab / UP">
+                      Delhi, Rajasthan, Punjab, UP &amp; Nearby States — ₹{OUTSIDE_HARYANA_SHIPPING_COST} Base Delivery
+                    </option>
+                    <option value="Other Indian State">
+                      Rest of India (All Other States) — ₹{OUTSIDE_HARYANA_SHIPPING_COST} Base Delivery
+                    </option>
+                  </select>
+                  <p className="text-[11px] mt-1 font-medium text-neutral-600">
+                    {deliveryCalc.hasWeightBasedCharge ? (
+                      <span>
+                        Weight-based parcel charge applied ({deliveryCalc.weightKg} kg incl. large 13×19 frames):{' '}
+                        <strong className="text-neutral-900">₹{effectiveShippingFee}</strong> (Base ₹{deliveryCalc.baseRate} + ₹{deliveryCalc.weightSurcharge} weight)
+                      </span>
+                    ) : isHaryana ? (
+                      <span>Haryana temporary parcel rate: ₹{HARYANA_SHIPPING_COST} (until courier rate is confirmed)</span>
+                    ) : (
+                      <span>Other states temporary parcel rate: ₹{OUTSIDE_HARYANA_SHIPPING_COST} (until courier rate is confirmed)</span>
+                    )}
+                  </p>
                 </div>
               </div>
             </div>
@@ -369,10 +417,10 @@ const Checkout = () => {
               {paymentMethod === 'whatsapp' ? (
                 <>
                   <MessageCircle size={18} />
-                  <span>Send Complete Order via WhatsApp (₹{finalPrice})</span>
+                  <span>Send Complete Order via WhatsApp (₹{checkoutFinalPrice})</span>
                 </>
               ) : (
-                <span>Confirm Order Online (₹{finalPrice})</span>
+                <span>Confirm Order Online (₹{checkoutFinalPrice})</span>
               )}
             </button>
           </form>
@@ -472,18 +520,17 @@ const Checkout = () => {
                 </div>
               )}
               <div className="flex justify-between text-neutral-600">
-                <span>Shipping</span>
                 <span>
-                  {shippingFee === 0 ? (
-                    <span className="font-semibold text-emerald-700">FREE Express</span>
-                  ) : (
-                    `₹${shippingFee}`
-                  )}
+                  Delivery ({isHaryana ? 'Haryana' : 'Other States'}
+                  {deliveryCalc.hasWeightBasedCharge ? ` • ${deliveryCalc.weightKg} kg` : ''})
+                </span>
+                <span className="font-semibold text-neutral-900">
+                  ₹{effectiveShippingFee}
                 </span>
               </div>
               <div className="flex justify-between text-base font-bold text-neutral-900 pt-3 border-t border-[#E9E5DF]">
                 <span>Total Amount</span>
-                <span className="text-neutral-900">₹{finalPrice}</span>
+                <span className="text-neutral-900">₹{checkoutFinalPrice}</span>
               </div>
             </div>
 

@@ -148,29 +148,7 @@ export const getCuratedWallSetups = (): WallSetupPack[] => {
   };
 
   return [
-    // 1. Marvel Legends (from Screenshot 1)
-    {
-      id: 'captain-america-iron-man-marvel',
-      title: 'Captain America Iron Man Marvel Legends Wall Setup Pack 20 Piece A3 A4 A5 Mix Collection',
-      piecesText: '20 Piece A3 A4 A5 Mix Collection',
-      price: 549,
-      originalPrice: 799,
-      pieces: 20,
-      dimensions: '5.2 × 4.0 ft',
-      badge: 'Trending',
-      category: 'Superheroes',
-      image: pick(['avenger', 'spidy', 'iron']),
-      heroImage: pick(['avenger', 'spidy', 'iron']),
-      surroundingImages: pickSurrounding('superheroes', 8),
-      mockupLayout: 'hero-pack',
-      wallColor: '#E6E9E6',
-      deskType: 'desk',
-      description: 'Cap & Iron Man dual hero centerpieces surrounded by Thor, Loki, Black Panther, and comic panel prints.',
-      mixDetails: '4x A3 (11.7×16.5"), 8x A4 (8.3×11.7"), 8x A5 (5.8×8.3")',
-      sampleTitles: ['Avengers Infinity Legends', 'Iron Man Mark 85', 'Spiderman 2099', 'Wakanda Forever', 'Thor God of Thunder'],
-    },
-
-    // 2. Ram Sita Eternal Companionship (from Screenshot 1)
+    // 1. Ram Sita Eternal Companionship
     {
       id: 'ram-sita-eternal-companionship',
       title: 'Ram Sita Eternal Companionship Wall Setup Ramayanam 20 Piece A3 A4 A5 Mix Pack',
@@ -192,29 +170,7 @@ export const getCuratedWallSetups = (): WallSetupPack[] => {
       sampleTitles: ['Ram Sita Eternal Companionship', 'Lord Hanuman Bhakti & Courage', 'Neelkanth Mahadev', 'Shree Krishna Morpankh'],
     },
 
-    // 3. Dream Garage Wall Collection (from Screenshot 1)
-    {
-      id: 'dream-garage-wall-collection',
-      title: 'Dream Garage Wall Collection | 21 Design Setup Combo | Wall Setup Pack',
-      piecesText: '21 Design Setup Combo | Wall Setup Pack',
-      price: 549,
-      originalPrice: 799,
-      pieces: 21,
-      dimensions: '5.5 × 3.5 ft',
-      badge: 'Automotive Dream',
-      category: 'Cars & Garage',
-      image: pick(['defender', 'rolls', 'bmw']),
-      heroImage: pick(['defender', 'rolls', 'bmw']),
-      surroundingImages: pickSurrounding('cars', 8),
-      mockupLayout: 'split-3',
-      wallColor: '#E2E6E9',
-      deskType: 'shelf',
-      description: 'Massive Defender 110 Trophy center split flanked by BMW M Power, Porsche GT3, Rolls Royce, and Panigale V4.',
-      mixDetails: '3-Piece Defender Center Split, 6x A4, 12x A5 prints',
-      sampleTitles: ['Defender 110 Trophy Center', 'BMW M3 Competition', 'Porsche 911 GT3 RS', 'Rolls Royce Black Phantom', 'Ducati Panigale V4'],
-    },
-
-    // 4. Ram Sita Timeless Devotion (from Screenshot 2)
+    // 2. Ram Sita Timeless Devotion
     {
       id: 'ram-sita-timeless-devotion',
       title: 'Ram Sita Timeless Devotion Wall Setup Ramayanam 20 Piece A3 A4 A5 Mix Pack',
@@ -302,73 +258,7 @@ export const getCuratedWallSetups = (): WallSetupPack[] => {
       sampleTitles: ['Do It For Your Future Self Split', 'SIIIUUU Celebration', 'Champions League King', 'Portugal Euro 2016'],
     },
 
-    // 8. Legendary Trio Anime Wall Setup (from Screenshot 3)
-    {
-      id: 'legendary-trio-anime',
-      title: 'Legendary Trio Wall Setup | Premium Wall Setup Pack | 16 Piece A4 A3 Mix Pack',
-      piecesText: '16 Piece A4 A3 Mix Pack',
-      price: 549,
-      originalPrice: 799,
-      pieces: 16,
-      dimensions: '5.2 × 4.2 ft',
-      badge: 'Anime Legends',
-      category: 'Anime',
-      image: pick(['solo leveling', 'itachi', 'sukuna']),
-      heroImage: pick(['solo leveling', 'itachi', 'sukuna']),
-      surroundingImages: pickSurrounding('anime', 8),
-      mockupLayout: 'split-3',
-      wallColor: '#EBE6EF',
-      deskType: 'shelf',
-      description: 'Gear 5 Luffy, Naruto Sage Mode, and Ichigo Bankai central horizontal split with Zoro, Kakashi, and Itachi prints.',
-      mixDetails: '3-Piece Big 3 Center Split, 4x A3, 9x A4 prints',
-      sampleTitles: ['Big 3 Center Split (Luffy, Naruto, Ichigo)', 'Gear 5 Joyboy', 'Kakashi Anbu Mask', 'Itachi Uchiha Susanoo', 'Zoro King of Hell'],
-    },
-
-    // 9. Kollywood Mass Icons (from Screenshot 3)
-    {
-      id: 'kollywood-mass-icons',
-      title: 'Kollywood Mass Icons | Premium Wall Setup Pack | 16 Piece A4 A3 Mix Pack',
-      piecesText: '16 Piece A4 A3 Mix Pack',
-      price: 549,
-      originalPrice: 799,
-      pieces: 16,
-      dimensions: '5.2 × 4.2 ft',
-      badge: 'Mass Cinema',
-      category: 'Cinema & Pop',
-      image: pick(['scarface', 'shinchan', 'desi']),
-      heroImage: pick(['scarface', 'shinchan', 'desi']),
-      surroundingImages: pickSurrounding('cinema', 8),
-      mockupLayout: 'split-3',
-      wallColor: '#EFEBE6',
-      deskType: 'desk',
-      description: 'Superstar Rajinikanth center multi-split with Thalapathy Vijay Leo, Kamal Haasan Vikram, and Ajith Kumar prints.',
-      mixDetails: '3-Piece Superstar Center Split, 4x A3, 9x A4 prints',
-      sampleTitles: ['Superstar Rajinikanth Jailer Split', 'Leo Badass Vijay', 'Vikram Kamal Haasan', 'Thala Ajith Kumar', 'Captain Forever'],
-    },
-
-    // 10. The Ultimate Porsche Wall Setup
-    {
-      id: 'the-ultimate-porsche',
-      title: 'The Ultimate Porsche Wall Setup | Wall Setup Pack',
-      piecesText: '20 Piece A3 A4 A5 Mix Pack',
-      price: 549,
-      originalPrice: 799,
-      pieces: 20,
-      dimensions: '5.5 × 3.5 ft',
-      badge: 'Best Seller',
-      category: 'Cars & Garage',
-      image: pick(['porsche supercar', 'porsche 911', 'porsche']),
-      heroImage: pick(['porsche supercar', 'porsche 911', 'porsche']),
-      surroundingImages: pickSurrounding('cars', 8),
-      mockupLayout: 'split-3',
-      wallColor: '#EDE5D8',
-      deskType: 'desk',
-      description: 'Multi-piece centerpiece Porsche 911 GT3 RS with 16 high-octane racing companion prints.',
-      mixDetails: '3-Piece Porsche 911 Split, 4x A3, 8x A4, 5x A5 prints',
-      sampleTitles: ['Porsche 911 GT3 RS Center Split', 'GT3 R IMSA Motorsport', 'Red Beast on Wheels', 'Stuttgart Badge'],
-    },
-
-    // 11. The King Virat
+    // The King Virat
     {
       id: 'the-king-virat',
       title: 'The King Virat | Wall Setup Pack',
@@ -388,50 +278,6 @@ export const getCuratedWallSetups = (): WallSetupPack[] => {
       description: 'Dominance centerpiece Virat Kohli roar split poster with 16 iconic masterclass match prints.',
       mixDetails: '2-Piece Dominance Split, 4x A3, 8x A4, 6x A5 prints',
       sampleTitles: ['Virat Roar Dominance Split', 'Melbourne 82* Masterpiece', 'Century Celebration King', 'Test Aggression'],
-    },
-
-    // 12. Superman Batman DC Superhero
-    {
-      id: 'superman-batman-dc',
-      title: 'Superman Batman | DC Superhero Wall Setup | 34 Piece A3 A5 Mix Pack',
-      piecesText: '34 Piece A3 A5 Mix Pack Corner Setup',
-      price: 649,
-      originalPrice: 899,
-      pieces: 34,
-      dimensions: '6.5 × 4.5 ft',
-      badge: 'Mega 34-Pack',
-      category: 'Superheroes',
-      image: pick(['batman', 'superman', 'spidy']),
-      heroImage: pick(['batman', 'superman', 'spidy']),
-      surroundingImages: pickSurrounding('superheroes', 8),
-      mockupLayout: 'hero-pack',
-      wallColor: '#E6E9EB',
-      deskType: 'desk',
-      description: '"I Am Vengeance" Batman and Heat Vision Superman dual centerpiece posters with 32 comic panels.',
-      mixDetails: '2x Large Hero Centerpieces, 6x A3, 12x A4, 14x A5 prints',
-      sampleTitles: ['I Am Vengeance Batman', 'Superman Heat Vision', 'Dark Knight City View', 'Joker Classic Art'],
-    },
-
-    // 13. Spider-Verse Great Responsibility
-    {
-      id: 'spider-verse-great-responsibility',
-      title: 'Spider Verse Great Responsibility Wall Setup Pack 20 Piece A3 A4 A5 Mix',
-      piecesText: '20 Piece A3 A4 A5 Mix Pack',
-      price: 549,
-      originalPrice: 799,
-      pieces: 20,
-      dimensions: '5.2 × 4.0 ft',
-      badge: 'Multiverse Pack',
-      category: 'Superheroes',
-      image: pick(['spidy', 'venom', 'spider']),
-      heroImage: pick(['spidy', 'venom', 'spider']),
-      surroundingImages: pickSurrounding('superheroes', 8),
-      mockupLayout: 'hero-pack',
-      wallColor: '#EBE6E8',
-      deskType: 'desk',
-      description: 'Large "Power & Responsibility" Spiderman leap centerpiece poster with 19 multiverse hero prints.',
-      mixDetails: '1x Large Centerpiece, 4x A3, 8x A4, 7x A5 prints',
-      sampleTitles: ['With Great Power Comes Responsibility', 'Miles Morales Leap', 'Spider-Man 2099', 'Symbiote Suit Art'],
     },
   ];
 };

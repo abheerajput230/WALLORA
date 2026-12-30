@@ -39,6 +39,7 @@ export interface OfflineExtraRateRow {
   bulkMinQty: number;
 }
 
+// Public storefront spec defaults only — real offline/bulk rates live exclusively on `/api/admin/data`
 export const DEFAULT_FRAME_SIZE_RATES: FrameSizeRateEntry[] = [
   {
     id: '13x19',
@@ -52,22 +53,22 @@ export const DEFAULT_FRAME_SIZE_RATES: FrameSizeRateEntry[] = [
     posterAddon: 50,
     borders: {
       '0.75': {
-        onlineGlass: 849,
-        onlineAcrylic: 699,
-        offlineGlass: 489,
-        offlineAcrylic: 439,
+        onlineGlass: 749,
+        onlineAcrylic: 749,
+        offlineGlass: 0,
+        offlineAcrylic: 0,
         bulkQty: 10,
-        bulkOfflineGlass: 449,
-        bulkOfflineAcrylic: 399,
+        bulkOfflineGlass: 0,
+        bulkOfflineAcrylic: 0,
       },
       '1': {
-        onlineGlass: 1099,
-        onlineAcrylic: 949,
-        offlineGlass: 589,
-        offlineAcrylic: 529,
+        onlineGlass: 799,
+        onlineAcrylic: 799,
+        offlineGlass: 0,
+        offlineAcrylic: 0,
         bulkQty: 10,
-        bulkOfflineGlass: 549,
-        bulkOfflineAcrylic: 489,
+        bulkOfflineGlass: 0,
+        bulkOfflineAcrylic: 0,
       },
     },
   },
@@ -83,22 +84,22 @@ export const DEFAULT_FRAME_SIZE_RATES: FrameSizeRateEntry[] = [
     posterAddon: 30,
     borders: {
       '0.75': {
-        onlineGlass: 369,
-        onlineAcrylic: 349,
-        offlineGlass: 200,
-        offlineAcrylic: 179,
+        onlineGlass: 229,
+        onlineAcrylic: 229,
+        offlineGlass: 0,
+        offlineAcrylic: 0,
         bulkQty: 10,
-        bulkOfflineGlass: 175,
-        bulkOfflineAcrylic: 155,
+        bulkOfflineGlass: 0,
+        bulkOfflineAcrylic: 0,
       },
       '1': {
-        onlineGlass: 409,
-        onlineAcrylic: 389,
-        offlineGlass: 229,
-        offlineAcrylic: 199,
+        onlineGlass: 249,
+        onlineAcrylic: 249,
+        offlineGlass: 0,
+        offlineAcrylic: 0,
         bulkQty: 10,
-        bulkOfflineGlass: 199,
-        bulkOfflineAcrylic: 175,
+        bulkOfflineGlass: 0,
+        bulkOfflineAcrylic: 0,
       },
     },
   },
@@ -114,22 +115,22 @@ export const DEFAULT_FRAME_SIZE_RATES: FrameSizeRateEntry[] = [
     posterAddon: 20,
     borders: {
       '0.75': {
-        onlineGlass: 339,
-        onlineAcrylic: 319,
-        offlineGlass: 169,
-        offlineAcrylic: 139,
+        onlineGlass: 299,
+        onlineAcrylic: 269,
+        offlineGlass: 0,
+        offlineAcrylic: 0,
         bulkQty: 10,
-        bulkOfflineGlass: 149,
-        bulkOfflineAcrylic: 119,
+        bulkOfflineGlass: 0,
+        bulkOfflineAcrylic: 0,
       },
       '1': {
-        onlineGlass: 379,
-        onlineAcrylic: 359,
-        offlineGlass: 189,
-        offlineAcrylic: 159,
+        onlineGlass: 339,
+        onlineAcrylic: 299,
+        offlineGlass: 0,
+        offlineAcrylic: 0,
         bulkQty: 10,
-        bulkOfflineGlass: 169,
-        bulkOfflineAcrylic: 139,
+        bulkOfflineGlass: 0,
+        bulkOfflineAcrylic: 0,
       },
     },
   },
@@ -142,25 +143,25 @@ export const DEFAULT_FRAME_SIZE_RATES: FrameSizeRateEntry[] = [
     aspectClass: 'aspect-[7/9]',
     aspectRatio: '7 / 9',
     comparePrice: 379,
-    posterAddon: 25,
+    posterAddon: 20,
     borders: {
       '0.75': {
         onlineGlass: 299,
-        onlineAcrylic: 279,
-        offlineGlass: 149,
-        offlineAcrylic: 129,
+        onlineAcrylic: 269,
+        offlineGlass: 0,
+        offlineAcrylic: 0,
         bulkQty: 10,
-        bulkOfflineGlass: 129,
-        bulkOfflineAcrylic: 109,
+        bulkOfflineGlass: 0,
+        bulkOfflineAcrylic: 0,
       },
       '1': {
         onlineGlass: 339,
-        onlineAcrylic: 319,
-        offlineGlass: 169,
-        offlineAcrylic: 149,
+        onlineAcrylic: 309,
+        offlineGlass: 0,
+        offlineAcrylic: 0,
         bulkQty: 10,
-        bulkOfflineGlass: 149,
-        bulkOfflineAcrylic: 129,
+        bulkOfflineGlass: 0,
+        bulkOfflineAcrylic: 0,
       },
     },
   },
@@ -178,20 +179,20 @@ export const DEFAULT_FRAME_SIZE_RATES: FrameSizeRateEntry[] = [
       '0.75': {
         onlineGlass: 269,
         onlineAcrylic: 249,
-        offlineGlass: 119,
-        offlineAcrylic: 99,
+        offlineGlass: 0,
+        offlineAcrylic: 0,
         bulkQty: 10,
-        bulkOfflineGlass: 99,
-        bulkOfflineAcrylic: 85,
+        bulkOfflineGlass: 0,
+        bulkOfflineAcrylic: 0,
       },
       '1': {
         onlineGlass: 309,
         onlineAcrylic: 289,
-        offlineGlass: 139,
-        offlineAcrylic: 119,
+        offlineGlass: 0,
+        offlineAcrylic: 0,
         bulkQty: 10,
-        bulkOfflineGlass: 119,
-        bulkOfflineAcrylic: 99,
+        bulkOfflineGlass: 0,
+        bulkOfflineAcrylic: 0,
       },
     },
   },
@@ -204,8 +205,8 @@ export const DEFAULT_EXTRA_OFFLINE_RATES: OfflineExtraRateRow[] = [
     spec: '300 GSM Unframed Print (Fits 13×19" Frame)',
     onlineGlass: 149,
     onlineAcrylic: 149,
-    offlineGlass: 99,
-    offlineAcrylic: 99,
+    offlineGlass: 0,
+    offlineAcrylic: 0,
     bulkMinQty: 10,
   },
   {
@@ -214,65 +215,41 @@ export const DEFAULT_EXTRA_OFFLINE_RATES: OfflineExtraRateRow[] = [
     spec: '300 GSM Unframed Print (Fits 9×13" Frame)',
     onlineGlass: 30,
     onlineAcrylic: 30,
-    offlineGlass: 20,
-    offlineAcrylic: 20,
+    offlineGlass: 0,
+    offlineAcrylic: 0,
     bulkMinQty: 25,
   },
   {
     id: 'off-3layer-13x19',
     name: '3-Layer Triptych Set (3× 13×19")',
     spec: '3 Frames (13×19") • Poster: A3 (12 × 18 in each)',
-    onlineGlass: 1699,
-    onlineAcrylic: 1399,
-    offlineGlass: 1299,
-    offlineAcrylic: 1099,
+    onlineGlass: 2049,
+    onlineAcrylic: 2049,
+    offlineGlass: 0,
+    offlineAcrylic: 0,
     bulkMinQty: 5,
   },
   {
     id: 'off-3layer-9x13',
     name: '3-Layer Triptych Set (3× 9×13")',
     spec: '3 Frames (9×13") • Poster: A4 (8 × 12 in each)',
-    onlineGlass: 749,
-    onlineAcrylic: 599,
-    offlineGlass: 549,
-    offlineAcrylic: 479,
+    onlineGlass: 440,
+    onlineAcrylic: 440,
+    offlineGlass: 0,
+    offlineAcrylic: 0,
     bulkMinQty: 5,
   },
 ];
 
-const STORAGE_SIZE_RATES_KEY = 'wallora_admin_size_rates_v7';
-const STORAGE_EXTRA_RATES_KEY = 'wallora_admin_extra_rates_v4';
-const STORAGE_PASS_HASH_KEY = 'wallora_admin_pass_hash_v1';
-const DEFAULT_ADMIN_PASS_HASH = '59b8f44e';
+const STORAGE_SIZE_RATES_KEY = 'wallora_admin_size_rates_v10';
+const STORAGE_EXTRA_RATES_KEY = 'wallora_admin_extra_rates_v5';
 const RATES_UPDATED_EVENT = 'wallora-rates-updated';
 
-export function hashAdminPasscode(input: string): string {
-  let h = 2166136261;
-  for (let i = 0; i < input.length; i++) {
-    h ^= input.charCodeAt(i);
-    h = Math.imul(h, 16777619);
-  }
-  return (h >>> 0).toString(16);
-}
-
-export function verifyAdminPasscode(candidate: string): boolean {
-  const trimmed = candidate.trim();
-  if (!trimmed) return false;
-  let storedHash = DEFAULT_ADMIN_PASS_HASH;
+export function clearPrivateAdminRatesFromStorage(): void {
   try {
-    const custom = localStorage.getItem(STORAGE_PASS_HASH_KEY);
-    if (custom) storedHash = custom;
-  } catch {
-    // ignore storage access issues
-  }
-  return hashAdminPasscode(trimmed) === storedHash;
-}
-
-export function saveAdminPasscode(nextPassword: string): void {
-  const trimmed = nextPassword.trim();
-  if (trimmed.length < 4) return;
-  try {
-    localStorage.setItem(STORAGE_PASS_HASH_KEY, hashAdminPasscode(trimmed));
+    localStorage.removeItem(STORAGE_SIZE_RATES_KEY);
+    localStorage.removeItem(STORAGE_EXTRA_RATES_KEY);
+    notifyRatesUpdated();
   } catch {
     // ignore storage errors
   }

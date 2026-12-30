@@ -154,19 +154,16 @@ export const FRAME_OPTIONS: FrameOption[] = [
 ];
 
 export const CATEGORIES_LIST = [
-  'Movies & Cinema',
-  'Marvel & DC',
-  'Anime & Manga',
-  'Gaming & Cyberpunk',
-  'Sports & Legends',
-  'Cars & Supercars',
-  'Bikes & Superbikes',
-  'Gym & Motivational',
   'Gods & Devotional',
-  'Aesthetic & Minimalist',
   'Typography Art',
   'Aesthetic Prints',
   'Minimalist Collection',
+  'Movies & Cinema',
+  'Gaming & Cyberpunk',
+  'Sports & Legends',
+  'Bikes & Superbikes',
+  'Gym & Motivational',
+  'Aesthetic & Minimalist',
   'Music & Pop Culture',
 ] as const;
 
@@ -179,18 +176,6 @@ export const CATEGORY_DETAILS: Record<CategoryName, { count: string; image: stri
     tag: 'Cinema Icons',
     description: 'Iconic movie posters, cult cinematic masterworks, and visionary filmmaker artwork.',
   },
-  'Marvel & DC': {
-    count: '35+ Designs',
-    image: 'https://images.unsplash.com/photo-1626544827763-d516dce335e2?w=700&auto=format&fit=crop&q=80',
-    tag: 'Superheroes',
-    description: 'Earth’s mightiest heroes and dark vigilantes in striking graphic poster art.',
-  },
-  'Anime & Manga': {
-    count: '50+ Designs',
-    image: 'https://images.unsplash.com/photo-1578632767115-351597cf2477?w=700&auto=format&fit=crop&q=80',
-    tag: 'Japanese Pop Art',
-    description: 'Shonen battle legends, nostalgic Studio Ghibli vibes, and modern manga panels.',
-  },
   'Gaming & Cyberpunk': {
     count: '30+ Designs',
     image: 'https://images.unsplash.com/photo-1542751371-adc38448a05e?w=700&auto=format&fit=crop&q=80',
@@ -202,12 +187,6 @@ export const CATEGORY_DETAILS: Record<CategoryName, { count: string; image: stri
     image: 'https://images.unsplash.com/photo-1517649763962-0c623266ddc0?w=700&auto=format&fit=crop&q=80',
     tag: 'Athletes & GOATs',
     description: 'Tributes to football icons, basketball royalty, and champions of world sport.',
-  },
-  'Cars & Supercars': {
-    count: '28+ Designs',
-    image: 'https://images.unsplash.com/photo-1617814076367-b759c7d7e738?w=700&auto=format&fit=crop&q=80',
-    tag: 'Horsepower & Drift',
-    description: 'Precision engineering, retro Porsche 911s, Italian exotics, and JDM drift legends.',
   },
   'Bikes & Superbikes': {
     count: '20+ Designs',
@@ -263,13 +242,13 @@ export const products: Product[] = [
   // 1. Movie & Cinema
   {
     id: 'm1',
-    title: 'The Dark Knight: Gotham Shadows',
-    slug: 'the-dark-knight-gotham-shadows',
+    title: 'Metropolis: Noir Horizon',
+    slug: 'metropolis-noir-horizon',
     category: 'Movies & Cinema',
-    subcategory: 'Christopher Nolan',
-    tags: ['Batman', 'Cinema', 'Joker', 'Gotham', 'Cult Classic'],
+    subcategory: 'Architectural Film',
+    tags: ['Cinema', 'Noir', 'Architecture', 'Cult Classic'],
     image: 'https://images.unsplash.com/photo-1509281373149-e957c6296406?w=800&auto=format&fit=crop&q=80',
-    description: 'A dark, brooding tribute to Christopher Nolan’s cinematic masterpiece. Ultra-rich black tones on 300 GSM Archival Matte Paper with anti-glare finish.',
+    description: 'A moody architectural cinema tribute with ultra-rich black tones on 300 GSM Archival Matte Paper with anti-glare finish.',
     paperQuality: '300 GSM Archival Velvet Matte Paper',
     rating: 4.9,
     reviews: 184,
@@ -302,93 +281,6 @@ export const products: Product[] = [
     paperQuality: '300 GSM Archival Velvet Matte Paper',
     rating: 4.8,
     reviews: 95,
-  },
-
-  // 2. Marvel & DC
-  {
-    id: 's1',
-    title: 'Iron Man Mark VII: Arc Reactor Blue',
-    slug: 'iron-man-mark-vii-arc-reactor-blue',
-    category: 'Marvel & DC',
-    subcategory: 'Avengers',
-    tags: ['Marvel', 'Tony Stark', 'Avengers', 'Armor'],
-    image: 'https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?w=800&auto=format&fit=crop&q=80',
-    description: 'Detailed blueprint and heroic portrait of Tony Stark’s iconic Mark VII armor with deep metallic crimson and glowing arc tones.',
-    paperQuality: '300 GSM Heavyweight Matte Finish',
-    rating: 4.9,
-    reviews: 142,
-    isBestSeller: true,
-  },
-  {
-    id: 's2',
-    title: 'Spider-Man: Queens Horizon',
-    slug: 'spider-man-queens-horizon',
-    category: 'Marvel & DC',
-    subcategory: 'Spider-Verse',
-    tags: ['Spider-Man', 'Miles Morales', 'New York', 'Marvel'],
-    image: 'https://images.unsplash.com/photo-1635863138275-d9b33299680b?w=800&auto=format&fit=crop&q=80',
-    description: 'Perched atop the Chrysler Building overlooking the neon pulse of Manhattan. Vivid comic book contrast on heavy cardstock.',
-    paperQuality: '300 GSM Heavyweight Matte Finish',
-    rating: 4.8,
-    reviews: 119,
-    isNew: true,
-  },
-  {
-    id: 's3',
-    title: 'Batman: The Caped Crusader Silhouette',
-    slug: 'batman-the-caped-crusader-silhouette',
-    category: 'Marvel & DC',
-    subcategory: 'DC Comics',
-    tags: ['Batman', 'DC', 'Dark Knight', 'Gotham', 'Minimalist'],
-    image: 'https://images.unsplash.com/photo-1531259683007-016a7b628fc3?w=800&auto=format&fit=crop&q=80',
-    description: 'Minimalist high-contrast graphic representation of Gotham’s protector under rain-slicked gargoyles.',
-    paperQuality: '300 GSM Heavyweight Matte Finish',
-    rating: 4.7,
-    reviews: 88,
-  },
-
-  // 3. Anime & Manga
-  {
-    id: 'a1',
-    title: 'One Piece: Gear 5 Sun God Nika',
-    slug: 'one-piece-gear-5-sun-god-nika',
-    category: 'Anime & Manga',
-    subcategory: 'Shonen Legends',
-    tags: ['Luffy', 'Gear 5', 'One Piece', 'Anime', 'Manga'],
-    image: 'https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?w=800&auto=format&fit=crop&q=80',
-    description: 'The warrior of liberation awakens in dazzling white smoke and joyful freedom. One of the most iconic manga moments in history.',
-    paperQuality: '300 GSM Archival Velvet Matte Paper',
-    rating: 5.0,
-    reviews: 320,
-    isBestSeller: true,
-    featured: true,
-  },
-  {
-    id: 'a2',
-    title: 'Naruto & Sasuke: Valley of the End',
-    slug: 'naruto-and-sasuke-valley-of-the-end',
-    category: 'Anime & Manga',
-    subcategory: 'Naruto Shippuden',
-    tags: ['Naruto', 'Sasuke', 'Chidori', 'Rasengan', 'Anime'],
-    image: 'https://images.unsplash.com/photo-1578632767115-351597cf2477?w=800&auto=format&fit=crop&q=80',
-    description: 'The final fateful clash between Rasengan and Chidori at the Valley of the End. Pure emotional anime nostalgia.',
-    paperQuality: '300 GSM Archival Velvet Matte Paper',
-    rating: 4.9,
-    reviews: 245,
-  },
-  {
-    id: 'a3',
-    title: 'Attack on Titan: The Colossal Stare',
-    slug: 'attack-on-titan-colossal-stare',
-    category: 'Anime & Manga',
-    subcategory: 'Dark Fantasy',
-    tags: ['Eren', 'Titan', 'AOT', 'Anime', 'Wall Maria'],
-    image: 'https://images.unsplash.com/photo-1563089145-599997674d42?w=800&auto=format&fit=crop&q=80',
-    description: 'On that day, mankind received a grim reminder. Striking dystopian artwork featuring Wall Maria.',
-    paperQuality: '300 GSM Archival Velvet Matte Paper',
-    rating: 4.8,
-    reviews: 176,
-    isNew: true,
   },
 
   // 4. Gaming & Cyberpunk
@@ -475,49 +367,6 @@ export const products: Product[] = [
     paperQuality: '300 GSM Archival Velvet Matte Paper',
     rating: 4.9,
     reviews: 148,
-  },
-
-  // 6. Cars & Supercars
-  {
-    id: 'c1',
-    title: 'Porsche 911 Turbo: Stuttgart Heritage',
-    slug: 'porsche-911-turbo-stuttgart-heritage',
-    category: 'Cars & Supercars',
-    subcategory: 'German Classics',
-    tags: ['Porsche', '911', 'Turbo', 'Supercars', 'Vintage'],
-    image: 'https://images.unsplash.com/photo-1617814076367-b759c7d7e738?w=800&auto=format&fit=crop&q=80',
-    description: 'The timeless silhouette of the air-cooled Porsche 911 Turbo parked in dramatic architectural lighting.',
-    paperQuality: '300 GSM Heavyweight Matte Finish',
-    rating: 4.9,
-    reviews: 182,
-    isBestSeller: true,
-  },
-  {
-    id: 'c2',
-    title: 'Nissan Skyline GT-R R34: Midnight Purple',
-    slug: 'nissan-skyline-gtr-r34-midnight-purple',
-    category: 'Cars & Supercars',
-    subcategory: 'JDM Legends',
-    tags: ['JDM', 'Skyline', 'GTR', 'R34', 'Drift', 'Japan'],
-    image: 'https://images.unsplash.com/photo-1552519507-da3b142c6e3d?w=800&auto=format&fit=crop&q=80',
-    description: 'Godzilla on Tokyo’s Shuto Expressway. Deep midnight purple hues and aggressive aero lines.',
-    paperQuality: '300 GSM Heavyweight Matte Finish',
-    rating: 4.8,
-    reviews: 156,
-  },
-  {
-    id: 'c3',
-    title: 'Ferrari F40: Rosso Corsa Icon',
-    slug: 'ferrari-f40-rosso-corsa-icon',
-    category: 'Cars & Supercars',
-    subcategory: 'Italian Exotics',
-    tags: ['Ferrari', 'F40', 'Supercar', 'Italian', 'Rosso Corsa'],
-    image: 'https://images.unsplash.com/photo-1583121274602-3e2820c69888?w=800&auto=format&fit=crop&q=80',
-    description: 'Enzo Ferrari’s final masterpiece with twin turbos and exposed carbon weave in legendary Rosso Corsa red.',
-    paperQuality: '300 GSM Heavyweight Matte Finish',
-    rating: 4.9,
-    reviews: 120,
-    isNew: true,
   },
 
   // 7. Bikes & Superbikes
@@ -761,9 +610,122 @@ export const calculateOriginalPrice = (
 
 // WhatsApp Integration Helpers
 export const STORE_WHATSAPP_NUMBER = '918278224150'; // Shop WhatsApp Number (with country code 91)
-export const MINIMUM_ORDER_AMOUNT = 349;
+export const MINIMUM_ORDER_AMOUNT = 249;
+export const HARYANA_SHIPPING_COST = 150;
+export const OUTSIDE_HARYANA_SHIPPING_COST = 250;
 export const FREE_SHIPPING_THRESHOLD = 0;
-export const STANDARD_SHIPPING_COST = 0;
+export const STANDARD_SHIPPING_COST = HARYANA_SHIPPING_COST;
+
+export const isHaryanaDestination = (state?: string, pincode?: string): boolean => {
+  const s = (state || '').trim().toLowerCase();
+  if (s) {
+    return s === 'haryana' || s.includes('haryana');
+  }
+  const pin = (pincode || '').replace(/\s+/g, '');
+  if (/^1[23]\d{4}$/.test(pin)) {
+    return true;
+  }
+  return false;
+};
+
+const extractPackCountFromItem = (item: CartItem): number => {
+  if (item.personalizationDetails?.frameCount) {
+    const n = Number(item.personalizationDetails.frameCount);
+    if (Number.isFinite(n) && n > 0) return n;
+  }
+  const text = `${item.selectedSize} ${item.customLabel || ''} ${item.product.title}`;
+  const setMatch = text.match(/Set of (\d+)/i);
+  if (setMatch) return Math.max(1, Number(setMatch[1]));
+  const framesMatch = text.match(/(\d+)\s*Frames/i);
+  if (framesMatch) return Math.max(1, Number(framesMatch[1]));
+  return 1;
+};
+
+export const estimateCartWeightKg = (
+  items: CartItem[]
+): { weightKg: number; large13x19Count: number; hasWeightBasedCharge: boolean } => {
+  let weightKg = 0;
+  let large13x19Count = 0;
+
+  for (const item of items) {
+    const text = `${item.selectedSize} ${item.customLabel || ''} ${item.product.title}`.toLowerCase();
+    const qty = Math.max(1, item.quantity);
+    const packCount = extractPackCountFromItem(item);
+
+    if (item.personalizationDetails?.large13x19Count) {
+      const n13 = Number(item.personalizationDetails.large13x19Count) || 0;
+      const otherCount = Math.max(0, packCount - n13);
+      large13x19Count += n13 * qty;
+      weightKg += (n13 * 1.1 + otherCount * 0.45) * qty;
+    } else if (
+      text.includes('13×19') ||
+      text.includes('13x19') ||
+      text.includes('13 × 19') ||
+      text.includes('a3')
+    ) {
+      large13x19Count += packCount * qty;
+      weightKg += packCount * 1.1 * qty;
+    } else {
+      weightKg += packCount * 0.45 * qty;
+    }
+  }
+
+  return {
+    weightKg: Math.round(weightKg * 10) / 10,
+    large13x19Count,
+    hasWeightBasedCharge: large13x19Count >= 3 || weightKg > 2,
+  };
+};
+
+export const calculateCartDeliveryFee = (
+  items: CartItem[],
+  state?: string,
+  pincode?: string
+): {
+  fee: number;
+  baseRate: number;
+  weightSurcharge: number;
+  weightKg: number;
+  large13x19Count: number;
+  hasWeightBasedCharge: boolean;
+  isHaryana: boolean;
+} => {
+  const isHaryana = isHaryanaDestination(state, pincode);
+  const baseRate = isHaryana ? HARYANA_SHIPPING_COST : OUTSIDE_HARYANA_SHIPPING_COST;
+  const { weightKg, large13x19Count, hasWeightBasedCharge } = estimateCartWeightKg(items);
+
+  if (items.length === 0) {
+    return {
+      fee: 0,
+      baseRate,
+      weightSurcharge: 0,
+      weightKg: 0,
+      large13x19Count: 0,
+      hasWeightBasedCharge: false,
+      isHaryana,
+    };
+  }
+
+  const extraKgUnits = hasWeightBasedCharge ? Math.max(0, Math.ceil(weightKg - 2)) : 0;
+  const perExtraKgRate = isHaryana ? 70 : 115;
+  const weightSurcharge = extraKgUnits * perExtraKgRate;
+
+  return {
+    fee: baseRate + weightSurcharge,
+    baseRate,
+    weightSurcharge,
+    weightKg,
+    large13x19Count,
+    hasWeightBasedCharge,
+    isHaryana,
+  };
+};
+
+export const calculateStateShippingFee = (state?: string, pincode?: string): number => {
+  return isHaryanaDestination(state, pincode)
+    ? HARYANA_SHIPPING_COST
+    : OUTSIDE_HARYANA_SHIPPING_COST;
+};
 
 export const generateProductWhatsAppUrl = (
   product: Product,
@@ -804,11 +766,30 @@ export const generateProductWhatsAppUrl = (
 
 export const generateCartWhatsAppUrl = (
   items: CartItem[],
-  customerInfo?: { name?: string; phone?: string; address?: string; city?: string; pincode?: string },
-  discountInfo?: { code: string; discountAmount: number; discountPercent?: number; orderId?: string }
+  customerInfo?: {
+    name?: string;
+    phone?: string;
+    address?: string;
+    city?: string;
+    state?: string;
+    pincode?: string;
+  },
+  discountInfo?: {
+    code: string;
+    discountAmount: number;
+    discountPercent?: number;
+    orderId?: string;
+  },
+  shippingOverride?: number
 ): string => {
   const subtotal = items.reduce((sum, item) => sum + item.totalPrice, 0);
-  const shipping = subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : STANDARD_SHIPPING_COST;
+  const deliveryInfo = calculateCartDeliveryFee(items, customerInfo?.state, customerInfo?.pincode);
+  const shipping =
+    typeof shippingOverride === 'number'
+      ? shippingOverride
+      : customerInfo?.state || customerInfo?.pincode
+      ? deliveryInfo.fee
+      : HARYANA_SHIPPING_COST;
   const discountAmt = discountInfo?.discountAmount ? Math.max(0, discountInfo.discountAmount) : 0;
   const grandTotal = Math.max(0, subtotal - discountAmt) + shipping;
 
@@ -827,7 +808,7 @@ export const generateCartWhatsAppUrl = (
     .join('\n\n');
 
   const customerDetails = customerInfo && customerInfo.name
-    ? `\n*Customer Delivery Info:*\n• Name: ${customerInfo.name}\n• Phone: ${customerInfo.phone || 'N/A'}\n• Address: ${customerInfo.address || ''}, ${customerInfo.city || ''} - ${customerInfo.pincode || ''}\n`
+    ? `\n*Customer Delivery Info:*\n• Name: ${customerInfo.name}\n• Phone: ${customerInfo.phone || 'N/A'}\n• Address: ${customerInfo.address || ''}, ${customerInfo.city || ''}${customerInfo.state ? `, ${customerInfo.state}` : ''} - ${customerInfo.pincode || ''}\n`
     : '';
 
   const discountLine =
@@ -844,7 +825,13 @@ export const generateCartWhatsAppUrl = (
     `----------------------------------------`,
     `• *Subtotal:* ₹${subtotal}`,
     discountLine,
-    `• *Shipping:* ${shipping === 0 ? 'FREE Express Delivery 🚚' : `₹${shipping}`}`,
+    `• *Delivery:* ₹${shipping} (${
+      deliveryInfo.hasWeightBasedCharge
+        ? `${deliveryInfo.isHaryana ? 'Haryana' : 'Outside Haryana'} • ${deliveryInfo.weightKg} kg parcel by weight`
+        : deliveryInfo.isHaryana
+        ? 'Haryana Standard Parcel'
+        : 'Outside Haryana Parcel'
+    })`,
     `• *Grand Total:* ₹${grandTotal}`,
     customerDetails,
     `----------------------------------------`,

@@ -60,12 +60,12 @@ export const COLLECTION_CATEGORIES_META: CollectionCategoryMeta[] = [
   },
 ];
 
-const CAR_1 =
-  'https://images.unsplash.com/photo-1617814076367-b759c7d7e738?w=700&auto=format&fit=crop&q=80';
-const CAR_2 =
-  'https://images.unsplash.com/photo-1552519507-da3b142c6e3d?w=700&auto=format&fit=crop&q=80';
-const CAR_3 =
-  'https://images.unsplash.com/photo-1583121274602-3e2820c69888?w=700&auto=format&fit=crop&q=80';
+const ART_5 =
+  'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=700&auto=format&fit=crop&q=80';
+const ART_6 =
+  'https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=700&auto=format&fit=crop&q=80';
+const ART_7 =
+  'https://images.unsplash.com/photo-1513694203232-719a280e022f?w=700&auto=format&fit=crop&q=80';
 const ART_1 =
   'https://images.unsplash.com/photo-1541961017774-22349e4a1262?w=700&auto=format&fit=crop&q=80';
 const ART_2 =
@@ -77,32 +77,32 @@ const ART_4 =
 
 export const DEFAULT_ADMIN_COLLECTIONS: WalloraCollectionRecord[] = [
   {
-    id: 'col-mini-3-cars',
-    slug: '3-cars-mini-collection',
+    id: 'col-mini-3-landscape',
+    slug: '3-landscape-mini-collection',
     category: 'mini-frame',
-    name: '3 Cars Collector Mini Trio',
+    name: '3 Serene Landscapes Mini Trio',
     description:
-      'Three compact framed automotive legends styled to mount side-by-side over desks or studio shelves.',
-    thumbnail: CAR_1,
+      'Three compact Clear Glass framed nature & horizon studies styled to mount side-by-side over desks or studio shelves.',
+    thumbnail: ART_5,
     roomMockupImage: WALL_GALLERY_PHOTOS.classicTrioMusic,
     material: 'Matte Black Engineered Wood',
-    sheet: 'acrylic',
+    sheet: 'glass',
     published: true,
     active: true,
     featuredOnHomepage: true,
     displayOrder: 1,
     stockQty: 25,
-    originalPrice: 899,
-    sellingPrice: 599,
+    originalPrice: 549,
+    sellingPrice: 289,
     slots: [
       {
         id: 'mc-1',
-        productId: 'wlr-7x9-acr-050',
-        label: 'Porsche 911 GT',
-        image: CAR_1,
+        productId: 'wlr-7x9-gls-075',
+        label: 'Coastal Morning Tide',
+        image: ART_5,
         sizeLabel: '7×9"',
         material: 'Matte Black',
-        sheet: 'acrylic',
+        sheet: 'glass',
         quantity: 1,
         xPct: 6,
         yPct: 16,
@@ -111,12 +111,12 @@ export const DEFAULT_ADMIN_COLLECTIONS: WalloraCollectionRecord[] = [
       },
       {
         id: 'mc-2',
-        productId: 'wlr-7x9-acr-050',
-        label: 'Track Yellow Stingray',
-        image: CAR_2,
+        productId: 'wlr-7x9-gls-075',
+        label: 'Amber Valley Mist',
+        image: ART_6,
         sizeLabel: '7×9"',
         material: 'Matte Black',
-        sheet: 'acrylic',
+        sheet: 'glass',
         quantity: 1,
         xPct: 37,
         yPct: 16,
@@ -125,12 +125,12 @@ export const DEFAULT_ADMIN_COLLECTIONS: WalloraCollectionRecord[] = [
       },
       {
         id: 'mc-3',
-        productId: 'wlr-7x9-acr-050',
-        label: 'Rosso Corsa Modena',
-        image: CAR_3,
+        productId: 'wlr-7x9-gls-075',
+        label: 'Quiet Sunlit Lounge',
+        image: ART_7,
         sizeLabel: '7×9"',
         material: 'Matte Black',
-        sheet: 'acrylic',
+        sheet: 'glass',
         quantity: 1,
         xPct: 68,
         yPct: 16,
@@ -496,7 +496,7 @@ export const DEFAULT_ADMIN_COLLECTIONS: WalloraCollectionRecord[] = [
   },
 ];
 
-const STORAGE_COLLECTIONS_KEY = 'wallora_admin_collections_v1';
+const STORAGE_COLLECTIONS_KEY = 'wallora_admin_collections_v2';
 const COLLECTIONS_UPDATED_EVENT = 'wallora-collections-updated';
 
 export function loadCollections(): WalloraCollectionRecord[] {

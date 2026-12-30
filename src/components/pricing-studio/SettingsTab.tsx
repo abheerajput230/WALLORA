@@ -28,10 +28,10 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
   const [newPasswordInput, setNewPasswordInput] = useState('');
   const [securityMsg, setSecurityMsg] = useState<{ text: string; ok: boolean } | null>(null);
 
-  const handleSaveSecurity = () => {
+  const handleSaveSecurity = async () => {
     setSecurityMsg(null);
     if (newPasswordInput.trim()) {
-      const res = updateAdminPassword(newPasswordInput);
+      const res = await updateAdminPassword(newPasswordInput);
       if (!res.ok) {
         setSecurityMsg({ text: res.error || 'Could not update password.', ok: false });
         return;

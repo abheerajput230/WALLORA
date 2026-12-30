@@ -2,14 +2,11 @@ import React from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
 import { useGiftStudio } from '@/utils/giftStudioStore';
-import { useSignatureRates, getOnlineFramePriceForSpec } from '@/data/offlineRates';
 
 const GiftStudioPage: React.FC = () => {
   const { slug } = useParams<{ slug?: string }>();
   const { categories, templates } = useGiftStudio();
-  const { sizeRates, extraRates } = useSignatureRates();
-  const unifiedStartingPrice =
-    getOnlineFramePriceForSpec('9×13', '0.75', 'acrylic', sizeRates, extraRates, true) ?? 349;
+  const unifiedStartingPrice = 249;
 
   const publishedTemplatesAll = templates.filter((t) => t.published && t.active);
 
@@ -74,7 +71,7 @@ const GiftStudioPage: React.FC = () => {
             </div>
 
             <div className="hidden md:flex items-center gap-2 shrink-0 text-xs text-[#555555] bg-[#F5F3EF] border border-[#E9E5DF] px-3.5 py-2 rounded-[2px]">
-              <span>9×13&quot; &amp; 13×19&quot; Frames</span>
+              <span>6×8&quot; to 13×19&quot; Personalised</span>
               <span className="text-[#B69A78]">•</span>
               <span className="font-semibold text-[#171717]">From ₹{unifiedStartingPrice}</span>
             </div>
@@ -137,7 +134,7 @@ const GiftStudioPage: React.FC = () => {
                           {occ.name}
                         </h2>
                         <p className="text-[11px] font-medium text-[#777777] mt-0.5">
-                          {tplCount} {tplCount === 1 ? 'Design' : 'Designs'} • 9×13&quot; &amp; 13×19&quot;
+                          {tplCount} {tplCount === 1 ? 'Design' : 'Designs'} • 6×8&quot; to 13×19&quot;
                         </p>
                       </div>
                       <span className="w-7 h-7 rounded-full border border-[#E9E5DF] group-hover:bg-[#171717] group-hover:border-[#171717] group-hover:text-white flex items-center justify-center text-[#555555] shrink-0 transition-colors">

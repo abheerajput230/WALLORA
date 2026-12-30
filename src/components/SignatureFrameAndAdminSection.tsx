@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Lock,
@@ -24,6 +24,7 @@ import {
 } from '@/data/offlineRates';
 import {
   attemptAdminLogin,
+  fetchProtectedAdminData,
   getOwnerEmail,
   isAdminSessionUnlocked,
   lockAdminSession,
@@ -66,7 +67,7 @@ export const SignatureFrameAndAdminSection: React.FC<SignatureFrameAndAdminSecti
   // Public Interactive Frame Configurator State
   const [selectedSizeId, setSelectedSizeId] = useState<FrameSizeId>('13x19');
   const [borderWidth, setBorderWidth] = useState<BorderWidthId>('0.75');
-  const [sheetType, setSheetType] = useState<SheetTypeId>('acrylic');
+  const sheetType: SheetTypeId = 'glass';
   const [includePoster, setIncludePoster] = useState<boolean>(true);
   const [finishIdx, setFinishIdx] = useState<number>(0);
   const [addedOnline, setAddedOnline] = useState<boolean>(false);
@@ -77,7 +78,15 @@ export const SignatureFrameAndAdminSection: React.FC<SignatureFrameAndAdminSecti
   const [passwordInput, setPasswordInput] = useState<string>('');
   const [showPassword, setShowPassword] = useState<boolean>(false);
   const [authError, setAuthError] = useState<string>('');
+  const [isVerifying, setIsVerifying] = useState<boolean>(false);
   const requiredOwnerEmail = getOwnerEmail();
+
+  useEffect(() => {
+    if (!isUnlocked) return;
+    fetchProtectedAdminData().then((res) => {
+      if (!res.ok) setIsUnlocked(false);
+    });
+  }, [isUnlocked]);
 
   // Admin Quote Calculator State
   const [quoteSizeId, setQuoteSizeId] = useState<FrameSizeId>('9x13');
@@ -140,15 +149,22 @@ export const SignatureFrameAndAdminSection: React.FC<SignatureFrameAndAdminSecti
     setTimeout(() => setAddedOnline(false), 2200);
   };
 
-  const handleUnlockSubmit = (e: React.FormEvent) => {
+  const handleUnlockSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const res = attemptAdminLogin(passwordInput, ownerEmailInput);
-    if (res.ok) {
-      setIsUnlocked(true);
-      setPasswordInput('');
-      setAuthError('');
-    } else {
-      setAuthError(res.error || 'Invalid owner credentials. Offline rates remain locked.');
+    if (isVerifying) return;
+    setIsVerifying(true);
+    setAuthError('');
+    try {
+      const res = await attemptAdminLogin(passwordInput, ownerEmailInput);
+      if (res.ok) {
+        setIsUnlocked(true);
+        setPasswordInput('');
+        setAuthError('');
+      } else {
+        setAuthError(res.error || 'Invalid owner credentials. Offline rates remain locked.');
+      }
+    } finally {
+      setIsVerifying(false);
     }
   };
 
@@ -162,16 +178,16 @@ export const SignatureFrameAndAdminSection: React.FC<SignatureFrameAndAdminSecti
     setPassSavedMsg('');
   };
 
-  const handleSaveNewPassword = (e: React.FormEvent) => {
+  const handleSaveNewPassword = async (e: React.FormEvent) => {
     e.preventDefault();
-    const res = updateAdminPassword(newPassword);
+    const res = await updateAdminPassword(newPassword);
     if (!res.ok) {
       setPassSavedMsg(res.error || 'Use at least 6 characters.');
       return;
     }
     setNewPassword('');
-    setPassSavedMsg('Admin password updated.');
-    setTimeout(() => setPassSavedMsg(''), 2500);
+    setPassSavedMsg(res.message || 'Admin password updated.');
+    setTimeout(() => setPassSavedMsg(''), 3500);
   };
 
   // Offline Quote Calculation
@@ -410,29 +426,8 @@ export const SignatureFrameAndAdminSection: React.FC<SignatureFrameAndAdminSecti
                     <label className="text-[11px] font-medium uppercase tracking-[0.18em] text-[#777777] block">
                       3. Front Sheet
                     </label>
-                    <div className="grid grid-cols-2 gap-2">
-                      {(
-                        [
-                          { id: 'acrylic' as SheetTypeId, label: 'Acrylic' },
-                          { id: 'glass' as SheetTypeId, label: 'Glass' },
-                        ]
-                      ).map((opt) => {
-                        const active = sheetType === opt.id;
-                        return (
-                          <button
-                            key={opt.id}
-                            type="button"
-                            onClick={() => setSheetType(opt.id)}
-                            className={`py-2.5 px-3 text-left rounded-[2px] border transition-colors ${
-                              active
-                                ? 'bg-[#171717] text-white border-[#171717]'
-                                : 'bg-white text-[#171717] border-[#E9E5DF] hover:border-[#171717]'
-                            }`}
-                          >
-                            <p className="text-xs font-semibold">{opt.label}</p>
-                          </button>
-                        );
-                      })}
+                    <div className="py-2.5 px-3 text-left rounded-[2px] border bg-[#171717] text-white border-[#171717]">
+                      <p className="text-xs font-semibold">Clear Glass Only</p>
                     </div>
                   </div>
 
@@ -640,11 +635,11 @@ export const SignatureFrameAndAdminSection: React.FC<SignatureFrameAndAdminSecti
                   </button>
                   <button
                     type="button"
-                    onClick={resetAll}
+                    onClick={() => fetchProtectedAdminData()}
                     className="px-3.5 py-2 border border-[#322D27] hover:border-[#B69A78] text-xs text-[#D6D0C6] rounded-[2px] inline-flex items-center gap-1.5 transition-colors"
                   >
                     <RotateCcw size={13} />
-                    <span>Reset Defaults</span>
+                    <span>Sync Server Defaults</span>
                   </button>
                   <button
                     type="button"

@@ -13,15 +13,20 @@ import {
   loadStudioProducts,
   loadStudioSettings,
 } from '@/utils/pricingEngine';
-import { getOnlineFramePriceForSpec } from '@/data/offlineRates';
+import {
+  getWebsitePrice,
+  normalizeStandardSizeKey,
+  PACK_FRAME_COUNTS,
+  type PricePackKey,
+} from '@/data/websitePriceList';
 
 export const DEFAULT_MAKE_YOUR_WALL_RULES: MakeYourWallAdminRules = {
-  minFrames: 1,
+  minFrames: 3,
   maxFrames: 14,
   customizationSurchargePerFrame: 0,
-  posterDeductionDefault: 30,
+  posterDeductionDefault: 0,
   acrylicBaseAdjustment: 0,
-  glassBaseAdjustment: 40,
+  glassBaseAdjustment: 0,
   frameColors: [
     { id: 'matte-black', name: 'Matte Black', hex: '#171717', innerHex: '#0A0A0A', surcharge: 0, active: true },
     { id: 'studio-white', name: 'Studio White', hex: '#FAF9F5', innerHex: '#DCD6CC', surcharge: 0, active: true },
@@ -297,7 +302,12 @@ export function loadMakeYourWallRules(): MakeYourWallAdminRules {
   try {
     const raw = localStorage.getItem(KEY_WALL_RULES);
     if (!raw) return DEFAULT_MAKE_YOUR_WALL_RULES;
-    return { ...DEFAULT_MAKE_YOUR_WALL_RULES, ...JSON.parse(raw) };
+    const parsed = JSON.parse(raw);
+    return {
+      ...DEFAULT_MAKE_YOUR_WALL_RULES,
+      ...parsed,
+      minFrames: Math.max(3, Number(parsed?.minFrames) || 3),
+    };
   } catch {
     return DEFAULT_MAKE_YOUR_WALL_RULES;
   }
@@ -346,55 +356,46 @@ export function upsertWallEnquiry(record: SavedWallDesignEnquiry): SavedWallDesi
  * Calculates single frame selling price purely from central Products DB + Global Settings + Wall Rules.
  * Zero hardcoded frontend pricing.
  */
+function getPackKeyForCount(frameCount: number): PricePackKey {
+  if (frameCount <= 3) return 'set3';
+  if (frameCount === 4) return 'set4';
+  if (frameCount === 5) return 'set5';
+  return 'set6';
+}
+
 export function computeWallFrameUnitPrice(
   frame: WallCanvasFrameItem,
   products: FramePricingProduct[],
-  settings: GlobalPricingSettings,
-  rules: MakeYourWallAdminRules
-): { price: number; colorName: string; isValidProduct: boolean } {
+  _settings: GlobalPricingSettings,
+  rules: MakeYourWallAdminRules,
+  totalFramesInWall: number = 3
+): { price: number; exactPrice: number; colorName: string; isValidProduct: boolean } {
   const prod = products.find((p) => p.id === frame.productId);
   const colorObj =
     rules.frameColors.find((c) => c.id === frame.colorId && c.active) || rules.frameColors[0];
 
   if (!prod) {
-    return { price: 0, colorName: colorObj?.name || 'Matte Black', isValidProduct: false };
+    return { price: 0, exactPrice: 0, colorName: colorObj?.name || 'Matte Black', isValidProduct: false };
   }
 
-  const officialRate = getOnlineFramePriceForSpec(prod.frameSize, '0.75', frame.sheet);
-  let baseOnline: number;
-  let sheetAdj: number;
-
-  if (officialRate !== null) {
-    // Wall Studio lowered base rate compared to standalone single frame
-    const studioSavings = prod.frameSize.includes('13×19') ? 50 : 20;
-    baseOnline = Math.max(99, officialRate - studioSavings);
-    sheetAdj = frame.sheet === 'acrylic' ? rules.acrylicBaseAdjustment : 0;
-  } else {
-    const metrics = calculateProductMetrics(prod, settings);
-    baseOnline =
-      frame.sheet === 'acrylic'
-        ? metrics.acrylicComparison.onlineMetrics.finalSellingPrice
-        : metrics.glassComparison.onlineMetrics.finalSellingPrice;
-    sheetAdj =
-      frame.sheet === 'acrylic' ? rules.acrylicBaseAdjustment : rules.glassBaseAdjustment;
-  }
-
-  const posterAdj = frame.withPoster
-    ? 0
-    : -Math.max(0, Math.min(prod.posterCost + 15, rules.posterDeductionDefault));
+  const stdSize = normalizeStandardSizeKey(prod.frameSize);
+  const packKey = getPackKeyForCount(totalFramesInWall);
+  const packTotal = getWebsitePrice(stdSize, packKey, '0.75');
+  const exactUnit = packTotal / PACK_FRAME_COUNTS[packKey];
   const colorSurcharge = colorObj?.surcharge || 0;
   const customFee = rules.customizationSurchargePerFrame || 0;
+  const exactPrice = Math.max(49, exactUnit + colorSurcharge + customFee);
 
-  const rawUnit = baseOnline + sheetAdj + posterAdj + colorSurcharge + customFee;
   return {
-    price: Math.max(49, Math.round(rawUnit)),
+    price: Math.round(exactPrice),
+    exactPrice,
     colorName: colorObj?.name || 'Matte Black',
     isValidProduct: true,
   };
 }
 
-export function getMakeYourWallDiscountPct(frameCount: number): number {
-  return frameCount > 3 ? 15 : 0;
+export function getMakeYourWallDiscountPct(_frameCount: number): number {
+  return 0;
 }
 
 export function evaluateWallDesignPricing(
@@ -404,13 +405,14 @@ export function evaluateWallDesignPricing(
   rules: MakeYourWallAdminRules
 ): WallDesignPricingSummary {
   const lines: WallPricingLineItem[] = [];
-  let framesSubtotal = 0;
+  let exactSubtotal = 0;
   let hasInvalidProd = false;
+  const frameCount = frames.length;
 
-  const groupMap = new Map<string, { qty: number; total: number }>();
+  const groupMap = new Map<string, { qty: number; exactTotal: number }>();
 
   for (const frame of frames) {
-    const calc = computeWallFrameUnitPrice(frame, products, settings, rules);
+    const calc = computeWallFrameUnitPrice(frame, products, settings, rules, frameCount);
     if (!calc.isValidProduct) hasInvalidProd = true;
 
     lines.push({
@@ -418,34 +420,32 @@ export function evaluateWallDesignPricing(
       title: frame.artworkTitle || `Custom ${frame.sizeLabel} Frame`,
       sizeLabel: frame.sizeLabel,
       colorName: calc.colorName,
-      sheet: frame.sheet,
-      withPoster: frame.withPoster,
+      sheet: 'glass',
+      withPoster: true,
       unitPrice: calc.price,
     });
 
-    framesSubtotal += calc.price;
+    exactSubtotal += calc.exactPrice;
 
-    const groupKey = `${frame.sizeLabel} (${
-      frame.sheet === 'acrylic' ? 'Acrylic' : 'Glass'
-    } • ${frame.withPoster ? 'With Poster' : 'Frame Only'})`;
-    const prev = groupMap.get(groupKey) || { qty: 0, total: 0 };
-    groupMap.set(groupKey, { qty: prev.qty + 1, total: prev.total + calc.price });
+    const groupKey = `${frame.sizeLabel} (0.75" Clear Glass • 300 GSM Poster)`;
+    const prev = groupMap.get(groupKey) || { qty: 0, exactTotal: 0 };
+    groupMap.set(groupKey, { qty: prev.qty + 1, exactTotal: prev.exactTotal + calc.exactPrice });
   }
 
-  const frameCount = frames.length;
-  const discountPct = getMakeYourWallDiscountPct(frameCount);
-  const discountAmount = Math.round(framesSubtotal * (discountPct / 100));
+  const framesSubtotal = Math.round(exactSubtotal);
+  const discountPct = 0;
+  const discountAmount = 0;
   const packingCost = 0;
   const shippingCost = 0;
 
-  const estimatedTotal = Math.max(0, Math.round(framesSubtotal - discountAmount));
+  const estimatedTotal = Math.max(0, framesSubtotal);
 
   let isValid = true;
   let validationReason: string | undefined;
 
   if (frameCount < rules.minFrames) {
     isValid = false;
-    validationReason = `Select at least ${rules.minFrames} frame to continue.`;
+    validationReason = `Select at least ${rules.minFrames} frames (Set of 3–6 rates apply).`;
   } else if (frameCount > rules.maxFrames) {
     isValid = false;
     validationReason = `Maximum ${rules.maxFrames} frames allowed per wall layout.`;
@@ -460,9 +460,9 @@ export function evaluateWallDesignPricing(
     groupedSummary: Array.from(groupMap.entries()).map(([label, val]) => ({
       label,
       qty: val.qty,
-      total: val.total,
+      total: Math.round(val.exactTotal),
     })),
-    framesSubtotal: Math.round(framesSubtotal),
+    framesSubtotal,
     discountPct,
     discountAmount,
     packingCost,

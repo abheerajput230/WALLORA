@@ -16,7 +16,7 @@ const ShopCollection = () => {
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [frameColor, setFrameColor] = useState<'black' | 'wood' | 'white' | 'gold'>('black');
   const [borderWidth, setBorderWidth] = useState<BorderWidthId>('0.75');
-  const [sheetType, setSheetType] = useState<SheetTypeId>('acrylic');
+  const sheetType: SheetTypeId = 'glass';
   const [searchQuery, setSearchQuery] = useState<string>(initialSearch);
   const [sortBy, setSortBy] = useState<'featured' | 'rating'>('featured');
 
@@ -69,19 +69,8 @@ const ShopCollection = () => {
                 </button>
               ))}
             </div>
-            <div className="inline-flex bg-white border border-[#E9E5DF] rounded-[2px] p-0.5">
-              {(['acrylic', 'glass'] as SheetTypeId[]).map((sh) => (
-                <button
-                  key={sh}
-                  type="button"
-                  onClick={() => setSheetType(sh)}
-                  className={`px-2.5 py-1 text-[11px] font-medium ${
-                    sheetType === sh ? 'bg-[#171717] text-white' : 'text-[#555555]'
-                  }`}
-                >
-                  {sh === 'acrylic' ? 'Acrylic' : 'Glass'}
-                </button>
-              ))}
+            <div className="inline-flex bg-white border border-[#E9E5DF] rounded-[2px] px-2.5 py-1 text-[11px] font-semibold text-[#171717]">
+              Clear Glass Only
             </div>
           </div>
         </div>

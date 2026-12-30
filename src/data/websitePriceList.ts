@@ -1,137 +1,126 @@
-export type PriceListSizeKey = '6×8' | '7×9' | '9×11' | '9×13' | '13×19' | '19×25';
-export type StandardSizeKey = Exclude<PriceListSizeKey, '19×25'>;
-export type PricePackKey = 'single' | 'set3' | 'set5' | 'set10';
-export type WebsiteBorderKey = '0.75' | '1' | '1.5' | '2';
-export type WebsiteSheetKey = 'acrylic' | 'glass';
+export type StandardSizeKey = '6×8' | '7×9' | '9×11' | '9×13' | '13×19';
+export type PriceListSizeKey = StandardSizeKey;
+export type PricePackKey = 'set3' | 'set4' | 'set5' | 'set6';
+export type WebsiteBorderKey = '0.75' | '1';
+export type WebsiteSheetKey = 'glass';
 
-export interface FourColumnPriceRow {
-  acrylicThin: number; // 0.75" (or 1.5" for 19x25)
-  glassThin: number; // 0.75" (or 1.5" for 19x25)
-  acrylicThick: number; // 1" (or 2" for 19x25)
-  glassThick: number; // 1" (or 2" for 19x25)
+export interface GlassPriceRow {
+  glass075: number;
+  glass1: number;
 }
 
 export const STANDARD_PRICE_SIZES: StandardSizeKey[] = ['6×8', '7×9', '9×11', '9×13', '13×19'];
-export const ALL_PRICE_SIZES: PriceListSizeKey[] = ['6×8', '7×9', '9×11', '9×13', '13×19', '19×25'];
 
-export const SIZE_POSTER_LABELS: Record<PriceListSizeKey, string> = {
-  '6×8': '6×8" Frame (Poster: 5×7 in)',
-  '7×9': '7×9" Frame (Poster: 6×8 in)',
-  '9×11': '9×11" Frame (Poster: 8×10 in)',
-  '9×13': '9×13" Frame (Poster: A4 • 8×12 in)',
-  '13×19': '13×19" Frame (Poster: A3 • 12×18 in)',
-  '19×25': '19×25" Frame (Grand Statement)',
+export const PACK_FRAME_COUNTS: Record<PricePackKey, number> = {
+  set3: 3,
+  set4: 4,
+  set5: 5,
+  set6: 6,
 };
 
-/**
- * Official WALLORA — Website Price List (Frame with poster · Free delivery · December 2026)
- */
-export const WEBSITE_SET_OF_3: Record<StandardSizeKey, FourColumnPriceRow> = {
-  '6×8': { acrylicThin: 449, glassThin: 509, acrylicThick: 569, glassThick: 629 },
-  '7×9': { acrylicThin: 499, glassThin: 559, acrylicThick: 619, glassThick: 679 },
-  '9×11': { acrylicThin: 599, glassThin: 659, acrylicThick: 719, glassThick: 779 },
-  '9×13': { acrylicThin: 649, glassThin: 709, acrylicThick: 769, glassThick: 829 },
-  '13×19': { acrylicThin: 1599, glassThin: 2049, acrylicThick: 2349, glassThick: 2799 },
+export const SIZE_POSTER_LABELS: Record<StandardSizeKey, string> = {
+  '6×8': '6×8" Frame (Poster: 5×7 in • 300 GSM)',
+  '7×9': '7×9" Frame (Poster: 6×8 in • 300 GSM)',
+  '9×11': '9×11" Frame (Poster: 8×10 in • 300 GSM)',
+  '9×13': '9×13" Frame (Poster: A4 • 8×12 in • 300 GSM)',
+  '13×19': '13×19" Frame (Poster: A3 • 12×18 in • 300 GSM)',
 };
 
-export const WEBSITE_SET_OF_5: Record<StandardSizeKey, FourColumnPriceRow> = {
-  '6×8': { acrylicThin: 699, glassThin: 799, acrylicThick: 899, glassThick: 999 },
-  '7×9': { acrylicThin: 799, glassThin: 899, acrylicThick: 999, glassThick: 1099 },
-  '9×11': { acrylicThin: 899, glassThin: 999, acrylicThick: 1099, glassThick: 1199 },
-  '9×13': { acrylicThin: 999, glassThin: 1099, acrylicThick: 1199, glassThick: 1299 },
-  '13×19': { acrylicThin: 2499, glassThin: 3249, acrylicThick: 3749, glassThick: 4499 },
+const BASE_075_GLASS_SETS: Record<PricePackKey, Record<StandardSizeKey, number>> = {
+  set3: { '6×8': 280, '7×9': 289, '9×11': 400, '9×13': 440, '13×19': 2049 },
+  set4: { '6×8': 340, '7×9': 340, '9×11': 490, '9×13': 500, '13×19': 2699 },
+  set5: { '6×8': 400, '7×9': 400, '9×11': 550, '9×13': 600, '13×19': 3249 },
+  set6: { '6×8': 440, '7×9': 450, '9×11': 640, '9×13': 720, '13×19': 3849 },
 };
 
-export const WEBSITE_SET_OF_10: Record<StandardSizeKey, FourColumnPriceRow> = {
-  '6×8': { acrylicThin: 1299, glassThin: 1499, acrylicThick: 1699, glassThick: 1899 },
-  '7×9': { acrylicThin: 1499, glassThin: 1699, acrylicThick: 1899, glassThick: 2099 },
-  '9×11': { acrylicThin: 1649, glassThin: 1849, acrylicThick: 2049, glassThick: 2249 },
-  '9×13': { acrylicThin: 1799, glassThin: 1999, acrylicThick: 2199, glassThick: 2399 },
-  '13×19': { acrylicThin: 4799, glassThin: 6299, acrylicThick: 7299, glassThick: 8799 },
-};
-
-export const WEBSITE_CUSTOM_SINGLE: Record<StandardSizeKey, FourColumnPriceRow> = {
-  '6×8': { acrylicThin: 249, glassThin: 269, acrylicThick: 289, glassThick: 309 },
-  '7×9': { acrylicThin: 279, glassThin: 299, acrylicThick: 319, glassThick: 339 },
-  '9×11': { acrylicThin: 319, glassThin: 339, acrylicThick: 359, glassThick: 379 },
-  '9×13': { acrylicThin: 349, glassThin: 369, acrylicThick: 389, glassThick: 409 },
-  '13×19': { acrylicThin: 699, glassThin: 849, acrylicThick: 949, glassThick: 1099 },
-};
-
-export const WEBSITE_19X25_PRICES: Record<'set3' | 'set5' | 'single', FourColumnPriceRow> = {
-  set3: { acrylicThin: 4499, glassThin: 4799, acrylicThick: 5399, glassThick: 5699 },
-  set5: { acrylicThin: 7499, glassThin: 7999, acrylicThick: 8999, glassThick: 9499 },
-  single: { acrylicThin: 1599, glassThin: 1699, acrylicThick: 1899, glassThick: 1999 },
-};
-
-export function normalizeBorderForSize(
-  size: PriceListSizeKey,
-  border: string
-): 'thin' | 'thick' {
-  if (size === '19×25') {
-    return border === '2' ? 'thick' : 'thin';
-  }
-  return border === '1' ? 'thick' : 'thin';
+function buildSetTable(pack: PricePackKey): Record<StandardSizeKey, GlassPriceRow> {
+  const count = PACK_FRAME_COUNTS[pack];
+  const base = BASE_075_GLASS_SETS[pack];
+  return STANDARD_PRICE_SIZES.reduce((acc, sz) => {
+    const perFrameUpgrade = sz === '13×19' ? 250 : 20;
+    acc[sz] = {
+      glass075: base[sz],
+      glass1: base[sz] + count * perFrameUpgrade,
+    };
+    return acc;
+  }, {} as Record<StandardSizeKey, GlassPriceRow>);
 }
 
-export function getBorderLabelsForSize(size: PriceListSizeKey): {
+/**
+ * Official WALLORA Set Price Lists (All prices include 300 GSM poster + Clear Glass)
+ */
+export const WEBSITE_SET_OF_3 = buildSetTable('set3');
+export const WEBSITE_SET_OF_4 = buildSetTable('set4');
+export const WEBSITE_SET_OF_5 = buildSetTable('set5');
+export const WEBSITE_SET_OF_6 = buildSetTable('set6');
+
+/**
+ * Personalised Single Frame Prices (Clear Glass + 300 GSM custom print)
+ */
+export const PERSONALISED_SINGLE_PRICES: Record<StandardSizeKey, GlassPriceRow> = {
+  '6×8': { glass075: 249, glass1: 269 },
+  '7×9': { glass075: 279, glass1: 299 },
+  '9×11': { glass075: 319, glass1: 339 },
+  '9×13': { glass075: 349, glass1: 389 },
+  '13×19': { glass075: 899, glass1: 1149 },
+};
+
+export function normalizeStandardSizeKey(sizeStr: string): StandardSizeKey {
+  const s = sizeStr.replace(/\s+/g, '').toLowerCase();
+  if (s.includes('6×8') || s.includes('6x8')) return '6×8';
+  if (s.includes('7×9') || s.includes('7x9')) return '7×9';
+  if (s.includes('9×11') || s.includes('9x11')) return '9×11';
+  if (s.includes('13×19') || s.includes('13x19') || s.includes('12×18') || s.includes('12x18') || s === 'a3') {
+    return '13×19';
+  }
+  return '9×13';
+}
+
+export function getBorderLabelsForSize(): {
   thin: { key: WebsiteBorderKey; label: string };
   thick: { key: WebsiteBorderKey; label: string };
 } {
-  if (size === '19×25') {
-    return {
-      thin: { key: '1.5', label: '1.5″ Border' },
-      thick: { key: '2', label: '2″ Border' },
-    };
-  }
   return {
-    thin: { key: '0.75', label: '0.75″ Border' },
-    thick: { key: '1', label: '1″ Border' },
+    thin: { key: '0.75', label: '0.75″ Glass' },
+    thick: { key: '1', label: '1″ Glass' },
   };
 }
 
-export function getAvailablePacksForSize(size: PriceListSizeKey): {
+export function getAvailablePacksForSize(): {
   key: PricePackKey;
   label: string;
   count: number;
 }[] {
-  const base: { key: PricePackKey; label: string; count: number }[] = [
-    { key: 'single', label: 'Single Frame (1 pc)', count: 1 },
+  return [
     { key: 'set3', label: 'Set of 3 Frames', count: 3 },
+    { key: 'set4', label: 'Set of 4 Frames', count: 4 },
     { key: 'set5', label: 'Set of 5 Frames', count: 5 },
+    { key: 'set6', label: 'Set of 6 Frames', count: 6 },
   ];
-  if (size !== '19×25') {
-    base.push({ key: 'set10', label: 'Set of 10 Frames', count: 10 });
-  }
-  return base;
 }
 
 export function getWebsitePrice(
-  size: PriceListSizeKey,
+  size: StandardSizeKey,
   pack: PricePackKey,
-  border: WebsiteBorderKey | string,
-  sheet: WebsiteSheetKey
+  border: WebsiteBorderKey | string
 ): number {
-  const tier = normalizeBorderForSize(size, border);
+  const table =
+    pack === 'set3'
+      ? WEBSITE_SET_OF_3
+      : pack === 'set4'
+      ? WEBSITE_SET_OF_4
+      : pack === 'set5'
+      ? WEBSITE_SET_OF_5
+      : WEBSITE_SET_OF_6;
+  const row = table[size] || WEBSITE_SET_OF_3['9×13'];
+  return border === '1' ? row.glass1 : row.glass075;
+}
 
-  let row: FourColumnPriceRow;
-  if (size === '19×25') {
-    const safePack = pack === 'set10' ? 'single' : pack;
-    row = WEBSITE_19X25_PRICES[safePack];
-  } else {
-    const table =
-      pack === 'set3'
-        ? WEBSITE_SET_OF_3
-        : pack === 'set5'
-        ? WEBSITE_SET_OF_5
-        : pack === 'set10'
-        ? WEBSITE_SET_OF_10
-        : WEBSITE_CUSTOM_SINGLE;
-    row = table[size];
-  }
-
-  if (tier === 'thin') {
-    return sheet === 'acrylic' ? row.acrylicThin : row.glassThin;
-  }
-  return sheet === 'acrylic' ? row.acrylicThick : row.glassThick;
+export function getPersonalisedSinglePrice(
+  sizeStr: string,
+  border: WebsiteBorderKey | string
+): number {
+  const key = normalizeStandardSizeKey(sizeStr);
+  const row = PERSONALISED_SINGLE_PRICES[key] || PERSONALISED_SINGLE_PRICES['9×13'];
+  return border === '1' ? row.glass1 : row.glass075;
 }

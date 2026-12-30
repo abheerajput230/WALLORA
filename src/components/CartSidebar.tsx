@@ -2,7 +2,11 @@ import { X, Plus, Minus, ShoppingBag, MessageCircle, ArrowRight, Truck } from 'l
 import { motion, AnimatePresence } from 'framer-motion';
 import { useCart } from '@/context/CartContext';
 import { Link } from 'react-router-dom';
-import { generateCartWhatsAppUrl, FREE_SHIPPING_THRESHOLD } from '@/data/products';
+import {
+  generateCartWhatsAppUrl,
+  HARYANA_SHIPPING_COST,
+  OUTSIDE_HARYANA_SHIPPING_COST,
+} from '@/data/products';
 
 const CartSidebar = () => {
   const {
@@ -14,9 +18,7 @@ const CartSidebar = () => {
     subtotal,
     appliedCoupon,
     couponDiscount,
-    shippingFee,
     finalPrice,
-    freeShippingRemaining,
     minimumOrderAmount,
     minimumOrderRemaining,
     isMinimumOrderMet,
@@ -37,11 +39,6 @@ const CartSidebar = () => {
     );
     window.open(url, '_blank', 'noopener,noreferrer');
   };
-
-  const freeShippingProgress = Math.min(
-    100,
-    Math.round(((FREE_SHIPPING_THRESHOLD - freeShippingRemaining) / FREE_SHIPPING_THRESHOLD) * 100)
-  );
 
   return (
     <AnimatePresence>
@@ -82,26 +79,15 @@ const CartSidebar = () => {
               </button>
             </div>
 
-            {/* Free Shipping Progress Alert */}
+            {/* Haryana vs Outside Haryana Delivery Info */}
             {items.length > 0 && (
-              <div className="bg-neutral-100 border-b border-amber-200/60 p-3.5 px-5">
-                <div className="flex items-center gap-2 text-xs font-medium text-neutral-900 mb-1.5">
-                  <Truck size={15} className="text-neutral-700" />
-                  {freeShippingRemaining > 0 ? (
-                    <span>
-                      Add <strong className="font-bold text-neutral-900">₹{freeShippingRemaining}</strong> more for <strong>FREE Express Shipping</strong>!
-                    </span>
-                  ) : (
-                    <span className="text-emerald-800 font-bold">
-                      🎉 You unlocked FREE Express Delivery!
-                    </span>
-                  )}
-                </div>
-                <div className="w-full bg-neutral-200/60 rounded-full h-1.5 overflow-hidden">
-                  <div
-                    className="bg-neutral-900 h-1.5 rounded-full transition-all duration-300"
-                    style={{ width: `${freeShippingProgress}%` }}
-                  />
+              <div className="bg-neutral-100 border-b border-neutral-200 p-3.5 px-5">
+                <div className="flex items-center gap-2 text-xs font-medium text-neutral-900">
+                  <Truck size={15} className="text-neutral-800 shrink-0" />
+                  <span>
+                    <strong className="text-neutral-950">Haryana: ₹{HARYANA_SHIPPING_COST}</strong> •{' '}
+                    Other States: <strong>₹{OUTSIDE_HARYANA_SHIPPING_COST}</strong> (13×19 sets by weight)
+                  </span>
                 </div>
               </div>
             )}
@@ -260,13 +246,9 @@ const CartSidebar = () => {
                     </div>
                   )}
                   <div className="flex justify-between text-neutral-600">
-                    <span>Estimated Shipping</span>
-                    <span>
-                      {shippingFee === 0 ? (
-                        <span className="font-semibold text-emerald-700">FREE</span>
-                      ) : (
-                        `₹${shippingFee}`
-                      )}
+                    <span>Delivery</span>
+                    <span className="font-medium text-neutral-800">
+                      ₹{HARYANA_SHIPPING_COST} (Haryana) / ₹{OUTSIDE_HARYANA_SHIPPING_COST} (Other States)
                     </span>
                   </div>
                   <div className="flex justify-between text-base font-bold text-neutral-900 pt-2 border-t border-neutral-100">

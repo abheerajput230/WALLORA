@@ -5,12 +5,8 @@ import ProductCard from '@/components/ProductCard';
 import RealisticFrame from '@/components/RealisticFrame';
 import { PosterSize, calculateOriginalPrice } from '@/data/products';
 import { getRawProducts, getRawCategories } from '@/data/rawPosters';
-import {
-  useSignatureRates,
-  getOnlineFramePriceForSpec,
-  type BorderWidthId,
-  type SheetTypeId,
-} from '@/data/offlineRates';
+import { getWebsitePrice } from '@/data/websitePriceList';
+import { type BorderWidthId, type SheetTypeId } from '@/data/offlineRates';
 
 const matchesCategoryName = (
   p: { category: string; subcategory?: string },
@@ -26,12 +22,8 @@ const matchesCategoryName = (
     pSub === sel ||
     pSub.includes(sel) ||
     (sel.includes('god') && (pCat.includes('devo') || pCat.includes('spirit'))) ||
-    (sel.includes('marvel') && pCat.includes('marvel') && !pCat.includes('car')) ||
-    (sel === 'dc' && pCat === 'dc') ||
     (sel.includes('sport') && (pCat.includes('sport') || pCat.includes('football') || pCat.includes('cricket'))) ||
-    (sel.includes('car') && (pCat.includes('car') || pCat.includes('garage') || pCat.includes('auto'))) ||
     (sel.includes('bike') && pCat.includes('bike')) ||
-    (sel.includes('anime') && pCat.includes('anime')) ||
     (sel.includes('movie') && (pCat.includes('cinema') || pCat.includes('movie'))) ||
     (sel.includes('gym') && (pCat.includes('gym') || pCat.includes('fit'))) ||
     (sel.includes('india') && (pCat.includes('india') || pCat.includes('desi')))
@@ -49,13 +41,12 @@ const Products = () => {
   const globalFrameColor = 'black' as const;
   const globalSize: PosterSize = '9 × 13';
   const borderWidth: BorderWidthId = '0.75';
-  const sheetType: SheetTypeId = 'acrylic';
+  const sheetType: SheetTypeId = 'glass';
   const withMat = false;
-  const { sizeRates, extraRates } = useSignatureRates();
 
-  const currentUnitPrice =
-    getOnlineFramePriceForSpec(globalSize, borderWidth, sheetType, sizeRates, extraRates) ?? 349;
-  const compareUnitPrice = calculateOriginalPrice(globalSize, true, withMat);
+  const set3BaseFromPrice = getWebsitePrice('6×8', 'set3', borderWidth); // ₹280
+  const currentUnitPrice = getWebsitePrice('9×13', 'set3', borderWidth); // ₹440 for 9×13 Set of 3
+  const compareUnitPrice = calculateOriginalPrice(globalSize, true, withMat) * 3;
 
   // Keep state synced with URL param changes
   useEffect(() => {
@@ -229,15 +220,15 @@ const Products = () => {
                   </div>
                   <div className="pt-2 border-t border-[#E9E5DF]/70 flex items-baseline justify-between gap-2">
                     <div className="flex items-baseline gap-1.5">
-                      <span className="text-sm sm:text-base font-bold text-neutral-900">
-                        ₹{currentUnitPrice}
+                      <span className="text-xs sm:text-sm font-bold text-neutral-900">
+                        3 frames from ₹{set3BaseFromPrice}
                       </span>
                       <span className="text-[11px] text-neutral-400 line-through">
                         ₹{compareUnitPrice}
                       </span>
                     </div>
                     <span className="text-[10px] font-medium text-neutral-500">
-                      {borderWidth}&quot; • {sheetType === 'acrylic' ? 'Acrylic' : 'Glass'}
+                      9×13 Set ₹{currentUnitPrice} • Clear Glass
                     </span>
                   </div>
                 </div>

@@ -1,62 +1,22 @@
-import { saveAdminPasscode, verifyAdminPasscode } from '@/data/offlineRates';
+import {
+  clearPrivateAdminRatesFromStorage,
+  saveExtraOfflineRates,
+  saveFrameSizeRates,
+  type FrameSizeRateEntry,
+  type OfflineExtraRateRow,
+} from '@/data/offlineRates';
+import { saveStudioProducts, saveStudioSettings } from '@/utils/pricingEngine';
+import type { FramePricingProduct, GlobalPricingSettings } from '@/types/pricingStudio';
 
 export const PRIVATE_STUDIO_PATH = '/wallora-owner-studio';
 export const PRIVATE_RATES_PATH = '/wallora-owner-rates';
 
 const SESSION_AUTH_KEY = 'wallora_studio_unlocked_session';
+const SESSION_TOKEN_KEY = 'wallora_admin_bearer_token_v1';
 const SESSION_LAST_ACTIVE_KEY = 'wallora_studio_last_active_v1';
-const LOCKOUT_STORAGE_KEY = 'wallora_admin_lockout_v1';
 const OWNER_EMAIL_STORAGE_KEY = 'wallora_admin_owner_email_v1';
 
-export const MAX_ADMIN_ATTEMPTS = 5;
-export const LOCKOUT_DURATION_MS = 5 * 60 * 1000; // 5 minutes
 export const IDLE_AUTO_LOCK_MS = 15 * 60 * 1000; // 15 minutes
-
-interface LockoutState {
-  failedAttempts: number;
-  lockedUntil: number | null;
-}
-
-function readLockoutState(): LockoutState {
-  try {
-    const raw = localStorage.getItem(LOCKOUT_STORAGE_KEY);
-    if (!raw) return { failedAttempts: 0, lockedUntil: null };
-    const parsed = JSON.parse(raw) as Partial<LockoutState>;
-    const lockedUntil = typeof parsed.lockedUntil === 'number' ? parsed.lockedUntil : null;
-    if (lockedUntil && Date.now() >= lockedUntil) {
-      localStorage.removeItem(LOCKOUT_STORAGE_KEY);
-      return { failedAttempts: 0, lockedUntil: null };
-    }
-    return {
-      failedAttempts: typeof parsed.failedAttempts === 'number' ? parsed.failedAttempts : 0,
-      lockedUntil,
-    };
-  } catch {
-    return { failedAttempts: 0, lockedUntil: null };
-  }
-}
-
-function writeLockoutState(state: LockoutState): void {
-  try {
-    localStorage.setItem(LOCKOUT_STORAGE_KEY, JSON.stringify(state));
-  } catch {
-    // ignore storage errors
-  }
-}
-
-export function clearAdminLockout(): void {
-  try {
-    localStorage.removeItem(LOCKOUT_STORAGE_KEY);
-  } catch {
-    // ignore storage errors
-  }
-}
-
-export function getAdminLockoutRemainingMs(): number {
-  const state = readLockoutState();
-  if (!state.lockedUntil) return 0;
-  return Math.max(0, state.lockedUntil - Date.now());
-}
 
 export function getOwnerEmail(): string {
   try {
@@ -76,9 +36,18 @@ export function saveOwnerEmail(email: string): void {
   }
 }
 
+export function getAdminAuthToken(): string {
+  try {
+    return sessionStorage.getItem(SESSION_TOKEN_KEY) || '';
+  } catch {
+    return '';
+  }
+}
+
 export function isAdminSessionUnlocked(): boolean {
   try {
     if (sessionStorage.getItem(SESSION_AUTH_KEY) !== '1') return false;
+    if (!getAdminAuthToken()) return false;
     const lastActive = Number(sessionStorage.getItem(SESSION_LAST_ACTIVE_KEY) || '0');
     if (lastActive > 0 && Date.now() - lastActive > IDLE_AUTO_LOCK_MS) {
       lockAdminSession();
@@ -103,68 +72,155 @@ export function touchAdminSession(): void {
 export function lockAdminSession(): void {
   try {
     sessionStorage.removeItem(SESSION_AUTH_KEY);
+    sessionStorage.removeItem(SESSION_TOKEN_KEY);
     sessionStorage.removeItem(SESSION_LAST_ACTIVE_KEY);
   } catch {
     // ignore
   }
+  clearPrivateAdminRatesFromStorage();
 }
 
-export function attemptAdminLogin(
+export interface AdminBackendPayload {
+  sizeRates?: FrameSizeRateEntry[];
+  extraRates?: OfflineExtraRateRow[];
+  studioProducts?: FramePricingProduct[];
+  studioSettings?: GlobalPricingSettings;
+}
+
+export async function fetchProtectedAdminData(
+  tokenOverride?: string
+): Promise<{ ok: boolean; data?: AdminBackendPayload; error?: string }> {
+  const token = tokenOverride || getAdminAuthToken();
+  if (!token) {
+    return { ok: false, error: 'Missing admin session token.' };
+  }
+
+  try {
+    const res = await fetch('/api/admin/data', {
+      method: 'GET',
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+    const json = (await res.json()) as {
+      ok?: boolean;
+      error?: string;
+      sizeRates?: FrameSizeRateEntry[];
+      extraRates?: OfflineExtraRateRow[];
+      studioProducts?: FramePricingProduct[];
+      studioSettings?: GlobalPricingSettings;
+    };
+    if (!res.ok || !json.ok) {
+      if (res.status === 401) {
+        lockAdminSession();
+      }
+      return { ok: false, error: json.error || 'Failed to load protected rates from backend.' };
+    }
+
+    if (Array.isArray(json.sizeRates)) saveFrameSizeRates(json.sizeRates);
+    if (Array.isArray(json.extraRates)) saveExtraOfflineRates(json.extraRates);
+    if (Array.isArray(json.studioProducts)) saveStudioProducts(json.studioProducts);
+    if (json.studioSettings) saveStudioSettings(json.studioSettings);
+
+    return {
+      ok: true,
+      data: {
+        sizeRates: json.sizeRates,
+        extraRates: json.extraRates,
+        studioProducts: json.studioProducts,
+        studioSettings: json.studioSettings,
+      },
+    };
+  } catch {
+    return { ok: false, error: 'Backend API unavailable.' };
+  }
+}
+
+export async function attemptAdminLogin(
   password: string,
   ownerEmailInput?: string
-): { ok: boolean; error?: string; lockedRemainingMs?: number } {
-  const remaining = getAdminLockoutRemainingMs();
-  if (remaining > 0) {
-    const mins = Math.ceil(remaining / 60000);
+): Promise<{ ok: boolean; error?: string; lockedRemainingMs?: number; data?: AdminBackendPayload }> {
+  const configuredEmail = getOwnerEmail();
+  if (
+    configuredEmail &&
+    (ownerEmailInput || '').trim().toLowerCase() !== configuredEmail.toLowerCase()
+  ) {
     return {
       ok: false,
-      lockedRemainingMs: remaining,
-      error: `Too many failed attempts. Portal locked for ~${mins} min.`,
+      error: 'Owner email does not match configured workspace owner email.',
     };
   }
 
-  const configuredEmail = getOwnerEmail();
-  const emailOk =
-    !configuredEmail ||
-    (ownerEmailInput || '').trim().toLowerCase() === configuredEmail.toLowerCase();
-  const passOk = verifyAdminPasscode(password);
+  try {
+    const res = await fetch('/api/admin/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        password,
+        ownerEmail: ownerEmailInput,
+      }),
+    });
+    const json = (await res.json()) as {
+      ok?: boolean;
+      token?: string;
+      error?: string;
+      lockedRemainingMs?: number;
+    };
 
-  if (emailOk && passOk) {
-    clearAdminLockout();
+    if (!res.ok || !json.ok || !json.token) {
+      return {
+        ok: false,
+        lockedRemainingMs: json.lockedRemainingMs,
+        error: json.error || 'Invalid owner credentials.',
+      };
+    }
+
     try {
       sessionStorage.setItem(SESSION_AUTH_KEY, '1');
+      sessionStorage.setItem(SESSION_TOKEN_KEY, json.token);
       sessionStorage.setItem(SESSION_LAST_ACTIVE_KEY, String(Date.now()));
     } catch {
-      // ignore
+      // ignore storage errors
     }
-    return { ok: true };
-  }
 
-  const current = readLockoutState();
-  const nextFailed = current.failedAttempts + 1;
-  if (nextFailed >= MAX_ADMIN_ATTEMPTS) {
-    const lockedUntil = Date.now() + LOCKOUT_DURATION_MS;
-    writeLockoutState({ failedAttempts: nextFailed, lockedUntil });
+    const hydrated = await fetchProtectedAdminData(json.token);
+    return { ok: true, data: hydrated.data };
+  } catch {
     return {
       ok: false,
-      lockedRemainingMs: LOCKOUT_DURATION_MS,
-      error: '5 incorrect attempts. Admin access locked for 5 minutes.',
+      error: 'Could not reach backend auth endpoint (/api/admin/login).',
     };
   }
-
-  writeLockoutState({ failedAttempts: nextFailed, lockedUntil: null });
-  const left = MAX_ADMIN_ATTEMPTS - nextFailed;
-  return {
-    ok: false,
-    error: `Invalid owner credentials. ${left} attempt${left === 1 ? '' : 's'} left before temporary lock.`,
-  };
 }
 
-export function updateAdminPassword(nextPassword: string): { ok: boolean; error?: string } {
+export async function updateAdminPassword(
+  nextPassword: string
+): Promise<{ ok: boolean; error?: string; message?: string }> {
   const clean = nextPassword.trim();
   if (clean.length < 6) {
     return { ok: false, error: 'Use at least 6 characters for strong admin security.' };
   }
-  saveAdminPasscode(clean);
-  return { ok: true };
+
+  const token = getAdminAuthToken();
+  if (!token) {
+    return { ok: false, error: 'Session expired. Unlock again to update passcode.' };
+  }
+
+  try {
+    const res = await fetch('/api/admin/password', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ nextPassword: clean }),
+    });
+    const json = (await res.json()) as { ok?: boolean; error?: string; message?: string };
+    if (!res.ok || !json.ok) {
+      return { ok: false, error: json.error || 'Unable to update passcode on backend.' };
+    }
+    return { ok: true, message: json.message || 'Backend passcode updated.' };
+  } catch {
+    return { ok: false, error: 'Backend password update endpoint unreachable.' };
+  }
 }

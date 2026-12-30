@@ -56,43 +56,43 @@ const FOLDER_TO_OCCASION: Record<
   birthday: {
     categoryId: 'occ-birthday',
     label: 'Birthday',
-    price: 349,
+    price: 249,
     compare: 499,
   },
   aniversery: {
     categoryId: 'occ-anniversary',
     label: 'Anniversary',
-    price: 349,
+    price: 249,
     compare: 599,
   },
   couples: {
     categoryId: 'occ-couple',
     label: 'Couple',
-    price: 349,
+    price: 249,
     compare: 499,
   },
   family: {
     categoryId: 'occ-family',
     label: 'Family',
-    price: 349,
+    price: 249,
     compare: 499,
   },
   friendship: {
     categoryId: 'occ-friendship',
     label: 'Friendship',
-    price: 349,
+    price: 249,
     compare: 499,
   },
   baby: {
     categoryId: 'occ-baby-welcome',
     label: 'Baby Welcome',
-    price: 349,
+    price: 249,
     compare: 499,
   },
   papa: {
     categoryId: 'occ-fathers-day',
     label: 'Papa & Father',
-    price: 349,
+    price: 249,
     compare: 499,
   },
 };
@@ -472,15 +472,15 @@ const ASSET_GIFT_TEMPLATES: GiftTemplateRecord[] = COLLECTED_GIFT_ASSETS.map((it
     slug: item.slug,
     name: item.title,
     categoryId: cfg.categoryId,
-    description: `Personalized ${cfg.label} framed keepsake crafted for 9 × 13" (Poster: A4 • 8 × 12 in) & 13 × 19" (Poster: A3 • 12 × 18 in) on 300 GSM archival stock.`,
+    description: `Personalized ${cfg.label} framed keepsake available in 6×8", 7×9", 9×11", 9×13" & 13×19" Clear Glass profiles with 300 GSM archival print.`,
     previewImage: item.imageUrl,
     additionalPreviews: [],
     linkedProductId: 'wlr-9x13-acr-050',
-    availableSizes: ['9×13', '13×19'],
+    availableSizes: ['6×8', '7×9', '9×11', '9×13', '13×19'],
     material: 'Matte Black Engineered Wood',
-    enableAcrylic: true,
+    enableAcrylic: false,
     enableGlass: true,
-    defaultSheet: 'acrylic',
+    defaultSheet: 'glass',
     baseSellingPrice: cfg.compare,
     discountedPrice: cfg.price,
     customPrintingSurcharge: 30,
@@ -498,7 +498,7 @@ const ASSET_GIFT_TEMPLATES: GiftTemplateRecord[] = COLLECTED_GIFT_ASSETS.map((it
 export const DEFAULT_GIFT_TEMPLATES: GiftTemplateRecord[] = ASSET_GIFT_TEMPLATES;
 
 const KEY_CATEGORIES = 'wallora_gift_categories_v2';
-const KEY_TEMPLATES = 'wallora_gift_templates_v7';
+const KEY_TEMPLATES = 'wallora_gift_templates_v9';
 const KEY_PACKAGING = 'wallora_gift_packaging_v1';
 const GIFT_UPDATED_EVENT = 'wallora-gift-studio-updated';
 

@@ -82,10 +82,10 @@ const Hero = () => {
             <div className="pt-5 border-t border-[#E4DFD6] flex flex-wrap items-center justify-between gap-4 text-[#171717]">
               <div>
                 <p className="text-xs font-semibold tracking-tight">
-                  9 × 13&quot; Frame • Poster: A4 (8 × 12 in)
+                  3 frames from ₹280 • Personalised Single from ₹249
                 </p>
                 <p className="text-[11px] text-[#777777] mt-0.5">
-                  Acrylic from ₹199 • Clear Glass from ₹249
+                  300 GSM Archival Poster &amp; Clear Glass Included • Sets of 3 to 6
                 </p>
               </div>
               <span className="text-[10px] uppercase tracking-[0.14em] px-2.5 py-1 bg-white border border-[#E4DFD6] text-[#777777]">

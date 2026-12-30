@@ -87,7 +87,7 @@ function buildInitialFrames(
       dimensionsLabel: med.dimensions,
       aspectRatio: parseFrameAspectRatio(med.frameSize),
       colorId: 'matte-black',
-      sheet: 'acrylic',
+      sheet: 'glass',
       withPoster: true,
       artworkImage: art?.image || med.thumbnail || FALLBACK_ARTWORK,
       artworkTitle: art?.title || med.name,
@@ -450,11 +450,8 @@ const MakeYourWallPage: React.FC = () => {
       customerName ? `Customer: ${customerName} (${customerPhone || 'N/A'})` : '',
       `Total Frames: ${pricing.frameCount}`,
       linesText,
-      pricing.discountPct > 0
-        ? `Multi-Frame Wall Discount (${pricing.discountPct}% OFF): -₹${pricing.discountAmount.toLocaleString('en-IN')}`
-        : '',
-      `Packing & Shipping: FREE`,
-      `Estimated Total: ₹${pricing.estimatedTotal.toLocaleString('en-IN')}`,
+      `Estimated Wall Set Total: ₹${pricing.estimatedTotal.toLocaleString('en-IN')}`,
+      `Delivery: ₹150 Haryana / ₹250 Other States (13×19 sets by weight)`,
       customerNotes ? `Notes: ${customerNotes}` : '',
     ]
       .filter(Boolean)
@@ -536,7 +533,13 @@ const MakeYourWallPage: React.FC = () => {
   const handleAddWallToCart = async () => {
     if (!pricing.isValid) return;
     const id = await saveAndCreateEnquiry('cart');
-    const breakdown: Record<string, string> = { 'Design ID': id };
+    const breakdown: Record<string, string> = {
+      'Design ID': id,
+      frameCount: String(pricing.frameCount),
+      large13x19Count: String(
+        frames.filter((f) => f.sizeLabel.includes('13×19') || f.sizeLabel.includes('13x19')).length
+      ),
+    };
     pricing.groupedSummary.forEach((g, idx) => {
       breakdown[`Group ${idx + 1}`] = `${g.qty}× ${g.label}`;
     });
@@ -687,9 +690,8 @@ const MakeYourWallPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setShowGrid(!showGrid)}
-                  className={`p-1.5 border rounded-[2px] ${
-                    showGrid ? 'bg-[#171717] text-white border-[#171717]' : 'bg-white border-[#E9E5DF]'
-                  }`}
+                  className={`p-1.5 border rounded-[2px] ${showGrid ? 'bg-[#171717] text-white border-[#171717]' : 'bg-white border-[#E9E5DF]'
+                    }`}
                   title="Toggle Guide Grid"
                 >
                   <Grid size={14} />
@@ -805,9 +807,8 @@ const MakeYourWallPage: React.FC = () => {
                             ? '0 20px 38px -8px rgba(37,99,235,0.32), 0 0 0 3px #2563EB'
                             : '0 16px 32px -10px rgba(23,23,23,0.42), 0 4px 10px rgba(23,23,23,0.2)',
                         }}
-                        className={`absolute cursor-grab active:cursor-grabbing p-[5px] sm:p-[7px] transition-all ${
-                          isSelected ? 'ring-4 ring-blue-500/25' : 'hover:ring-2 hover:ring-[#171717]/30'
-                        }`}
+                        className={`absolute cursor-grab active:cursor-grabbing p-[5px] sm:p-[7px] transition-all ${isSelected ? 'ring-4 ring-blue-500/25' : 'hover:ring-2 hover:ring-[#171717]/30'
+                          }`}
                       >
                         {isSelected && (
                           <>
@@ -916,11 +917,10 @@ const MakeYourWallPage: React.FC = () => {
                             })
                           }
                           style={{ backgroundColor: col.hex }}
-                          className={`h-6 w-full rounded-[2px] border transition-transform ${
-                            active
-                              ? 'border-[#171717] ring-2 ring-[#171717] ring-offset-1 scale-105'
-                              : 'border-[#D8D3CA] hover:scale-105'
-                          }`}
+                          className={`h-6 w-full rounded-[2px] border transition-transform ${active
+                            ? 'border-[#171717] ring-2 ring-[#171717] ring-offset-1 scale-105'
+                            : 'border-[#D8D3CA] hover:scale-105'
+                            }`}
                           aria-label={col.name}
                         />
                       );
@@ -945,11 +945,10 @@ const MakeYourWallPage: React.FC = () => {
                           zoomPct: 100,
                         })
                       }
-                      className={`aspect-[16/10] border rounded-[2px] overflow-hidden relative bg-white ${
-                        !background.imageUrl && background.solidColorHex === '#FFFFFF'
-                          ? 'border-[#171717] ring-1 ring-[#171717]'
-                          : 'border-[#E9E5DF]'
-                      }`}
+                      className={`aspect-[16/10] border rounded-[2px] overflow-hidden relative bg-white ${!background.imageUrl && background.solidColorHex === '#FFFFFF'
+                        ? 'border-[#171717] ring-1 ring-[#171717]'
+                        : 'border-[#E9E5DF]'
+                        }`}
                       title="Clean White Wall"
                     >
                       <div className="w-full h-full bg-white flex items-center justify-center text-[9px] font-semibold text-[#171717]">
@@ -971,11 +970,10 @@ const MakeYourWallPage: React.FC = () => {
                               zoomPct: 100,
                             })
                           }
-                          className={`aspect-[16/10] border rounded-[2px] overflow-hidden relative ${
-                            background.imageUrl === room.imageUrl
-                              ? 'border-[#171717] ring-1 ring-[#171717]'
-                              : 'border-[#E9E5DF]'
-                          }`}
+                          className={`aspect-[16/10] border rounded-[2px] overflow-hidden relative ${background.imageUrl === room.imageUrl
+                            ? 'border-[#171717] ring-1 ring-[#171717]'
+                            : 'border-[#E9E5DF]'
+                            }`}
                           title={room.name}
                         >
                           <img
@@ -1143,11 +1141,10 @@ const MakeYourWallPage: React.FC = () => {
                           key={f.id}
                           type="button"
                           onClick={() => setSelectedIds([f.id])}
-                          className={`px-2.5 py-1 text-[10px] font-semibold rounded-[2px] border transition-colors ${
-                            active
-                              ? 'bg-blue-600 text-white border-blue-600 shadow-xs'
-                              : 'bg-[#F5F3EF] text-[#555555] border-[#E9E5DF] hover:border-[#171717]'
-                          }`}
+                          className={`px-2.5 py-1 text-[10px] font-semibold rounded-[2px] border transition-colors ${active
+                            ? 'bg-blue-600 text-white border-blue-600 shadow-xs'
+                            : 'bg-[#F5F3EF] text-[#555555] border-[#E9E5DF] hover:border-[#171717]'
+                            }`}
                         >
                           Frame #{idx + 1}
                         </button>
@@ -1198,55 +1195,19 @@ const MakeYourWallPage: React.FC = () => {
                           type="button"
                           onClick={() => updateSelectedFrames({ colorId: col.id })}
                           title={`${col.name}${col.surcharge ? ` (+₹${col.surcharge})` : ''}`}
-                          className={`w-7 h-7 rounded-full border ${
-                            activeFrame.colorId === col.id
-                              ? 'ring-2 ring-[#171717] ring-offset-2 border-[#171717]'
-                              : 'border-[#D5CFC6]'
-                          }`}
+                          className={`w-7 h-7 rounded-full border ${activeFrame.colorId === col.id
+                            ? 'ring-2 ring-[#171717] ring-offset-2 border-[#171717]'
+                            : 'border-[#D5CFC6]'
+                            }`}
                           style={{ backgroundColor: col.hex }}
                         />
                       ))}
                   </div>
                 </div>
 
-                {/* Acrylic/Glass & Poster Mode */}
-                <div className="grid grid-cols-2 gap-2 text-xs">
-                  <div className="grid grid-cols-2 border border-[#E9E5DF] rounded-[2px] overflow-hidden">
-                    {(['acrylic', 'glass'] as FrontSheetOption[]).map((sh) => (
-                      <button
-                        key={sh}
-                        type="button"
-                        onClick={() => updateSelectedFrames({ sheet: sh })}
-                        className={`py-2 font-medium capitalize ${
-                          activeFrame.sheet === sh
-                            ? 'bg-[#171717] text-white'
-                            : 'bg-white text-[#555555]'
-                        }`}
-                      >
-                        {sh}
-                      </button>
-                    ))}
-                  </div>
-
-                  <div className="grid grid-cols-2 border border-[#E9E5DF] rounded-[2px] overflow-hidden">
-                    {[
-                      { val: true, label: 'With Poster' },
-                      { val: false, label: 'Empty' },
-                    ].map((opt) => (
-                      <button
-                        key={String(opt.val)}
-                        type="button"
-                        onClick={() => updateSelectedFrames({ withPoster: opt.val })}
-                        className={`py-2 font-medium ${
-                          activeFrame.withPoster === opt.val
-                            ? 'bg-[#171717] text-white'
-                            : 'bg-white text-[#555555]'
-                        }`}
-                      >
-                        {opt.label}
-                      </button>
-                    ))}
-                  </div>
+                {/* Clear Glass & 300 GSM Poster Included */}
+                <div className="p-2.5 bg-white border border-[#E9E5DF] rounded-[2px] text-[11px] text-[#555555]">
+                  Front Sheet: <strong className="text-[#171717]">Clear Glass</strong> • <strong className="text-[#171717]">300 GSM Poster Included</strong>
                 </div>
 
                 {/* Proportional Resize & Rotate */}
@@ -1326,35 +1287,22 @@ const MakeYourWallPage: React.FC = () => {
                     <span className="font-medium tabular-nums">₹{g.total.toLocaleString('en-IN')}</span>
                   </div>
                 ))}
-                {pricing.discountPct > 0 ? (
-                  <div className="pt-2 border-t border-[#E9E5DF] flex justify-between text-emerald-700 font-semibold">
-                    <span>Multi-Frame Discount ({pricing.discountPct}% OFF every piece)</span>
-                    <span className="tabular-nums">-₹{pricing.discountAmount.toLocaleString('en-IN')}</span>
-                  </div>
-                ) : (
-                  <div className="pt-2 border-t border-[#E9E5DF] text-[11px] text-[#777777] bg-white border border-[#E9E5DF] px-2.5 py-1.5 rounded-[2px]">
-                    Add <strong className="text-[#171717]">{4 - pricing.frameCount}</strong> more frame
-                    {4 - pricing.frameCount === 1 ? '' : 's'} to unlock <strong className="text-emerald-700">15% OFF</strong> every piece!
-                  </div>
-                )}
+                <div className="pt-2 border-t border-[#E9E5DF] text-[11px] text-[#777777] bg-white border border-[#E9E5DF] px-2.5 py-1.5 rounded-[2px]">
+                  Priced per official WALLORA Set of 3–6 table (300 GSM poster + Clear Glass included).
+                </div>
                 <div className="pt-1 flex justify-between text-[#777777]">
-                  <span>Protective Packing &amp; Delivery</span>
-                  <span className="font-semibold text-emerald-700">FREE</span>
+                  <span>Delivery</span>
+                  <span className="font-medium text-[#171717]">
+                    ₹150 Haryana / ₹250 Other States
+                  </span>
                 </div>
                 <div className="pt-2 border-t border-[#171717] flex justify-between items-baseline">
                   <span className="text-xs font-semibold uppercase tracking-wider">
                     Estimated Total
                   </span>
-                  <div className="flex items-baseline gap-2">
-                    {pricing.discountAmount > 0 && (
-                      <span className="text-xs text-[#999999] line-through tabular-nums">
-                        ₹{pricing.framesSubtotal.toLocaleString('en-IN')}
-                      </span>
-                    )}
-                    <span className="text-2xl font-bold text-[#171717] tabular-nums">
-                      ₹{pricing.estimatedTotal.toLocaleString('en-IN')}
-                    </span>
-                  </div>
+                  <span className="text-2xl font-bold text-[#171717] tabular-nums">
+                    ₹{pricing.estimatedTotal.toLocaleString('en-IN')}
+                  </span>
                 </div>
               </div>
 

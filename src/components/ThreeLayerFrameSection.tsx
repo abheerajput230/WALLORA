@@ -20,45 +20,45 @@ interface TriptychPreset {
 
 const TRIPTYCH_PRESETS: TriptychPreset[] = [
   {
-    id: 'porsche-911-triptych',
-    title: 'Porsche 911 — Architectural Split',
-    subtitle: 'German Motorsport Trio',
-    category: 'Cars & Supercars',
-    image:
-      'https://images.unsplash.com/photo-1617814076367-b759c7d7e738?w=1800&h=900&auto=format&fit=crop&q=85',
-    splitWord: 'PORSCHE',
-    splitSubword: '911 TURBO',
-    accentBg: 'linear-gradient(180deg, rgba(182,154,120,0.22) 0%, rgba(23,23,23,0.45) 100%)',
-    showTypeOverlay: true,
-  },
-  {
-    id: 'corvette-stingray-triptych',
-    title: 'Kinetic Yellow Coupe — Horizon',
-    subtitle: 'Seamless 3-Frame Panorama',
-    category: 'Cars & Supercars',
-    image:
-      'https://images.unsplash.com/photo-1552519507-da3b142c6e3d?w=1800&h=900&auto=format&fit=crop&q=85',
-    showTypeOverlay: false,
-  },
-  {
-    id: 'ferrari-rosso-triptych',
-    title: 'Rosso Corsa Studio — Triptych',
-    subtitle: 'Italian Supercar Split',
-    category: 'Cars & Supercars',
-    image:
-      'https://images.unsplash.com/photo-1583121274602-3e2820c69888?w=1800&h=900&auto=format&fit=crop&q=85',
-    splitWord: 'MARANELLO',
-    splitSubword: 'ROSSO CORSA',
-    accentBg: 'linear-gradient(180deg, rgba(23,23,23,0.38) 0%, rgba(23,23,23,0.18) 65%)',
-    showTypeOverlay: true,
-  },
-  {
     id: 'alpine-horizon-triptych',
     title: 'Nordic Ridge — Quiet Horizon',
     subtitle: 'Minimalist Living Room Trio',
     category: 'Minimalist Wall Art',
     image:
       'https://images.unsplash.com/photo-1549887534-1541e9326642?w=1800&h=900&auto=format&fit=crop&q=85',
+    showTypeOverlay: false,
+  },
+  {
+    id: 'serene-peaks-triptych',
+    title: 'Amber Valley — Three-Panel Dusk',
+    subtitle: 'Seamless 3-Frame Panorama',
+    category: 'Landscape Art',
+    image:
+      'https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=1800&h=900&auto=format&fit=crop&q=85',
+    splitWord: 'SERENITY',
+    splitSubword: 'HORIZON EDITION',
+    accentBg: 'linear-gradient(180deg, rgba(182,154,120,0.22) 0%, rgba(23,23,23,0.45) 100%)',
+    showTypeOverlay: true,
+  },
+  {
+    id: 'arch-studio-triptych',
+    title: 'Monolith Geometry — Studio Triptych',
+    subtitle: 'Modern Architectural Split',
+    category: 'Architecture & Abstract',
+    image:
+      'https://images.unsplash.com/photo-1513694203232-719a280e022f?w=1800&h=900&auto=format&fit=crop&q=85',
+    splitWord: 'WALLORA',
+    splitSubword: 'ATELIER STUDY',
+    accentBg: 'linear-gradient(180deg, rgba(23,23,23,0.38) 0%, rgba(23,23,23,0.18) 65%)',
+    showTypeOverlay: true,
+  },
+  {
+    id: 'coastal-mist-triptych',
+    title: 'Coastal Solitude — Triptych',
+    subtitle: 'Calm Neutral Ocean Split',
+    category: 'Aesthetic Prints',
+    image:
+      'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1800&h=900&auto=format&fit=crop&q=85',
     showTypeOverlay: false,
   },
 ];
@@ -84,15 +84,15 @@ const SIZE_SPECS: Record<
     label: '3× 9×13" Set',
     eachDim: '3 × 9×13" Frames • Poster: A4 (8×12 in)',
     totalSpan: '31 × 15 in Wall Span',
-    basePrice: 749,
-    comparePrice: 1099,
+    basePrice: 440,
+    comparePrice: 799,
   },
   '13×19"': {
     label: '3× 13×19" Set',
     eachDim: '3 × 13×19" Frames • Poster: A3 (12×18 in)',
     totalSpan: '42 × 21 in Wall Span',
-    basePrice: 1399,
-    comparePrice: 1899,
+    basePrice: 2049,
+    comparePrice: 2999,
   },
 };
 
