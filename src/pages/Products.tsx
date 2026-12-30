@@ -113,7 +113,7 @@ const Products = () => {
   };
 
   return (
-    <div className="pt-4 sm:pt-6 pb-16 bg-[#F5F3EF] min-h-screen">
+    <div className="pt-4 sm:pt-6 pb-24 bg-[#F5F3EF] min-h-screen">
       <div className="container mx-auto px-3 sm:px-4 lg:px-8">
         {/* Clean Back Bar when viewing inside a specific category/search */}
         {!isShowingCategoryCards && (
@@ -139,7 +139,7 @@ const Products = () => {
             CATEGORY CARDS OVERVIEW OR SELECTED CATEGORY FRAMES GRID
             ========================================================================= */}
         {isShowingCategoryCards ? (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
             {categoryCards.map(cat => (
               <button
                 key={cat.name}
@@ -191,7 +191,7 @@ const Products = () => {
                     <span className="text-xs sm:text-sm font-bold text-neutral-900">
                       From ₹{singleFromPrice}
                     </span>
-                    <span className="text-[10px] font-medium text-neutral-500">
+                    <span className="hidden sm:inline text-[10px] font-medium text-neutral-500">
                       9×13 ₹{currentUnitPrice} • Clear Glass
                     </span>
                   </div>

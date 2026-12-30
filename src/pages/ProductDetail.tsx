@@ -236,7 +236,7 @@ const ProductDetail = () => {
               className="bg-white rounded-3xl p-6 sm:p-8 border border-[#E5E5E5] shadow-sm relative"
             >
               {/* Live Size-Proportional Frame & Photo Simulation Stage */}
-              <div className="relative h-[400px] sm:h-[470px] w-full max-w-[380px] mx-auto bg-[#F5F5F5] rounded-2xl border border-[#E5E5E5] p-5 flex flex-col items-center justify-center overflow-hidden">
+              <div className="relative min-h-[340px] sm:min-h-[450px] w-full max-w-[380px] mx-auto bg-[#F5F5F5] rounded-2xl border border-[#E5E5E5] px-5 py-10 flex flex-col items-center justify-center">
                 <span className="absolute top-3 left-3 z-10 px-2.5 py-1 bg-white/95 border border-[#E5E5E5] text-[10px] font-bold text-[#0A0A0A] rounded-full shadow-xs">
                   {activeSizeScale.rulerLabel}
                 </span>

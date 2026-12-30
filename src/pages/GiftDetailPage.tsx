@@ -190,12 +190,12 @@ const GiftDetailPage: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
           {/* LEFT: Live Personalized Template Frame Preview */}
           <div className="lg:col-span-6 space-y-4">
-            <div className="aspect-[4/5] bg-[#F5F3EF] border border-[#E9E5DF] rounded-[2px] p-6 sm:p-10 flex items-center justify-center">
+            <div className="aspect-[4/5] bg-[#F5F3EF] border border-[#E9E5DF] rounded-[2px] p-5 sm:p-10 flex items-center justify-center">
               <BeveledFrameShell
                 finish="black"
-                thicknessPx={borderWidth === '1' ? 16 : 11}
+                thicknessPx={borderWidth === '1' ? 14 : 10}
                 showGlassReflection={true}
-                className="w-full h-[500px] max-w-[390px] transition-all duration-200"
+                className="w-full max-w-[260px] sm:max-w-[320px] aspect-[9/13] transition-all duration-200"
                 contentClassName="flex flex-col justify-between"
                 contentStyle={{ backgroundColor: activeVariation?.accentHex || '#FFFFFF' }}
               >
