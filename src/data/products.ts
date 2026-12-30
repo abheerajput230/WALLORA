@@ -154,69 +154,44 @@ export const FRAME_OPTIONS: FrameOption[] = [
 ];
 
 export const CATEGORIES_LIST = [
-  'Gods & Devotional',
-  'Typography Art',
+  'Signature Art Prints',
+  'Abstract Art',
   'Aesthetic Prints',
+  'Typography Art',
   'Minimalist Collection',
-  'Movies & Cinema',
-  'Gaming & Cyberpunk',
-  'Sports & Legends',
+  'Nature & Landscapes',
+
+  'Fashion & Portraits',
+  'Architecture & Cityscapes',
+  'Vintage & Retro',
+  'Floral & Botanical',
   'Bikes & Superbikes',
+  'Cars & Automotive',
   'Gym & Motivational',
-  'Aesthetic & Minimalist',
-  'Music & Pop Culture',
+  'Sports & Legends',
+  'Movies & Cinema',
+  'Gods & Devotional',
+  'India Graphic',
+  'Music & Legends',
+
+  'Anime & Gaming',
+  'Kids & Nursery',
 ] as const;
 
 export type CategoryName = typeof CATEGORIES_LIST[number];
 
 export const CATEGORY_DETAILS: Record<CategoryName, { count: string; image: string; tag: string; description: string }> = {
-  'Movies & Cinema': {
-    count: '40+ Designs',
-    image: 'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=700&auto=format&fit=crop&q=80',
-    tag: 'Cinema Icons',
-    description: 'Iconic movie posters, cult cinematic masterworks, and visionary filmmaker artwork.',
+  'Signature Art Prints': {
+    count: 'Curated Prints',
+    image: 'https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?w=700&auto=format&fit=crop&q=80',
+    tag: 'Signature Studio',
+    description: 'Flagship gallery-grade editions selected by WALLORA curators for modern living rooms.',
   },
-  'Gaming & Cyberpunk': {
-    count: '30+ Designs',
-    image: 'https://images.unsplash.com/photo-1542751371-adc38448a05e?w=700&auto=format&fit=crop&q=80',
-    tag: 'Retro & Neon',
-    description: 'Cyberpunk neon aesthetics, AAA game tributes, and pixel nostalgia art.',
-  },
-  'Sports & Legends': {
-    count: '25+ Designs',
-    image: 'https://images.unsplash.com/photo-1517649763962-0c623266ddc0?w=700&auto=format&fit=crop&q=80',
-    tag: 'Athletes & GOATs',
-    description: 'Tributes to football icons, basketball royalty, and champions of world sport.',
-  },
-  'Bikes & Superbikes': {
-    count: '20+ Designs',
-    image: 'https://images.unsplash.com/photo-1558981403-c5f9899a28bc?w=700&auto=format&fit=crop&q=80',
-    tag: 'Two-Wheeled Thrills',
-    description: 'Ducati superbikes, cafe racers, custom choppers, and adrenaline track prints.',
-  },
-  'Gym & Motivational': {
-    count: '35+ Designs',
-    image: 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=700&auto=format&fit=crop&q=80',
-    tag: 'Discipline & Hustle',
-    description: 'Bold typography and inspiring grit visuals to conquer daily goals.',
-  },
-  'Gods & Devotional': {
-    count: '50+ Designs',
-    image: 'https://images.unsplash.com/photo-1545239351-ef35f43d514b?w=700&auto=format&fit=crop&q=80',
-    tag: 'Divine & Peace',
-    description: 'Sacred Hindu deities, serene Buddha art, and transcendent spiritual designs.',
-  },
-  'Aesthetic & Minimalist': {
-    count: '45+ Designs',
-    image: 'https://images.unsplash.com/photo-1507679799987-c73779587ccf?w=700&auto=format&fit=crop&q=80',
-    tag: 'Bauhaus & Modern',
-    description: 'Minimalist line art, Scandinavian abstracts, neutral warm palettes and geometry.',
-  },
-  'Typography Art': {
-    count: 'Curated Designs',
-    image: 'https://images.unsplash.com/photo-1513519245088-0e12902e5a38?w=700&auto=format&fit=crop&q=80',
-    tag: 'Bold Lettering',
-    description: 'Editorial quotes, bold graphic statements, and monochrome typographic wall prints.',
+  'Abstract Art': {
+    count: 'New Collection',
+    image: 'https://images.unsplash.com/photo-1541961017774-22349e4a1262?w=700&auto=format&fit=crop&q=80',
+    tag: 'Modern Forms',
+    description: 'Expressive textured brushstrokes, sculptural shapes, and contemporary abstract studies.',
   },
   'Aesthetic Prints': {
     count: 'Curated Designs',
@@ -224,17 +199,109 @@ export const CATEGORY_DETAILS: Record<CategoryName, { count: string; image: stri
     tag: 'Warm & Editorial',
     description: 'Soft neutral compositions, architectural moodboards, and modern living room aesthetics.',
   },
+  'Typography Art': {
+    count: 'Curated Designs',
+    image: 'https://images.unsplash.com/photo-1513519245088-0e12902e5a38?w=700&auto=format&fit=crop&q=80',
+    tag: 'Bold Lettering',
+    description: 'Editorial quotes, bold graphic statements, and monochrome typographic wall prints.',
+  },
   'Minimalist Collection': {
     count: 'Curated Designs',
     image: 'https://images.unsplash.com/photo-1549887534-1541e9326642?w=700&auto=format&fit=crop&q=80',
     tag: 'Clean Geometry',
     description: 'Refined monochrome forms, negative-space studies, and serene gallery wall frames.',
   },
-  'Music & Pop Culture': {
+  'Nature & Landscapes': {
+    count: 'New Collection',
+    image: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=700&auto=format&fit=crop&q=80',
+    tag: 'Horizons',
+    description: 'Misty mountain peaks, serene coastlines, and calm atmospheric nature vistas.',
+  },
+
+  'Fashion & Portraits': {
+    count: 'New Collection',
+    image: 'https://images.unsplash.com/photo-1509631179647-0177331693ae?w=700&auto=format&fit=crop&q=80',
+    tag: 'Editorial Style',
+    description: 'Haute couture silhouettes, vintage runway photography, and expressive studio portraits.',
+  },
+  'Architecture & Cityscapes': {
+    count: 'New Collection',
+    image: 'https://images.unsplash.com/photo-1486325212027-8081e485255e?w=700&auto=format&fit=crop&q=80',
+    tag: 'Urban Geometry',
+    description: 'Brutalist concrete curves, European arches, and iconic skyline perspectives.',
+  },
+  'Vintage & Retro': {
+    count: 'New Collection',
+    image: 'https://images.unsplash.com/photo-1513519245088-0e12902e5a38?w=700&auto=format&fit=crop&q=80',
+    tag: 'Nostalgia',
+    description: 'Timeless mid-century posters, classic travel prints, and warm retro color palettes.',
+  },
+  'Floral & Botanical': {
+    count: 'New Collection',
+    image: 'https://images.unsplash.com/photo-1490750967868-88aa4486c946?w=700&auto=format&fit=crop&q=80',
+    tag: 'Botanical Studies',
+    description: 'Delicate herbarium illustrations, blooming stems, and organic olive-branch prints.',
+  },
+  'Bikes & Superbikes': {
+    count: '20+ Designs',
+    image: 'https://images.unsplash.com/photo-1558981403-c5f9899a28bc?w=700&auto=format&fit=crop&q=80',
+    tag: 'Two-Wheeled Thrills',
+    description: 'Cafe racers, classic motorcycles, and open-road two-wheel art prints.',
+  },
+  'Cars & Automotive': {
+    count: 'New Collection',
+    image: 'https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?w=700&auto=format&fit=crop&q=80',
+    tag: 'Motorsport & Garage',
+    description: 'Original studio motorsport scenes, racing circuits, and custom automotive posters.',
+  },
+  'Gym & Motivational': {
+    count: '35+ Designs',
+    image: 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=700&auto=format&fit=crop&q=80',
+    tag: 'Discipline & Hustle',
+    description: 'Bold typography and inspiring grit visuals to conquer daily goals.',
+  },
+  'Sports & Legends': {
+    count: '25+ Designs',
+    image: 'https://images.unsplash.com/photo-1517649763962-0c623266ddc0?w=700&auto=format&fit=crop&q=80',
+    tag: 'Athletes & GOATs',
+    description: 'Tributes to cricket icons, football moments, and champions of world sport.',
+  },
+  'Movies & Cinema': {
+    count: '40+ Designs',
+    image: 'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=700&auto=format&fit=crop&q=80',
+    tag: 'Cinema Icons',
+    description: 'Iconic movie posters, cult cinematic masterworks, and visionary filmmaker artwork.',
+  },
+  'Gods & Devotional': {
+    count: '50+ Designs',
+    image: 'https://images.unsplash.com/photo-1545239351-ef35f43d514b?w=700&auto=format&fit=crop&q=80',
+    tag: 'Divine & Peace',
+    description: 'Sacred Hindu deities, serene Buddha art, and transcendent spiritual designs.',
+  },
+  'India Graphic': {
+    count: '17+ Designs',
+    image: 'https://images.unsplash.com/photo-1524492412937-b28074a5d7da?w=700&auto=format&fit=crop&q=80',
+    tag: 'Indian Heritage',
+    description: 'Architectural domes, Jaipur palette studies, and contemporary Indian visual culture.',
+  },
+  'Music & Legends': {
     count: '30+ Designs',
     image: 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=700&auto=format&fit=crop&q=80',
-    tag: 'Vinyl & Rock',
-    description: 'Legendary rock bands, hip-hop icons, retro album art, and musical tributes.',
+    tag: 'Vinyl & Acoustics',
+    description: 'Classic concert typography, vinyl artwork, and timeless musical instrument studies.',
+  },
+
+  'Anime & Gaming': {
+    count: 'New Collection',
+    image: 'https://images.unsplash.com/photo-1542751371-adc38448a05e?w=700&auto=format&fit=crop&q=80',
+    tag: 'Stylized & Neon',
+    description: 'Original stylized character illustrations, retro arcade posters, and neon setup art.',
+  },
+  'Kids & Nursery': {
+    count: 'New Collection',
+    image: 'https://images.unsplash.com/photo-1515488042361-ee00e0ddd4e4?w=700&auto=format&fit=crop&q=80',
+    tag: 'Nursery Decor',
+    description: 'Cute illustrations & children\'s room art in gentle pastel tones.',
   },
 };
 
@@ -288,7 +355,7 @@ export const products: Product[] = [
     id: 'g1',
     title: 'Cyberpunk 2077: Night City Neon',
     slug: 'cyberpunk-2077-night-city-neon',
-    category: 'Gaming & Cyberpunk',
+    category: 'Anime & Gaming',
     subcategory: 'Futuristic RPG',
     tags: ['Cyberpunk', 'Neon', 'Gaming', 'Night City', 'Sci-Fi'],
     image: 'https://images.unsplash.com/photo-1542751371-adc38448a05e?w=800&auto=format&fit=crop&q=80',
@@ -302,7 +369,7 @@ export const products: Product[] = [
     id: 'g2',
     title: 'The Legend of Zelda: Silent Princess Bloom',
     slug: 'legend-of-zelda-silent-princess',
-    category: 'Gaming & Cyberpunk',
+    category: 'Anime & Gaming',
     subcategory: 'Action Adventure',
     tags: ['Zelda', 'Link', 'Hyrule', 'Nintendo', 'Gaming'],
     image: 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=800&auto=format&fit=crop&q=80',
@@ -315,7 +382,7 @@ export const products: Product[] = [
     id: 'g3',
     title: 'Retro Arcade: Insert Coin 1984',
     slug: 'retro-arcade-insert-coin-1984',
-    category: 'Gaming & Cyberpunk',
+    category: 'Anime & Gaming',
     subcategory: 'Retro Gaming',
     tags: ['Arcade', '80s', 'Pixel', 'Synthwave', 'Retro'],
     image: 'https://images.unsplash.com/photo-1511512578047-dfb367046420?w=800&auto=format&fit=crop&q=80',
@@ -503,7 +570,7 @@ export const products: Product[] = [
     id: 'ae1',
     title: 'Bauhaus 1923: Geometric Abstract Exhibition',
     slug: 'bauhaus-1923-geometric-abstract',
-    category: 'Aesthetic & Minimalist',
+    category: 'Minimalist Collection',
     subcategory: 'Modern Bauhaus',
     tags: ['Bauhaus', 'Minimalist', 'Abstract', 'Modern', 'Gallery'],
     image: 'https://images.unsplash.com/photo-1541701494587-cb58502866ab?w=800&auto=format&fit=crop&q=80',
@@ -517,7 +584,7 @@ export const products: Product[] = [
     id: 'ae2',
     title: 'Kyoto Botanical: Zen Ginkgo Leaf Pair',
     slug: 'kyoto-botanical-zen-ginkgo-leaf',
-    category: 'Aesthetic & Minimalist',
+    category: 'Minimalist Collection',
     subcategory: 'Japandi & Nature',
     tags: ['Japandi', 'Botanical', 'Zen', 'Leaves', 'Minimalist'],
     image: 'https://images.unsplash.com/photo-1490750967868-88aa4486c946?w=800&auto=format&fit=crop&q=80',
@@ -530,7 +597,7 @@ export const products: Product[] = [
     id: 'ae3',
     title: 'Midnight Sun & Wave: Scandinavian Horizon',
     slug: 'midnight-sun-and-wave-scandinavian',
-    category: 'Aesthetic & Minimalist',
+    category: 'Minimalist Collection',
     subcategory: 'Nordic Art',
     tags: ['Nordic', 'Scandi', 'Minimalist', 'Sun', 'Ocean'],
     image: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800&auto=format&fit=crop&q=80',
@@ -546,7 +613,7 @@ export const products: Product[] = [
     id: 'mu1',
     title: 'Abbey Road: The Beatles 1969 Crosswalk',
     slug: 'the-beatles-abbey-road-1969',
-    category: 'Music & Pop Culture',
+    category: 'Music & Legends',
     subcategory: 'Rock Royalty',
     tags: ['Beatles', 'Rock', 'Music', 'Abbey Road', 'Vinyl'],
     image: 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=800&auto=format&fit=crop&q=80',
@@ -560,7 +627,7 @@ export const products: Product[] = [
     id: 'mu2',
     title: 'Vinyl Reverie: Retro Turntable & Waveforms',
     slug: 'vinyl-reverie-retro-turntable',
-    category: 'Music & Pop Culture',
+    category: 'Music & Legends',
     subcategory: 'Audiophile & Jazz',
     tags: ['Vinyl', 'Record Player', 'Jazz', 'Music', 'HiFi'],
     image: 'https://images.unsplash.com/photo-1461360370896-922624d12aa1?w=800&auto=format&fit=crop&q=80',
@@ -573,7 +640,7 @@ export const products: Product[] = [
     id: 'mu3',
     title: 'Pink Floyd: Dark Side Prism Spectrum',
     slug: 'pink-floyd-dark-side-prism-spectrum',
-    category: 'Music & Pop Culture',
+    category: 'Music & Legends',
     subcategory: 'Psychedelic Rock',
     tags: ['Pink Floyd', 'Prism', 'Rainbow', 'Rock', 'Music'],
     image: 'https://images.unsplash.com/photo-1508700115892-45ecd05ae2ad?w=800&auto=format&fit=crop&q=80',
@@ -610,11 +677,15 @@ export const calculateOriginalPrice = (
 
 // WhatsApp Integration Helpers
 export const STORE_WHATSAPP_NUMBER = '918278224150'; // Shop WhatsApp Number (with country code 91)
-export const MINIMUM_ORDER_AMOUNT = 249;
+export const MINIMUM_ORDER_AMOUNT = 159;
+export const SINGLE_SMALL_HARYANA_SHIPPING = 80;
+export const SINGLE_SMALL_OUTSIDE_SHIPPING = 120;
+export const SINGLE_13X19_HARYANA_SHIPPING = 200;
+export const SINGLE_13X19_OUTSIDE_SHIPPING = 280;
 export const HARYANA_SHIPPING_COST = 150;
 export const OUTSIDE_HARYANA_SHIPPING_COST = 250;
 export const FREE_SHIPPING_THRESHOLD = 0;
-export const STANDARD_SHIPPING_COST = HARYANA_SHIPPING_COST;
+export const STANDARD_SHIPPING_COST = SINGLE_SMALL_HARYANA_SHIPPING;
 
 export const isHaryanaDestination = (state?: string, pincode?: string): boolean => {
   const s = (state || '').trim().toLowerCase();
@@ -638,19 +709,28 @@ const extractPackCountFromItem = (item: CartItem): number => {
   if (setMatch) return Math.max(1, Number(setMatch[1]));
   const framesMatch = text.match(/(\d+)\s*Frames/i);
   if (framesMatch) return Math.max(1, Number(framesMatch[1]));
+  const pcMatch = text.match(/(\d+)\s*(?:Piece|Pieces|Pcs)/i);
+  if (pcMatch) return Math.max(1, Number(pcMatch[1]));
   return 1;
 };
 
 export const estimateCartWeightKg = (
   items: CartItem[]
-): { weightKg: number; large13x19Count: number; hasWeightBasedCharge: boolean } => {
+): {
+  weightKg: number;
+  large13x19Count: number;
+  totalFrames: number;
+  hasWeightBasedCharge: boolean;
+} => {
   let weightKg = 0;
   let large13x19Count = 0;
+  let totalFrames = 0;
 
   for (const item of items) {
     const text = `${item.selectedSize} ${item.customLabel || ''} ${item.product.title}`.toLowerCase();
     const qty = Math.max(1, item.quantity);
     const packCount = extractPackCountFromItem(item);
+    totalFrames += packCount * qty;
 
     if (item.personalizationDetails?.large13x19Count) {
       const n13 = Number(item.personalizationDetails.large13x19Count) || 0;
@@ -673,7 +753,8 @@ export const estimateCartWeightKg = (
   return {
     weightKg: Math.round(weightKg * 10) / 10,
     large13x19Count,
-    hasWeightBasedCharge: large13x19Count >= 3 || weightKg > 2,
+    totalFrames,
+    hasWeightBasedCharge: large13x19Count >= 3 || (large13x19Count >= 2 && totalFrames >= 3 && weightKg > 2),
   };
 };
 
@@ -687,25 +768,62 @@ export const calculateCartDeliveryFee = (
   weightSurcharge: number;
   weightKg: number;
   large13x19Count: number;
+  totalFrames: number;
   hasWeightBasedCharge: boolean;
+  tierLabel: string;
   isHaryana: boolean;
 } => {
   const isHaryana = isHaryanaDestination(state, pincode);
-  const baseRate = isHaryana ? HARYANA_SHIPPING_COST : OUTSIDE_HARYANA_SHIPPING_COST;
-  const { weightKg, large13x19Count, hasWeightBasedCharge } = estimateCartWeightKg(items);
+  const { weightKg, large13x19Count, totalFrames, hasWeightBasedCharge } = estimateCartWeightKg(items);
 
   if (items.length === 0) {
     return {
       fee: 0,
-      baseRate,
+      baseRate: isHaryana ? SINGLE_SMALL_HARYANA_SHIPPING : SINGLE_SMALL_OUTSIDE_SHIPPING,
       weightSurcharge: 0,
       weightKg: 0,
       large13x19Count: 0,
+      totalFrames: 0,
       hasWeightBasedCharge: false,
+      tierLabel: 'Empty Cart',
       isHaryana,
     };
   }
 
+  // Tier 1: Single frame up to 9×13 (excluding 13×19)
+  if (totalFrames === 1 && large13x19Count === 0) {
+    const fee = isHaryana ? SINGLE_SMALL_HARYANA_SHIPPING : SINGLE_SMALL_OUTSIDE_SHIPPING;
+    return {
+      fee,
+      baseRate: fee,
+      weightSurcharge: 0,
+      weightKg,
+      large13x19Count,
+      totalFrames,
+      hasWeightBasedCharge: false,
+      tierLabel: 'Single Frame (Up to 9×13")',
+      isHaryana,
+    };
+  }
+
+  // Tier 2: Single 13×19 frame
+  if (totalFrames === 1 && large13x19Count === 1) {
+    const fee = isHaryana ? SINGLE_13X19_HARYANA_SHIPPING : SINGLE_13X19_OUTSIDE_SHIPPING;
+    return {
+      fee,
+      baseRate: fee,
+      weightSurcharge: 0,
+      weightKg,
+      large13x19Count,
+      totalFrames,
+      hasWeightBasedCharge: false,
+      tierLabel: 'Single 13×19" Frame',
+      isHaryana,
+    };
+  }
+
+  // Tier 3 & 4: Sets (₹150 Haryana / ₹250 Bahar) + weight billing for large 13×19 sets
+  const baseRate = isHaryana ? HARYANA_SHIPPING_COST : OUTSIDE_HARYANA_SHIPPING_COST;
   const extraKgUnits = hasWeightBasedCharge ? Math.max(0, Math.ceil(weightKg - 2)) : 0;
   const perExtraKgRate = isHaryana ? 70 : 115;
   const weightSurcharge = extraKgUnits * perExtraKgRate;
@@ -716,7 +834,9 @@ export const calculateCartDeliveryFee = (
     weightSurcharge,
     weightKg,
     large13x19Count,
+    totalFrames,
     hasWeightBasedCharge,
+    tierLabel: hasWeightBasedCharge ? 'Large 13×19 Set (By Weight)' : 'Frame Sets',
     isHaryana,
   };
 };
@@ -788,8 +908,8 @@ export const generateCartWhatsAppUrl = (
     typeof shippingOverride === 'number'
       ? shippingOverride
       : customerInfo?.state || customerInfo?.pincode
-      ? deliveryInfo.fee
-      : HARYANA_SHIPPING_COST;
+        ? deliveryInfo.fee
+        : HARYANA_SHIPPING_COST;
   const discountAmt = discountInfo?.discountAmount ? Math.max(0, discountInfo.discountAmount) : 0;
   const grandTotal = Math.max(0, subtotal - discountAmt) + shipping;
 
@@ -825,12 +945,9 @@ export const generateCartWhatsAppUrl = (
     `----------------------------------------`,
     `• *Subtotal:* ₹${subtotal}`,
     discountLine,
-    `• *Delivery:* ₹${shipping} (${
-      deliveryInfo.hasWeightBasedCharge
-        ? `${deliveryInfo.isHaryana ? 'Haryana' : 'Outside Haryana'} • ${deliveryInfo.weightKg} kg parcel by weight`
-        : deliveryInfo.isHaryana
-        ? 'Haryana Standard Parcel'
-        : 'Outside Haryana Parcel'
+    `• *Delivery:* ₹${shipping} (${deliveryInfo.hasWeightBasedCharge
+      ? `${deliveryInfo.isHaryana ? 'Haryana' : 'Outside Haryana'} • ${deliveryInfo.weightKg} kg parcel by weight`
+      : `${deliveryInfo.isHaryana ? 'Haryana' : 'Outside Haryana'} • ${deliveryInfo.tierLabel}`
     })`,
     `• *Grand Total:* ₹${grandTotal}`,
     customerDetails,

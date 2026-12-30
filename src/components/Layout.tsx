@@ -1,25 +1,11 @@
 import React from 'react';
-import { useLocation } from 'react-router-dom';
 import Navbar from './Navbar';
 import Footer from './Footer';
 import CartSidebar from './CartSidebar';
 import { MessageCircle } from 'lucide-react';
 import { STORE_WHATSAPP_NUMBER } from '@/data/products';
 
-const ISOLATED_ROUTES = ['/custom-frame'];
-
 const Layout = ({ children }: { children: React.ReactNode }) => {
-  const { pathname } = useLocation();
-  const isIsolatedPage = ISOLATED_ROUTES.some((route) => pathname.startsWith(route));
-
-  if (isIsolatedPage) {
-    return (
-      <div className="min-h-screen flex flex-col bg-[#FAFAFA] text-neutral-900 selection:bg-neutral-200">
-        <main className="flex-1">{children}</main>
-      </div>
-    );
-  }
-
   return (
     <div className="min-h-screen flex flex-col bg-[#FAFAFA] text-neutral-900 selection:bg-neutral-200">
       <Navbar />

@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
+import { BeveledFrameShell } from '@/components/RealisticFrame';
 import { useGiftStudio } from '@/utils/giftStudioStore';
 
 const GiftStudioPage: React.FC = () => {
@@ -116,16 +117,20 @@ const GiftStudioPage: React.FC = () => {
                   className="group bg-white border border-[#E9E5DF] hover:border-[#171717] rounded-xl overflow-hidden transition-all duration-300 hover:shadow-md flex flex-col"
                 >
                   <div className="w-full bg-[#F8F6F2] p-4 sm:p-5 flex items-center justify-center border-b border-[#E9E5DF]/70">
-                    <div className="w-full max-w-[180px] aspect-[9/13] bg-[#171717] p-[7px] shadow-[0_14px_28px_rgba(23,23,23,0.2)] transition-transform duration-500 group-hover:scale-[1.03]">
-                      <div className="w-full h-full bg-white overflow-hidden">
-                        <img
-                          src={occ.coverImage}
-                          alt={occ.name}
-                          loading="lazy"
-                          className="w-full h-full object-cover"
-                        />
-                      </div>
-                    </div>
+                    <BeveledFrameShell
+                      finish="black"
+                      thicknessPx={9}
+                      showGlassReflection={true}
+                      className="w-full max-w-[180px] aspect-[9/13] transition-transform duration-500 group-hover:scale-[1.03]"
+                      contentClassName="bg-white"
+                    >
+                      <img
+                        src={occ.coverImage}
+                        alt={occ.name}
+                        loading="lazy"
+                        className="w-full h-full object-cover"
+                      />
+                    </BeveledFrameShell>
                   </div>
                   <div className="p-3 sm:p-4 flex flex-col gap-2 w-full flex-1 justify-between">
                     <div className="flex items-start justify-between gap-2">
@@ -188,16 +193,20 @@ const GiftStudioPage: React.FC = () => {
                         to={`/gift/${tpl.slug}`}
                         className="relative bg-[#F8F6F2] p-4 sm:p-5 flex items-center justify-center overflow-hidden border-b border-[#E9E5DF]/70"
                       >
-                        <div className="w-full max-w-[185px] aspect-[9/13] bg-[#171717] p-[7px] shadow-[0_14px_28px_rgba(23,23,23,0.2)] transition-transform duration-500 group-hover:scale-[1.03]">
-                          <div className="w-full h-full bg-white overflow-hidden">
-                            <img
-                              src={tpl.previewImage}
-                              alt={tpl.name}
-                              loading="lazy"
-                              className="w-full h-full object-cover"
-                            />
-                          </div>
-                        </div>
+                        <BeveledFrameShell
+                          finish="black"
+                          thicknessPx={9}
+                          showGlassReflection={true}
+                          className="w-full max-w-[185px] aspect-[9/13] transition-transform duration-500 group-hover:scale-[1.03]"
+                          contentClassName="bg-white"
+                        >
+                          <img
+                            src={tpl.previewImage}
+                            alt={tpl.name}
+                            loading="lazy"
+                            className="w-full h-full object-cover"
+                          />
+                        </BeveledFrameShell>
                       </Link>
 
                       <div className="p-3 sm:p-4 flex-1 flex flex-col justify-between gap-2.5">

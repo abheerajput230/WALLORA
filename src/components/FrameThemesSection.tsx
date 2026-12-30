@@ -10,7 +10,7 @@ import {
 } from '@/data/frameDesigns';
 import { useCart } from '@/context/CartContext';
 import {
-  getWebsitePrice,
+  getNormalSinglePrice,
   normalizeStandardSizeKey,
   type StandardSizeKey,
 } from '@/data/websitePriceList';
@@ -23,15 +23,26 @@ interface ThemeTab {
 }
 
 const THEME_TABS: ThemeTab[] = [
-  { id: 'gods', label: 'Gods & Bhakti', matchKey: 'Gods & Devotional' },
-  { id: 'typography', label: 'Typography Art', matchKey: 'Typography Art' },
+  { id: 'signature', label: 'Signature Art Prints', matchKey: 'Signature Art Prints' },
+  { id: 'abstract', label: 'Abstract Art', matchKey: 'Abstract Art' },
   { id: 'aesthetic', label: 'Aesthetic Prints', matchKey: 'Aesthetic Prints' },
+  { id: 'typography', label: 'Typography Art', matchKey: 'Typography Art' },
   { id: 'minimalist', label: 'Minimalist Collection', matchKey: 'Minimalist Collection' },
-  { id: 'bikes', label: 'Bikes', matchKey: 'Bikes & Superbikes' },
-  { id: 'art', label: 'Art & Vintage', matchKey: 'Vintage & Retro' },
-  { id: 'movies', label: 'Movies', matchKey: 'Movies & Cinema' },
-  { id: 'sports', label: 'Sports', matchKey: 'Sports & Legends' },
-  { id: 'music', label: 'Music', matchKey: 'Music & Pop Culture' },
+  { id: 'nature', label: 'Nature & Landscapes', matchKey: 'Nature & Landscapes' },
+  { id: 'fashion', label: 'Fashion & Portraits', matchKey: 'Fashion & Portraits' },
+  { id: 'architecture', label: 'Architecture & Cityscapes', matchKey: 'Architecture & Cityscapes' },
+  { id: 'vintage', label: 'Vintage & Retro', matchKey: 'Vintage & Retro' },
+  { id: 'floral', label: 'Floral & Botanical', matchKey: 'Floral & Botanical' },
+  { id: 'bikes', label: 'Bikes & Superbikes', matchKey: 'Bikes & Superbikes' },
+  { id: 'cars', label: 'Cars & Automotive', matchKey: 'Cars & Automotive' },
+  { id: 'gym', label: 'Gym & Motivational', matchKey: 'Gym & Motivational' },
+  { id: 'sports', label: 'Sports & Legends', matchKey: 'Sports & Legends' },
+  { id: 'movies', label: 'Movies & Cinema', matchKey: 'Movies & Cinema' },
+  { id: 'gods', label: 'Gods & Devotional', matchKey: 'Gods & Devotional' },
+  { id: 'india', label: 'India Graphic', matchKey: 'India Graphic' },
+  { id: 'music', label: 'Music & Legends', matchKey: 'Music & Legends' },
+  { id: 'gaming', label: 'Anime & Gaming', matchKey: 'Anime & Gaming' },
+  { id: 'kids', label: 'Kids & Nursery', matchKey: 'Kids & Nursery' },
 ];
 
 type GenreSizeKey = '6x8' | '7x9' | '9x11' | '9x13' | '13x19';
@@ -56,7 +67,7 @@ export const FrameThemesSection: React.FC = () => {
   const selectedDesign = getFrameDesignById(selectedDesignId);
   const sizeMeta = GENRE_SIZE_OPTIONS.find((s) => s.id === selectedSize) || GENRE_SIZE_OPTIONS[3];
   const unitPrice =
-    getWebsitePrice(normalizeStandardSizeKey(sizeMeta.standardKey), 'set3', borderWidth) +
+    getNormalSinglePrice(normalizeStandardSizeKey(sizeMeta.standardKey), borderWidth) +
     selectedDesign.premiumAddon;
 
   const themeArtworks = useMemo(() => {
@@ -73,22 +84,22 @@ export const FrameThemesSection: React.FC = () => {
     e.preventDefault();
     e.stopPropagation();
     const sheetLabel = 'Clear Glass';
-    const specLabel = `Set of 3 • ${sizeMeta.label} (${borderWidth}" • ${sheetLabel}) • ${sizeMeta.poster}`;
+    const specLabel = `Single Frame • ${sizeMeta.label} (${borderWidth}" • ${sheetLabel}) • ${sizeMeta.poster}`;
     addItem(
       {
-        id: `${artId}-${selectedDesign.id}-${selectedSize}-${borderWidth}-set3`,
-        title: `${title} (Set of 3 • ${sizeMeta.label})`,
+        id: `${artId}-${selectedDesign.id}-${selectedSize}-${borderWidth}-single`,
+        title: `${title} (${sizeMeta.label})`,
         slug: artId,
         category: activeTheme.matchKey,
         subcategory: selectedDesign.name,
-        tags: [sizeMeta.label, 'Set of 3', 'Matte Black', `${borderWidth}" Border`, sheetLabel],
+        tags: [sizeMeta.label, 'Single Frame', 'Matte Black', `${borderWidth}" Border`, sheetLabel],
         image: imageSrc,
-        description: `${title} in Set of 3 (${sizeMeta.label}) with ${borderWidth}" border, ${sheetLabel}, and ${sizeMeta.poster} included.`,
+        description: `${title} in ${sizeMeta.label} frame with ${borderWidth}" border, ${sheetLabel}, and ${sizeMeta.poster} included.`,
         paperQuality: `${sizeMeta.poster} 300 GSM • ${sheetLabel}`,
         rating: 4.9,
         reviews: 92,
       },
-      `${sizeMeta.label} (Set of 3 • ${borderWidth}" • ${sheetLabel})`,
+      `${sizeMeta.label} (${borderWidth}" • ${sheetLabel})`,
       true,
       'Matte Black',
       1,
@@ -121,8 +132,8 @@ export const FrameThemesSection: React.FC = () => {
                   type="button"
                   onClick={() => setSelectedSize(sz.id)}
                   className={`px-2.5 py-1.5 text-[11px] font-medium transition-colors ${selectedSize === sz.id
-                      ? 'bg-[#171717] text-white'
-                      : 'text-[#777777] hover:text-[#171717]'
+                    ? 'bg-[#171717] text-white'
+                    : 'text-[#777777] hover:text-[#171717]'
                     }`}
                 >
                   {sz.label}
@@ -141,8 +152,8 @@ export const FrameThemesSection: React.FC = () => {
                   type="button"
                   onClick={() => setBorderWidth(bw)}
                   className={`px-2.5 py-1.5 text-[11px] font-medium transition-colors ${borderWidth === bw
-                      ? 'bg-[#171717] text-white'
-                      : 'text-[#777777] hover:text-[#171717]'
+                    ? 'bg-[#171717] text-white'
+                    : 'text-[#777777] hover:text-[#171717]'
                     }`}
                 >
                   {bw}&quot;
@@ -193,8 +204,8 @@ export const FrameThemesSection: React.FC = () => {
                 type="button"
                 onClick={() => setActiveThemeId(tab.id)}
                 className={`text-xs uppercase tracking-[0.16em] whitespace-nowrap pb-1 border-b-2 transition-colors ${active
-                    ? 'border-[#171717] text-[#171717] font-medium'
-                    : 'border-transparent text-[#777777] hover:text-[#171717]'
+                  ? 'border-[#171717] text-[#171717] font-medium'
+                  : 'border-transparent text-[#777777] hover:text-[#171717]'
                   }`}
               >
                 {tab.label}
@@ -222,53 +233,53 @@ export const FrameThemesSection: React.FC = () => {
             </p>
           </div>
         ) : (
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
-          {themeArtworks.map((art) => {
-            const isAdded = addedId === art.id;
-            return (
-              <div key={art.id} className="group flex flex-col">
-                <Link
-                  to={`/product/${art.id}`}
-                  className="relative aspect-[4/5] bg-[#F5F3EF] rounded-[2px] p-5 sm:p-7 flex items-center justify-center overflow-hidden"
-                >
-                  <FrameAssetMockup
-                    designId={selectedDesign.id}
-                    imageSrc={art.imageSrc}
-                    alt={art.title}
-                    className="w-full h-full !shadow-none transition-transform duration-500 group-hover:scale-[1.03]"
-                  />
-
-                  <button
-                    type="button"
-                    onClick={(e) => handleQuickAdd(e, art.id, art.title, art.imageSrc)}
-                    className="absolute inset-x-3 bottom-3 z-10 py-2.5 bg-[#171717]/95 hover:bg-[#171717] text-white text-[11px] font-medium uppercase tracking-[0.16em] rounded-[2px] opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300 flex items-center justify-center gap-1.5"
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
+            {themeArtworks.map((art) => {
+              const isAdded = addedId === art.id;
+              return (
+                <div key={art.id} className="group flex flex-col">
+                  <Link
+                    to={`/product/${art.id}`}
+                    className="relative aspect-[4/5] bg-[#F5F3EF] rounded-[2px] p-5 sm:p-7 flex items-center justify-center overflow-hidden"
                   >
-                    {isAdded ? (
-                      <>
-                        <Check size={13} />
-                        <span>Added</span>
-                      </>
-                    ) : (
-                      <span>Add Set of 3 • ₹{unitPrice}</span>
-                    )}
-                  </button>
-                </Link>
+                    <FrameAssetMockup
+                      designId={selectedDesign.id}
+                      imageSrc={art.imageSrc}
+                      alt={art.title}
+                      className="w-full h-full !shadow-none transition-transform duration-500 group-hover:scale-[1.03]"
+                    />
 
-                <Link to={`/product/${art.id}`} className="pt-3.5 space-y-1">
-                  <div className="flex items-baseline justify-between gap-2">
-                    <h3 className="text-sm font-medium text-[#171717] group-hover:text-[#B69A78] transition-colors truncate">
-                      {art.title}
-                    </h3>
-                    <span className="text-sm font-medium text-[#171717] shrink-0">₹{unitPrice}</span>
-                  </div>
-                  <p className="text-xs text-[#777777] font-light">
-                    Set of 3 • {sizeMeta.label} • {borderWidth}&quot; Glass • {sizeMeta.poster}
-                  </p>
-                </Link>
-              </div>
-            );
-          })}
-        </div>
+                    <button
+                      type="button"
+                      onClick={(e) => handleQuickAdd(e, art.id, art.title, art.imageSrc)}
+                      className="absolute inset-x-3 bottom-3 z-10 py-2.5 bg-[#171717]/95 hover:bg-[#171717] text-white text-[11px] font-medium uppercase tracking-[0.16em] rounded-[2px] opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300 flex items-center justify-center gap-1.5"
+                    >
+                      {isAdded ? (
+                        <>
+                          <Check size={13} />
+                          <span>Added</span>
+                        </>
+                      ) : (
+                        <span>Quick Add • ₹{unitPrice}</span>
+                      )}
+                    </button>
+                  </Link>
+
+                  <Link to={`/product/${art.id}`} className="pt-3.5 space-y-1">
+                    <div className="flex items-baseline justify-between gap-2">
+                      <h3 className="text-sm font-medium text-[#171717] group-hover:text-[#B69A78] transition-colors truncate">
+                        {art.title}
+                      </h3>
+                      <span className="text-sm font-medium text-[#171717] shrink-0">₹{unitPrice}</span>
+                    </div>
+                    <p className="text-xs text-[#777777] font-light">
+                      {sizeMeta.label} • {borderWidth}&quot; Glass • {sizeMeta.poster}
+                    </p>
+                  </Link>
+                </div>
+              );
+            })}
+          </div>
         )}
       </div>
     </section>

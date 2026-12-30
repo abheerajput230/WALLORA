@@ -22,6 +22,10 @@ import {
   PosterSize,
   calculateOriginalPrice,
   generateProductWhatsAppUrl,
+  SINGLE_SMALL_HARYANA_SHIPPING,
+  SINGLE_SMALL_OUTSIDE_SHIPPING,
+  SINGLE_13X19_HARYANA_SHIPPING,
+  SINGLE_13X19_OUTSIDE_SHIPPING,
   HARYANA_SHIPPING_COST,
   OUTSIDE_HARYANA_SHIPPING_COST,
   MINIMUM_ORDER_AMOUNT,
@@ -29,7 +33,8 @@ import {
 
 const PRODUCT_DETAIL_SIZES: PosterSize[] = ['6 × 8', '7 × 9', '9 × 11', '9 × 13', '13 × 19'];
 
-const PACK_OPTIONS: { id: PricePackKey; label: string; frames: number }[] = [
+const PACK_OPTIONS: { id: 'single' | PricePackKey; label: string; frames: number }[] = [
+  { id: 'single', label: 'Single Frame', frames: 1 },
   { id: 'set3', label: 'Set of 3 Frames', frames: 3 },
   { id: 'set4', label: 'Set of 4 Frames', frames: 4 },
   { id: 'set5', label: 'Set of 5 Frames', frames: 5 },
@@ -48,6 +53,7 @@ import { useCart } from '@/context/CartContext';
 import ProductCard from '@/components/ProductCard';
 import RealisticFrame from '@/components/RealisticFrame';
 import {
+  getNormalSinglePrice,
   getWebsitePrice,
   normalizeStandardSizeKey,
   PACK_FRAME_COUNTS,
@@ -89,16 +95,16 @@ const ProductDetail = () => {
 
   const initialSizeParam = searchParams.get('size') as PosterSize | null;
   const initialBorderParam = searchParams.get('border') as BorderWidthId | null;
-  const initialPackParam = searchParams.get('pack') as PricePackKey | null;
+  const initialPackParam = searchParams.get('pack') as ('single' | PricePackKey) | null;
   const validInitialSize: PosterSize =
     initialSizeParam && PRODUCT_DETAIL_SIZES.includes(initialSizeParam) ? initialSizeParam : '9 × 13';
-  const validInitialPack: PricePackKey =
-    initialPackParam && ['set3', 'set4', 'set5', 'set6'].includes(initialPackParam)
+  const validInitialPack: 'single' | PricePackKey =
+    initialPackParam && ['single', 'set3', 'set4', 'set5', 'set6'].includes(initialPackParam)
       ? initialPackParam
-      : 'set3';
+      : 'single';
 
   const [selectedSize, setSelectedSize] = useState<PosterSize>(validInitialSize);
-  const [selectedPack, setSelectedPack] = useState<PricePackKey>(validInitialPack);
+  const [selectedPack, setSelectedPack] = useState<'single' | PricePackKey>(validInitialPack);
   const isFramed = true;
   const [borderWidth, setBorderWidth] = useState<BorderWidthId>(
     initialBorderParam === '1' ? '1' : '0.75'
@@ -129,12 +135,15 @@ const ProductDetail = () => {
     );
   }
 
-  // Dynamic Set of 3–6 price synced with Website Price List (300 GSM poster + Clear Glass included)
+  // Dynamic price synced with Website Price List (300 GSM poster + Clear Glass included)
   const standardSizeKey = normalizeStandardSizeKey(selectedSize);
-  const packFrameCount = PACK_FRAME_COUNTS[selectedPack];
-  const unitPrice = getWebsitePrice(standardSizeKey, selectedPack, borderWidth);
+  const packFrameCount = selectedPack === 'single' ? 1 : PACK_FRAME_COUNTS[selectedPack];
+  const unitPrice =
+    selectedPack === 'single'
+      ? getNormalSinglePrice(standardSizeKey, borderWidth)
+      : getWebsitePrice(standardSizeKey, selectedPack, borderWidth);
   const originalUnitPrice =
-    calculateOriginalPrice(selectedSize, true, false) * Math.max(2, packFrameCount - 1);
+    calculateOriginalPrice(selectedSize, true, false) * (packFrameCount === 1 ? 1 : Math.max(2, packFrameCount - 1));
   const totalPrice = unitPrice * quantity;
   const meetsMinimumOrder = totalPrice >= MINIMUM_ORDER_AMOUNT;
   const discountPercent = Math.max(
@@ -147,12 +156,13 @@ const ProductDetail = () => {
     .filter(p => p.id !== product.id && (p.category === product.category || p.subcategory === product.subcategory))
     .slice(0, 4);
 
-  const specDesc = `Set of ${packFrameCount} • ${borderWidth}" Border • Clear Glass • With 300 GSM Poster`;
+  const packLabelText = packFrameCount === 1 ? 'Single Frame' : `Set of ${packFrameCount}`;
+  const specDesc = `${packLabelText} • ${borderWidth}" Border • Clear Glass • With 300 GSM Poster`;
 
   const handleAddToCart = () => {
     addItem(
       product,
-      `${standardSizeKey}" • Set of ${packFrameCount}`,
+      packFrameCount === 1 ? `${standardSizeKey}"` : `${standardSizeKey}" • Set of ${packFrameCount}`,
       true,
       selectedFrameColor,
       quantity,
@@ -166,7 +176,7 @@ const ProductDetail = () => {
   const handleBuyNow = () => {
     addItem(
       product,
-      `${standardSizeKey}" • Set of ${packFrameCount}`,
+      packFrameCount === 1 ? `${standardSizeKey}"` : `${standardSizeKey}" • Set of ${packFrameCount}`,
       true,
       selectedFrameColor,
       quantity,
@@ -186,7 +196,7 @@ const ProductDetail = () => {
       quantity,
       false,
       unitPrice,
-      `Set of ${packFrameCount} • ${borderWidth}" Border • Clear Glass • 300 GSM Poster Included`
+      `${packLabelText} • ${borderWidth}" Border • Clear Glass • 300 GSM Poster Included`
     );
     window.open(url, '_blank', 'noopener,noreferrer');
   };
@@ -246,6 +256,7 @@ const ProductDetail = () => {
                       }
                       aspectRatio={activeSizeScale.aspectClass}
                       sizeLabel={selectedSize}
+                      thicknessPx={borderWidth === '1' ? 16 : 11}
                       withMat={false}
                       className="w-full flex items-center justify-center"
                     />
@@ -334,7 +345,7 @@ const ProductDetail = () => {
                 <span>
                   Configured:{' '}
                   <strong className="text-neutral-800">
-                    {selectedSize} • Set of {packFrameCount}
+                    {selectedSize} • {packLabelText}
                   </strong>{' '}
                   • <strong className="text-neutral-800">{selectedFrameColor} • {borderWidth}&quot; Clear Glass</strong>
                 </span>
@@ -358,7 +369,10 @@ const ProductDetail = () => {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 {PRODUCT_DETAIL_SIZES.map(size => {
                   const sKey = normalizeStandardSizeKey(size);
-                  const sizePrice = getWebsitePrice(sKey, selectedPack, borderWidth);
+                  const sizePrice =
+                    selectedPack === 'single'
+                      ? getNormalSinglePrice(sKey, borderWidth)
+                      : getWebsitePrice(sKey, selectedPack, borderWidth);
                   const isSelected = selectedSize === size;
                   const posterLabel =
                     POSTER_DIMENSIONS_LABEL[size] || SIZE_PRICING[size]?.dimensions || '';
@@ -393,19 +407,22 @@ const ProductDetail = () => {
               </div>
             </div>
 
-            {/* 2. Set Quantity Selector (Normal frames sold in Sets of 3 to 6) */}
+            {/* 2. Quantity Pack Selector (Single or Set of 3–6) */}
             <div className="space-y-2.5 pt-1">
               <div className="flex items-center justify-between">
                 <label className="text-xs font-bold uppercase tracking-wider text-neutral-800">
-                  2. Select Frame Set (3 to 6 Frames)
+                  2. Select Single Frame or Set (3 to 6)
                 </label>
                 <span className="text-[11px] font-semibold text-neutral-600">
-                  3 frames from ₹280
+                  Single from ₹159 • Sets from ₹280
                 </span>
               </div>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
                 {PACK_OPTIONS.map((pk) => {
-                  const pkPrice = getWebsitePrice(standardSizeKey, pk.id, borderWidth);
+                  const pkPrice =
+                    pk.id === 'single'
+                      ? getNormalSinglePrice(standardSizeKey, borderWidth)
+                      : getWebsitePrice(standardSizeKey, pk.id, borderWidth);
                   const active = selectedPack === pk.id;
                   return (
                     <button
@@ -417,7 +434,9 @@ const ProductDetail = () => {
                         : 'border-[#E5E5E5] bg-white text-neutral-800 hover:border-neutral-400'
                         }`}
                     >
-                      <div className="text-xs font-bold">Set of {pk.frames}</div>
+                      <div className="text-xs font-bold">
+                        {pk.frames === 1 ? 'Single' : `Set of ${pk.frames}`}
+                      </div>
                       <div className={`text-xs font-semibold mt-0.5 ${active ? 'text-neutral-200' : 'text-neutral-600'}`}>
                         ₹{pkPrice}
                       </div>
@@ -426,7 +445,7 @@ const ProductDetail = () => {
                 })}
               </div>
               <p className="text-[11px] text-neutral-500">
-                Normal frames are sold in sets of 3 to 6. Clear Glass &amp; 300 GSM poster included. Single personalised frames start at ₹249 in Gift Studio.
+                Includes 300 GSM poster + Clear Glass. Delivery is calculated at checkout.
               </p>
             </div>
 
@@ -591,10 +610,10 @@ const ProductDetail = () => {
 
             {/* Delivery & Shipping Info Card */}
             <div className="p-4 rounded-2xl bg-white border border-[#E5E5E5] space-y-3 text-xs text-neutral-700">
-              <div className="flex items-center gap-2.5 font-semibold text-neutral-900">
-                <Truck size={17} className="text-neutral-800 shrink-0" />
+              <div className="flex items-start gap-2.5 font-semibold text-neutral-900">
+                <Truck size={17} className="text-neutral-800 shrink-0 mt-0.5" />
                 <span>
-                  Haryana Delivery: ₹{HARYANA_SHIPPING_COST} • Other States: ₹{OUTSIDE_HARYANA_SHIPPING_COST} (13×19 sets charged by weight)
+                  Haryana: ₹{SINGLE_SMALL_HARYANA_SHIPPING} (single ≤9×13&quot;) / ₹{SINGLE_13X19_HARYANA_SHIPPING} (13×19&quot;) / ₹{HARYANA_SHIPPING_COST} (sets) • Other States: ₹{SINGLE_SMALL_OUTSIDE_SHIPPING} / ₹{SINGLE_13X19_OUTSIDE_SHIPPING} / ₹{OUTSIDE_HARYANA_SHIPPING_COST}
                 </span>
               </div>
               <div className="flex items-center gap-2.5">

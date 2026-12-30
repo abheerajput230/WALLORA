@@ -153,7 +153,7 @@ export const DeskPosterCard = ({ product, index = 0 }: DeskPosterCardProps) => {
 
           {/* Promo Callout */}
           <div className="text-[10px] text-neutral-900 font-semibold text-center py-0.5 bg-neutral-100 rounded border border-neutral-200 mb-3">
-            3 frames from ₹280 • <strong className="text-neutral-950 font-bold">Min order ₹249</strong>
+            Single from ₹159 • <strong className="text-neutral-950 font-bold">Sets from ₹280</strong>
           </div>
         </div>
 
@@ -163,7 +163,7 @@ export const DeskPosterCard = ({ product, index = 0 }: DeskPosterCardProps) => {
           className="w-full py-2.5 px-4 bg-neutral-950 hover:bg-neutral-800 text-white text-xs font-bold rounded-xl flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition-all"
         >
           <ShoppingBag size={14} />
-          <span>Select Set (3–6) • From ₹280</span>
+          <span>Select Frame • From ₹159</span>
         </Link>
       </div>
     </div>

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Check, ArrowUpRight, Layers, ShoppingBag } from 'lucide-react';
+import { BeveledFrameShell } from '@/components/RealisticFrame';
 import { useCart } from '@/context/CartContext';
 import type { CollectionCategory, WalloraCollectionRecord } from '@/types/pricingStudio';
 import {
@@ -16,19 +17,21 @@ const CollectionVisualStage: React.FC<{ rec: WalloraCollectionRecord }> = ({ rec
     return (
       <div className="w-full h-full bg-[#F5F3EF] p-5 sm:p-6 flex items-center justify-center gap-2.5 sm:gap-3.5">
         {three.map((slot) => (
-          <div
+          <BeveledFrameShell
             key={slot.id}
-            className="flex-1 aspect-[3/4] bg-[#171717] p-[5px] sm:p-[6px] shadow-[0_12px_22px_rgba(23,23,23,0.18)]"
+            finish={rec.material}
+            thicknessPx={7}
+            showGlassReflection={true}
+            className="flex-1 aspect-[3/4]"
+            contentClassName="bg-white"
           >
-            <div className="w-full h-full bg-white overflow-hidden">
-              <img
-                src={slot.image}
-                alt={slot.label}
-                loading="lazy"
-                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
-              />
-            </div>
-          </div>
+            <img
+              src={slot.image}
+              alt={slot.label}
+              loading="lazy"
+              className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+            />
+          </BeveledFrameShell>
         ))}
       </div>
     );
@@ -48,25 +51,27 @@ const CollectionVisualStage: React.FC<{ rec: WalloraCollectionRecord }> = ({ rec
         )}
         <div className="absolute inset-3 sm:inset-4">
           {rec.slots.map((slot) => (
-            <div
+            <BeveledFrameShell
               key={slot.id}
+              finish={rec.material}
+              thicknessPx={5}
+              showGlassReflection={true}
               style={{
+                position: 'absolute',
                 left: `${slot.xPct}%`,
                 top: `${slot.yPct}%`,
                 width: `${slot.widthPct}%`,
                 height: `${slot.heightPct}%`,
               }}
-              className="absolute bg-[#171717] p-[3px] sm:p-[4px] shadow-[0_8px_16px_rgba(23,23,23,0.2)]"
+              contentClassName="bg-white"
             >
-              <div className="w-full h-full bg-white overflow-hidden">
-                <img
-                  src={slot.image}
-                  alt={slot.label}
-                  loading="lazy"
-                  className="w-full h-full object-cover"
-                />
-              </div>
-            </div>
+              <img
+                src={slot.image}
+                alt={slot.label}
+                loading="lazy"
+                className="w-full h-full object-cover"
+              />
+            </BeveledFrameShell>
           ))}
         </div>
       </div>

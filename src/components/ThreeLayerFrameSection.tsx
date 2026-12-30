@@ -1,5 +1,6 @@
 import React, { useState, type ChangeEvent } from 'react';
 import { Check, Upload, RotateCcw } from 'lucide-react';
+import { BeveledFrameShell } from '@/components/RealisticFrame';
 import { useCart } from '@/context/CartContext';
 
 type TriptychSizeKey = '9×13"' | '13×19"';
@@ -201,86 +202,73 @@ export const ThreeLayerFrameSection: React.FC = () => {
                   }`}
               >
                 {PANEL_OFFSETS.map((offsetX, panelIdx) => (
-                  <div
+                  <BeveledFrameShell
                     key={panelIdx}
-                    className="relative aspect-[3/4] transition-all duration-300"
-                    style={{
-                      backgroundColor: activeFinish.frameBg,
-                      padding: selectedSize === '13×19"' ? '9px' : '7px',
-                      boxShadow:
-                        '0 14px 28px -8px rgba(23,23,23,0.22), 0 4px 10px -2px rgba(23,23,23,0.12)',
-                      border: `1px solid ${activeFinish.innerEdge}`,
+                    finish={activeFinish.name}
+                    thicknessPx={selectedSize === '13×19"' ? 10 : 8}
+                    showGlassReflection={true}
+                    showWallShadow={true}
+                    className="aspect-[3/4] transition-all duration-300"
+                    contentStyle={{
+                      backgroundColor:
+                        borderStyle === 'white-pati' ? '#FFFFFF' : 'transparent',
+                      padding: borderStyle === 'white-pati' ? '8%' : '0px',
                     }}
                   >
-                    {/* Optional White Pati Inner Passe-Partout Mat */}
+                    {/* Panel Aperture */}
                     <div
-                      className="w-full h-full relative transition-all duration-300"
+                      className="w-full h-full overflow-hidden relative bg-[#171717]"
                       style={{
-                        backgroundColor:
-                          borderStyle === 'white-pati' ? '#FFFFFF' : 'transparent',
-                        padding: borderStyle === 'white-pati' ? '8%' : '0px',
                         boxShadow:
                           borderStyle === 'white-pati'
                             ? 'inset 0 1px 3px rgba(0,0,0,0.16)'
-                            : 'none',
+                            : undefined,
                       }}
                     >
-                      {/* Panel Aperture */}
-                      <div className="w-full h-full overflow-hidden relative bg-[#171717]">
-                        {/* 300% Wide Panoramic Layer shifted identically per panel */}
-                        <div
-                          className="h-full relative will-change-transform"
-                          style={{
-                            width: '300%',
-                            maxWidth: 'none',
-                            transform: `translateX(${offsetX})`,
-                          }}
-                        >
-                          <img
-                            src={displayImage}
-                            alt={`${displayTitle} panel ${panelIdx + 1}`}
-                            draggable={false}
-                            className="w-full h-full object-cover object-center select-none block"
-                          />
-
-                          {showOverlay && (
-                            <>
-                              {activePreset.accentBg && (
-                                <div
-                                  className="absolute inset-0 pointer-events-none"
-                                  style={{ background: activePreset.accentBg }}
-                                />
-                              )}
-                              {activePreset.splitWord && (
-                                <div className="absolute inset-x-0 top-[9%] sm:top-[11%] flex flex-col items-center pointer-events-none select-none px-4">
-                                  <span
-                                    className="font-semibold uppercase text-white/85 tracking-[0.22em] leading-none text-center whitespace-nowrap"
-                                    style={{ fontSize: 'clamp(1.6rem, 6.2vw, 3.8rem)' }}
-                                  >
-                                    {activePreset.splitWord}
-                                  </span>
-                                  {activePreset.splitSubword && (
-                                    <span className="mt-1.5 text-[8px] sm:text-[11px] font-medium uppercase tracking-[0.42em] text-[#F5F3EF]/85 whitespace-nowrap">
-                                      {activePreset.splitSubword}
-                                    </span>
-                                  )}
-                                </div>
-                              )}
-                            </>
-                          )}
-                        </div>
-
-                        {/* Subtle glass reflection streak across each frame */}
-                        <div
-                          className="absolute inset-0 pointer-events-none opacity-25"
-                          style={{
-                            background:
-                              'linear-gradient(125deg, rgba(255,255,255,0.28) 0%, rgba(255,255,255,0) 42%)',
-                          }}
+                      {/* 300% Wide Panoramic Layer shifted identically per panel */}
+                      <div
+                        className="h-full relative will-change-transform"
+                        style={{
+                          width: '300%',
+                          maxWidth: 'none',
+                          transform: `translateX(${offsetX})`,
+                        }}
+                      >
+                        <img
+                          src={displayImage}
+                          alt={`${displayTitle} panel ${panelIdx + 1}`}
+                          draggable={false}
+                          className="w-full h-full object-cover object-center select-none block"
                         />
+
+                        {showOverlay && (
+                          <>
+                            {activePreset.accentBg && (
+                              <div
+                                className="absolute inset-0 pointer-events-none"
+                                style={{ background: activePreset.accentBg }}
+                              />
+                            )}
+                            {activePreset.splitWord && (
+                              <div className="absolute inset-x-0 top-[9%] sm:top-[11%] flex flex-col items-center pointer-events-none select-none px-4">
+                                <span
+                                  className="font-semibold uppercase text-white/85 tracking-[0.22em] leading-none text-center whitespace-nowrap"
+                                  style={{ fontSize: 'clamp(1.6rem, 6.2vw, 3.8rem)' }}
+                                >
+                                  {activePreset.splitWord}
+                                </span>
+                                {activePreset.splitSubword && (
+                                  <span className="mt-1.5 text-[8px] sm:text-[11px] font-medium uppercase tracking-[0.42em] text-[#F5F3EF]/85 whitespace-nowrap">
+                                    {activePreset.splitSubword}
+                                  </span>
+                                )}
+                              </div>
+                            )}
+                          </>
+                        )}
                       </div>
                     </div>
-                  </div>
+                  </BeveledFrameShell>
                 ))}
               </div>
 

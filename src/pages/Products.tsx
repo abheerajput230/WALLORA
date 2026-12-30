@@ -3,32 +3,14 @@ import { useSearchParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import ProductCard from '@/components/ProductCard';
 import RealisticFrame from '@/components/RealisticFrame';
-import { PosterSize, calculateOriginalPrice } from '@/data/products';
-import { getRawProducts, getRawCategories } from '@/data/rawPosters';
-import { getWebsitePrice } from '@/data/websitePriceList';
+import { PosterSize } from '@/data/products';
+import {
+  getRawProducts,
+  getRawCategorySummaries,
+  matchesCategoryName,
+} from '@/data/rawPosters';
+import { getNormalSinglePrice } from '@/data/websitePriceList';
 import { type BorderWidthId, type SheetTypeId } from '@/data/offlineRates';
-
-const matchesCategoryName = (
-  p: { category: string; subcategory?: string },
-  catName: string
-): boolean => {
-  const sel = catName.toLowerCase().trim();
-  const pCat = p.category.toLowerCase().trim();
-  const pSub = (p.subcategory || '').toLowerCase().trim();
-  return (
-    pCat === sel ||
-    pCat.includes(sel) ||
-    sel.includes(pCat) ||
-    pSub === sel ||
-    pSub.includes(sel) ||
-    (sel.includes('god') && (pCat.includes('devo') || pCat.includes('spirit'))) ||
-    (sel.includes('sport') && (pCat.includes('sport') || pCat.includes('football') || pCat.includes('cricket'))) ||
-    (sel.includes('bike') && pCat.includes('bike')) ||
-    (sel.includes('movie') && (pCat.includes('cinema') || pCat.includes('movie'))) ||
-    (sel.includes('gym') && (pCat.includes('gym') || pCat.includes('fit'))) ||
-    (sel.includes('india') && (pCat.includes('india') || pCat.includes('desi')))
-  );
-};
 
 const Products = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -44,9 +26,8 @@ const Products = () => {
   const sheetType: SheetTypeId = 'glass';
   const withMat = false;
 
-  const set3BaseFromPrice = getWebsitePrice('6×8', 'set3', borderWidth); // ₹280
-  const currentUnitPrice = getWebsitePrice('9×13', 'set3', borderWidth); // ₹440 for 9×13 Set of 3
-  const compareUnitPrice = calculateOriginalPrice(globalSize, true, withMat) * 3;
+  const singleFromPrice = getNormalSinglePrice('6×8', borderWidth); // ₹159
+  const currentUnitPrice = getNormalSinglePrice('9×13', borderWidth); // ₹220 for 9×13 Single
 
   // Keep state synced with URL param changes
   useEffect(() => {
@@ -64,22 +45,10 @@ const Products = () => {
     return getRawProducts();
   }, []);
 
-  // Categories strictly derived from src/assets folders
-  const allAvailableCategories = useMemo(() => {
-    return getRawCategories().filter(c => c !== 'All');
-  }, []);
-
-  // Category cards metadata (cover artwork + design count)
+  // Categories & counts strictly derived from src/assets folders
   const categoryCards = useMemo(() => {
-    return allAvailableCategories.map(catName => {
-      const items = allCatalogProducts.filter(p => matchesCategoryName(p, catName));
-      return {
-        name: catName,
-        count: items.length,
-        coverImage: items[0]?.image || '',
-      };
-    });
-  }, [allAvailableCategories, allCatalogProducts]);
+    return getRawCategorySummaries();
+  }, []);
 
   const activeSearchQuery = (localSearch || searchQuery || '').trim();
   const isShowingCategoryCards =
@@ -219,16 +188,11 @@ const Products = () => {
                     </span>
                   </div>
                   <div className="pt-2 border-t border-[#E9E5DF]/70 flex items-baseline justify-between gap-2">
-                    <div className="flex items-baseline gap-1.5">
-                      <span className="text-xs sm:text-sm font-bold text-neutral-900">
-                        3 frames from ₹{set3BaseFromPrice}
-                      </span>
-                      <span className="text-[11px] text-neutral-400 line-through">
-                        ₹{compareUnitPrice}
-                      </span>
-                    </div>
+                    <span className="text-xs sm:text-sm font-bold text-neutral-900">
+                      From ₹{singleFromPrice}
+                    </span>
                     <span className="text-[10px] font-medium text-neutral-500">
-                      9×13 Set ₹{currentUnitPrice} • Clear Glass
+                      9×13 ₹{currentUnitPrice} • Clear Glass
                     </span>
                   </div>
                 </div>

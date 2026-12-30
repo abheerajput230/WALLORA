@@ -1,6 +1,7 @@
 import React, { useState, type ChangeEvent } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, Check, ShoppingBag, Sparkles, Upload } from 'lucide-react';
+import { BeveledFrameShell } from '@/components/RealisticFrame';
 import { useCart } from '@/context/CartContext';
 import { useGiftStudio } from '@/utils/giftStudioStore';
 import type { BorderWidthId, SheetTypeId } from '@/data/offlineRates';
@@ -190,26 +191,22 @@ const GiftDetailPage: React.FC = () => {
           {/* LEFT: Live Personalized Template Frame Preview */}
           <div className="lg:col-span-6 space-y-4">
             <div className="aspect-[4/5] bg-[#F5F3EF] border border-[#E9E5DF] rounded-[2px] p-6 sm:p-10 flex items-center justify-center">
-              <div
-                className={`w-full h-[500px] max-w-[390px] bg-[#171717] shadow-[0_24px_48px_rgba(23,23,23,0.28)] transition-all duration-200 ${
-                  borderWidth === '1' ? 'p-[18px]' : 'p-[12px]'
-                }`}
+              <BeveledFrameShell
+                finish="black"
+                thicknessPx={borderWidth === '1' ? 16 : 11}
+                showGlassReflection={true}
+                className="w-full h-[500px] max-w-[390px] transition-all duration-200"
+                contentClassName="flex flex-col justify-between"
+                contentStyle={{ backgroundColor: activeVariation?.accentHex || '#FFFFFF' }}
               >
-                <div
-                  className="w-full h-full relative overflow-hidden flex flex-col justify-between"
-                  style={{ backgroundColor: activeVariation?.accentHex || '#FFFFFF' }}
-                >
-                  <div className="flex-1 overflow-hidden relative bg-[#EAE4DA]">
-                    <img
-                      src={previewUrl}
-                      alt={template.name}
-                      className="w-full h-full object-fill"
-                    />
-                  </div>
-
-
+                <div className="flex-1 w-full h-full overflow-hidden relative bg-[#EAE4DA]">
+                  <img
+                    src={previewUrl}
+                    alt={template.name}
+                    className="w-full h-full object-fill"
+                  />
                 </div>
-              </div>
+              </BeveledFrameShell>
             </div>
 
             {allThumbnails.length > 1 && (

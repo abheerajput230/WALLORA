@@ -84,8 +84,8 @@ export const DEFAULT_FRAME_SIZE_RATES: FrameSizeRateEntry[] = [
     posterAddon: 30,
     borders: {
       '0.75': {
-        onlineGlass: 229,
-        onlineAcrylic: 229,
+        onlineGlass: 220,
+        onlineAcrylic: 220,
         offlineGlass: 0,
         offlineAcrylic: 0,
         bulkQty: 10,
@@ -93,8 +93,8 @@ export const DEFAULT_FRAME_SIZE_RATES: FrameSizeRateEntry[] = [
         bulkOfflineAcrylic: 0,
       },
       '1': {
-        onlineGlass: 249,
-        onlineAcrylic: 249,
+        onlineGlass: 240,
+        onlineAcrylic: 240,
         offlineGlass: 0,
         offlineAcrylic: 0,
         bulkQty: 10,
@@ -115,8 +115,8 @@ export const DEFAULT_FRAME_SIZE_RATES: FrameSizeRateEntry[] = [
     posterAddon: 20,
     borders: {
       '0.75': {
-        onlineGlass: 299,
-        onlineAcrylic: 269,
+        onlineGlass: 199,
+        onlineAcrylic: 199,
         offlineGlass: 0,
         offlineAcrylic: 0,
         bulkQty: 10,
@@ -124,8 +124,8 @@ export const DEFAULT_FRAME_SIZE_RATES: FrameSizeRateEntry[] = [
         bulkOfflineAcrylic: 0,
       },
       '1': {
-        onlineGlass: 339,
-        onlineAcrylic: 299,
+        onlineGlass: 219,
+        onlineAcrylic: 219,
         offlineGlass: 0,
         offlineAcrylic: 0,
         bulkQty: 10,
@@ -146,8 +146,8 @@ export const DEFAULT_FRAME_SIZE_RATES: FrameSizeRateEntry[] = [
     posterAddon: 20,
     borders: {
       '0.75': {
-        onlineGlass: 299,
-        onlineAcrylic: 269,
+        onlineGlass: 170,
+        onlineAcrylic: 170,
         offlineGlass: 0,
         offlineAcrylic: 0,
         bulkQty: 10,
@@ -155,8 +155,8 @@ export const DEFAULT_FRAME_SIZE_RATES: FrameSizeRateEntry[] = [
         bulkOfflineAcrylic: 0,
       },
       '1': {
-        onlineGlass: 339,
-        onlineAcrylic: 309,
+        onlineGlass: 190,
+        onlineAcrylic: 190,
         offlineGlass: 0,
         offlineAcrylic: 0,
         bulkQty: 10,
@@ -177,8 +177,8 @@ export const DEFAULT_FRAME_SIZE_RATES: FrameSizeRateEntry[] = [
     posterAddon: 20,
     borders: {
       '0.75': {
-        onlineGlass: 269,
-        onlineAcrylic: 249,
+        onlineGlass: 159,
+        onlineAcrylic: 159,
         offlineGlass: 0,
         offlineAcrylic: 0,
         bulkQty: 10,
@@ -186,8 +186,8 @@ export const DEFAULT_FRAME_SIZE_RATES: FrameSizeRateEntry[] = [
         bulkOfflineAcrylic: 0,
       },
       '1': {
-        onlineGlass: 309,
-        onlineAcrylic: 289,
+        onlineGlass: 179,
+        onlineAcrylic: 179,
         offlineGlass: 0,
         offlineAcrylic: 0,
         bulkQty: 10,
@@ -241,7 +241,7 @@ export const DEFAULT_EXTRA_OFFLINE_RATES: OfflineExtraRateRow[] = [
   },
 ];
 
-const STORAGE_SIZE_RATES_KEY = 'wallora_admin_size_rates_v10';
+const STORAGE_SIZE_RATES_KEY = 'wallora_admin_size_rates_v11';
 const STORAGE_EXTRA_RATES_KEY = 'wallora_admin_extra_rates_v5';
 const RATES_UPDATED_EVENT = 'wallora-rates-updated';
 

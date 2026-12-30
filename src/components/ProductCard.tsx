@@ -9,7 +9,7 @@ import {
   calculateOriginalPrice,
 } from '@/data/products';
 import {
-  getWebsitePrice,
+  getNormalSinglePrice,
   normalizeStandardSizeKey,
 } from '@/data/websitePriceList';
 import {
@@ -75,8 +75,8 @@ const ProductCard = ({
   };
 
   const standardSizeKey = normalizeStandardSizeKey(size);
-  const framedUnitPrice = getWebsitePrice(standardSizeKey, 'set3', borderWidth);
-  const framedOriginalPrice = calculateOriginalPrice(size, true, false) * 2;
+  const framedUnitPrice = getNormalSinglePrice(standardSizeKey, borderWidth);
+  const framedOriginalPrice = calculateOriginalPrice(size, true, false);
   const sizeScale = CARD_SIZE_SCALE[size] || CARD_SIZE_SCALE['A4'];
   const detailParams = new URLSearchParams();
   if (size !== '9 × 13') detailParams.set('size', size);
@@ -91,12 +91,12 @@ const ProductCard = ({
     if (framed) {
       addItem(
         product,
-        `${standardSizeKey}" • Set of 3`,
+        `${standardSizeKey}"`,
         true,
         getFrameName(localFrameColor),
         1,
         framedUnitPrice,
-        `Set of 3 • ${borderWidth}" Border • Clear Glass • With 300 GSM Poster`
+        `Single Frame • ${borderWidth}" Border • Clear Glass • With 300 GSM Poster`
       );
     } else {
       addItem(product, size, false, undefined, 1);
@@ -118,7 +118,7 @@ const ProductCard = ({
       1,
       false,
       framed ? framedUnitPrice : undefined,
-      framed ? `Set of 3 • ${borderWidth}" Border • Clear Glass • 300 GSM Poster` : undefined
+      framed ? `Single Frame • ${borderWidth}" Border • Clear Glass • 300 GSM Poster` : undefined
     );
     window.open(url, '_blank', 'noopener,noreferrer');
   };
@@ -268,7 +268,7 @@ const ProductCard = ({
       <div className="p-3 sm:p-3.5 flex items-center justify-between gap-2 bg-white">
         <Link to={detailUrl} className="min-w-0 flex-1">
           <p className="text-[10px] font-bold text-neutral-900 uppercase tracking-wider truncate">
-            Set of 3 • {standardSizeKey}&quot; • {borderWidth}&quot; Glass
+            {standardSizeKey}&quot; • {borderWidth}&quot; Glass
           </p>
           <div className="flex items-baseline gap-1.5 mt-0.5">
             <span className="text-base font-bold text-neutral-900">
@@ -278,18 +278,18 @@ const ProductCard = ({
               ₹{framedOriginalPrice}
             </span>
           </div>
-          <p className="text-[10px] text-neutral-500 mt-0.5">3 frames from ₹280</p>
+          <p className="text-[10px] text-neutral-500 mt-0.5">From ₹159 • Sets from ₹280</p>
         </Link>
 
         <div className="flex items-center gap-1.5 shrink-0">
           <button
             type="button"
             onClick={handleQuickAdd}
-            title="Add Set of 3 to Cart"
+            title="Add Frame to Cart"
             className="px-2.5 py-1.5 bg-neutral-900 hover:bg-neutral-800 text-white rounded-lg text-xs font-semibold flex items-center gap-1 transition-colors"
           >
             {addedToast ? <Check size={13} className="text-emerald-400" /> : <ShoppingCart size={13} />}
-            <span>{addedToast ? 'Added' : 'Set of 3'}</span>
+            <span>{addedToast ? 'Added' : 'Add'}</span>
           </button>
           <Link
             to={detailUrl}

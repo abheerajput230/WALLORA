@@ -1,5 +1,6 @@
 import React, { useMemo, useRef, useState, type ChangeEvent } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { BeveledFrameShell } from '@/components/RealisticFrame';
 import {
   Upload,
   Undo2,
@@ -790,63 +791,57 @@ const MakeYourWallPage: React.FC = () => {
                       rules.frameColors[0];
 
                     return (
-                      <div
+                      <BeveledFrameShell
                         key={frame.id}
+                        finish={colorObj?.name || colorObj?.id || 'black'}
+                        thicknessPx={frame.sizeLabel === '13×19' ? 10 : 7}
+                        showGlassReflection={true}
+                        showWallShadow={false}
                         onPointerDown={(e) => handlePointerDown(e, frame)}
                         onClick={(e) => e.stopPropagation()}
                         style={{
+                          position: 'absolute',
                           left: `${frame.xPct}%`,
                           top: `${frame.yPct}%`,
                           width: `${widthPct}%`,
                           aspectRatio: String(frame.aspectRatio),
                           transform: `translate(-50%, -50%) rotate(${frame.rotationDeg}deg)`,
                           zIndex: isSelected ? frame.zIndex + 20 : frame.zIndex,
-                          backgroundColor: colorObj?.hex || '#171717',
-                          border: `1px solid ${colorObj?.innerHex || '#0A0A0A'}`,
                           boxShadow: isSelected
                             ? '0 20px 38px -8px rgba(37,99,235,0.32), 0 0 0 3px #2563EB'
                             : '0 16px 32px -10px rgba(23,23,23,0.42), 0 4px 10px rgba(23,23,23,0.2)',
                         }}
-                        className={`absolute cursor-grab active:cursor-grabbing p-[5px] sm:p-[7px] transition-all ${isSelected ? 'ring-4 ring-blue-500/25' : 'hover:ring-2 hover:ring-[#171717]/30'
+                        className={`cursor-grab active:cursor-grabbing transition-all ${isSelected ? 'ring-4 ring-blue-500/25' : 'hover:ring-2 hover:ring-[#171717]/30'
                           }`}
+                        contentClassName="bg-[#ECE7DF] flex items-center justify-center"
+                        overlayExtras={
+                          isSelected ? (
+                            <>
+                              {/* Studio Selection Tag + 4 Corner Handles */}
+                              <span className="absolute -top-6 left-1/2 -translate-x-1/2 px-2 py-0.5 bg-blue-600 text-white text-[9px] font-bold uppercase tracking-wider rounded-[2px] shadow-md whitespace-nowrap pointer-events-none z-20">
+                                Selected • Frame #{frameNumber}
+                              </span>
+                              <span className="absolute -top-1.5 -left-1.5 w-2.5 h-2.5 bg-white border-2 border-blue-600 rounded-[1px] pointer-events-none z-20" />
+                              <span className="absolute -top-1.5 -right-1.5 w-2.5 h-2.5 bg-white border-2 border-blue-600 rounded-[1px] pointer-events-none z-20" />
+                              <span className="absolute -bottom-1.5 -left-1.5 w-2.5 h-2.5 bg-white border-2 border-blue-600 rounded-[1px] pointer-events-none z-20" />
+                              <span className="absolute -bottom-1.5 -right-1.5 w-2.5 h-2.5 bg-white border-2 border-blue-600 rounded-[1px] pointer-events-none z-20" />
+                            </>
+                          ) : undefined
+                        }
                       >
-                        {isSelected && (
-                          <>
-                            {/* Studio Selection Tag + 4 Corner Handles */}
-                            <span className="absolute -top-6 left-1/2 -translate-x-1/2 px-2 py-0.5 bg-blue-600 text-white text-[9px] font-bold uppercase tracking-wider rounded-[2px] shadow-md whitespace-nowrap pointer-events-none">
-                              Selected • Frame #{frameNumber}
-                            </span>
-                            <span className="absolute -top-1.5 -left-1.5 w-2.5 h-2.5 bg-white border-2 border-blue-600 rounded-[1px] pointer-events-none" />
-                            <span className="absolute -top-1.5 -right-1.5 w-2.5 h-2.5 bg-white border-2 border-blue-600 rounded-[1px] pointer-events-none" />
-                            <span className="absolute -bottom-1.5 -left-1.5 w-2.5 h-2.5 bg-white border-2 border-blue-600 rounded-[1px] pointer-events-none" />
-                            <span className="absolute -bottom-1.5 -right-1.5 w-2.5 h-2.5 bg-white border-2 border-blue-600 rounded-[1px] pointer-events-none" />
-                          </>
-                        )}
-                        <div className="w-full h-full bg-[#ECE7DF] overflow-hidden relative flex items-center justify-center">
-                          {frame.withPoster && frame.artworkImage ? (
-                            <img
-                              src={frame.artworkImage}
-                              alt={frame.artworkTitle}
-                              draggable={false}
-                              className="w-full h-full object-cover pointer-events-none"
-                            />
-                          ) : (
-                            <span className="text-[9px] uppercase tracking-wider text-[#777777] text-center px-1">
-                              {frame.sizeLabel}
-                            </span>
-                          )}
-
-                          {/* Subtle glass/acrylic sheen */}
-                          <div
-                            className="absolute inset-0 pointer-events-none"
-                            style={{
-                              opacity: frame.sheet === 'acrylic' ? 0.14 : 0.28,
-                              background:
-                                'linear-gradient(125deg, rgba(255,255,255,0.45) 0%, rgba(255,255,255,0) 45%)',
-                            }}
+                        {frame.withPoster && frame.artworkImage ? (
+                          <img
+                            src={frame.artworkImage}
+                            alt={frame.artworkTitle}
+                            draggable={false}
+                            className="w-full h-full object-cover pointer-events-none"
                           />
-                        </div>
-                      </div>
+                        ) : (
+                          <span className="text-[9px] uppercase tracking-wider text-[#777777] text-center px-1">
+                            {frame.sizeLabel}
+                          </span>
+                        )}
+                      </BeveledFrameShell>
                     );
                   })}
               </div>
@@ -1452,23 +1447,27 @@ const MakeYourWallPage: React.FC = () => {
                       const wPct = getRelativeCanvasWidthPct(slot.productSizeKey) * (slot.scaleMultiplier || 1);
                       const ar = parseFrameAspectRatio(slot.productSizeKey);
                       return (
-                        <div
+                        <BeveledFrameShell
                           key={idx}
+                          finish="black"
+                          thicknessPx={3}
+                          showGlassReflection={false}
+                          showWallShadow={false}
                           style={{
+                            position: 'absolute',
                             left: `${slot.xPct}%`,
                             top: `${slot.yPct}%`,
                             width: `${wPct}%`,
                             aspectRatio: String(ar),
                             transform: `translate(-50%, -50%) rotate(${slot.rotationDeg || 0}deg)`,
                           }}
-                          className="absolute bg-[#171717] p-[2px] shadow-xs transition-transform group-hover:scale-[1.02]"
+                          className="shadow-xs transition-transform group-hover:scale-[1.02]"
+                          contentClassName="bg-[#EFECE6] flex items-center justify-center"
                         >
-                          <div className="w-full h-full bg-[#EFECE6] flex items-center justify-center">
-                            <span className="text-[7px] font-semibold text-[#777777]">
-                              {slot.productSizeKey}
-                            </span>
-                          </div>
-                        </div>
+                          <span className="text-[7px] font-semibold text-[#777777]">
+                            {slot.productSizeKey}
+                          </span>
+                        </BeveledFrameShell>
                       );
                     })}
                   </div>

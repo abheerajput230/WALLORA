@@ -6,8 +6,6 @@ import { Link } from 'react-router-dom';
 import {
   generateCartWhatsAppUrl,
   calculateCartDeliveryFee,
-  HARYANA_SHIPPING_COST,
-  OUTSIDE_HARYANA_SHIPPING_COST,
 } from '@/data/products';
 import { markCouponRedeemed, recordCompletedOrder } from '@/utils/wallStoriesStore';
 
@@ -324,24 +322,25 @@ const Checkout = () => {
                     onChange={e => setForm({ ...form, state: e.target.value })}
                     className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 bg-[#F5F3EF] text-neutral-900 font-medium focus:outline-none focus:ring-1 focus:ring-neutral-900"
                   >
-                    <option value="Haryana">Haryana — ₹{HARYANA_SHIPPING_COST} Base Delivery</option>
+                    <option value="Haryana">Haryana (Lower State Courier Tier)</option>
                     <option value="Delhi NCR / Rajasthan / Punjab / UP">
-                      Delhi, Rajasthan, Punjab, UP &amp; Nearby States — ₹{OUTSIDE_HARYANA_SHIPPING_COST} Base Delivery
+                      Delhi, Rajasthan, Punjab, UP &amp; Nearby States
                     </option>
                     <option value="Other Indian State">
-                      Rest of India (All Other States) — ₹{OUTSIDE_HARYANA_SHIPPING_COST} Base Delivery
+                      Rest of India (Other States)
                     </option>
                   </select>
                   <p className="text-[11px] mt-1 font-medium text-neutral-600">
                     {deliveryCalc.hasWeightBasedCharge ? (
                       <span>
-                        Weight-based parcel charge applied ({deliveryCalc.weightKg} kg incl. large 13×19 frames):{' '}
+                        {deliveryCalc.tierLabel} ({deliveryCalc.weightKg} kg):{' '}
                         <strong className="text-neutral-900">₹{effectiveShippingFee}</strong> (Base ₹{deliveryCalc.baseRate} + ₹{deliveryCalc.weightSurcharge} weight)
                       </span>
-                    ) : isHaryana ? (
-                      <span>Haryana temporary parcel rate: ₹{HARYANA_SHIPPING_COST} (until courier rate is confirmed)</span>
                     ) : (
-                      <span>Other states temporary parcel rate: ₹{OUTSIDE_HARYANA_SHIPPING_COST} (until courier rate is confirmed)</span>
+                      <span>
+                        {deliveryCalc.tierLabel} —{' '}
+                        <strong className="text-neutral-900">₹{effectiveShippingFee}</strong> ({isHaryana ? 'Haryana' : 'Outside Haryana'})
+                      </span>
                     )}
                   </p>
                 </div>

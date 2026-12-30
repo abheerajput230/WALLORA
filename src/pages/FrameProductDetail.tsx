@@ -4,6 +4,7 @@ import { Minus, Plus, Heart, Check, ChevronDown, Truck } from 'lucide-react';
 import { FRAME_CATALOG } from '@/data/frameCatalog';
 import FrameProductCard from '@/components/FrameProductCard';
 import FrameAssetMockup from '@/components/FrameAssetMockup';
+import { BeveledFrameShell } from '@/components/RealisticFrame';
 import {
   WALLORA_FRAME_DESIGNS,
   getFrameDesignById,
@@ -164,25 +165,25 @@ const FrameProductDetail = () => {
                     className="w-4/5 h-4/5 !shadow-none"
                   />
                 ) : (
-                  <div
-                    className="w-4/5 h-4/5 p-3 shadow-[0_18px_36px_rgba(23,23,23,0.14)]"
-                    style={{ backgroundColor: activeFinishHex }}
+                  <BeveledFrameShell
+                    finish={selectedColor}
+                    thicknessPx={12}
+                    showGlassReflection={true}
+                    className="w-4/5 h-4/5"
+                    contentStyle={{
+                      backgroundColor: selectedDesign.hasWhitePati ? '#FFFFFF' : '#171717',
+                      padding:
+                        selectedDesign.id === 'white-pati-museum'
+                          ? '22px'
+                          : selectedDesign.hasWhitePati
+                          ? '14px'
+                          : '0px',
+                    }}
                   >
-                    <div
-                      className="w-full h-full overflow-hidden"
-                      style={{
-                        backgroundColor: selectedDesign.hasWhitePati ? '#FFFFFF' : '#171717',
-                        padding:
-                          selectedDesign.id === 'white-pati-museum'
-                            ? '22px'
-                            : selectedDesign.hasWhitePati
-                            ? '14px'
-                            : '0px',
-                      }}
-                    >
+                    <div className="w-full h-full overflow-hidden">
                       <img src={item.image} alt={item.title} className="w-full h-full object-cover" />
                     </div>
-                  </div>
+                  </BeveledFrameShell>
                 )
               )}
 

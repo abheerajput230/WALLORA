@@ -35,7 +35,7 @@
 1. **Hero Section (`Hero.tsx`)**:
    - Headline: *"Your Walls. Your Story."* with *"Turn Your Walls Into Art"* eyebrow.
    - CTAs: **Explore Gift Frames** (`/gifts`) and **All A4 Frames** (`/products`).
-   - Quick spec highlight: `3 frames from ₹280 • Personalised Single from ₹249` • `300 GSM Archival Poster & Clear Glass Included • Sets of 3 to 6`.
+   - Quick spec highlight: `Single from ₹159 • Sets from ₹280 • Personalised from ₹249` • `300 GSM Archival Poster & Clear Glass Included • Gallery Wall Sets from ₹1,449`.
    - Interactive right showcase displaying 1 framed template from each of 6 gift occasions (`Birthday`, `Anniversary`, `Couple`, `Papa & Father`, `Family`, `Baby`) with quick view links.
    - On mobile viewports (`< lg`), copy/CTAs render cleanly above/in-order for readability.
 2. **Explore WALLORA** (4 Editorial Cards):
@@ -54,7 +54,7 @@
 
 ### A. Category Drill-Down (`/products` — `src/pages/Products.tsx`)
 - Opening `/products` displays visual **Category Cards** derived from licensed folders in `src/assets/` (`Gods`, `raw_posters/`, plus `Typography Art`, `Aesthetic Prints`, `Minimalist Collection`).
-- Each Category Card previews a realistic black frame (`9 × 13"`), total frame count, and Set pricing (**"3 frames from ₹280"**, `9×13 Set ₹440 • Clear Glass`).
+- Each Category Card previews a realistic black frame (`9 × 13"`), total frame count, and pricing (**From ₹159**, `9×13 ₹220 • Clear Glass`).
 - Clicking any Category Card displays **only** the framed designs in that category, with a **All Categories** back bar at the top.
 - **Categories Supported:** `Gods & Devotional`, `Typography Art`, `Aesthetic Prints`, `Minimalist Collection`, `Bikes & Superbikes`, `Movies & Cinema`, `Sports & Legends`, `Gym & Motivational`, `Gaming & Cyberpunk`, `Music & Pop Culture`, `India Graphic`, `Quotes & Typography`, `Vintage & Retro`, `Aesthetic & Minimalist`. *(Unlicensed third-party Marvel, DC, anime, and branded car posters are excluded from the storefront catalog.)*
 - **Automatic Asset Filename Sanitizer (`vite.config.ts`)**: `walloraAssetSanitizerPlugin` automatically strips `#`, `?`, `%` from filenames inside `src/assets/` during server start, file drops, and production builds so social/Pinterest downloads never cause Vite import errors.
@@ -68,11 +68,12 @@
   - `13 × 19" Frame` — Poster: `A3 • 12 × 18 in (300 GSM)`
 - **Live Size-Proportional Frame Preview**: Changing size dynamically scales the framed artwork stage across all 5 proportions.
 - **Framing & Set Options**:
-  - Normal frames are sold strictly in **Sets of 3, 4, 5, or 6 Frames** (`Set of 3` from **₹280** for `6×8"`, **300 GSM poster + Clear Glass included** in every frame).
+  - **Single Frame (`1 pc`):** Starts at **₹159** (`6×8"`), **₹220** (`9×13"`), **₹749** (`13×19"`) with **300 GSM poster + Clear Glass included**.
+  - **Same-Size Sets (`3 to 6 Frames`):** Start from **₹280** (`6×8" Set of 3`, `0.75″` Clear Glass).
   - **Finishes**: `Matte Black`, `Studio White`.
-  - **Border Moulding Width**: `0.75 inch Border` (`Set of 3–6` base prices) or `1 inch Border` (`+₹20/frame` for `6×8` to `9×13`, `+₹250/frame` for `13×19`).
+  - **Border Moulding Width**: `0.75 inch Border` or `1 inch Border`.
   - **Front Sheet**: **Clear Glass Only** (Acrylic option removed across storefront).
-- **Order Actions**: Instant WhatsApp Enquiry, Add to Cart, Buy Now Online (guarded by ₹249 minimum order rule).
+- **Order Actions**: Instant WhatsApp Enquiry, Add to Cart, Buy Now Online (guarded by ₹159 minimum order rule).
 
 ---
 
@@ -138,17 +139,20 @@ A full interactive Wall Design Studio + Live Pricing + Export + Enquiry builder:
 ## 9. Official Storefront Pricing, Cart & Delivery Rules
 
 ### A. Active Online Frame Rates (`Clear Glass + 300 GSM Poster Included`)
-- **Normal Frame Sets (Sets of 3 to 6):** Start from **3 frames at ₹280** (`6×8" Set of 3`, `0.75″` Clear Glass). Full `0.75″` & `1″` Set tables live in `src/data/websitePriceList.ts`.
-- **Personalised Single Frames (`Gift Studio`):** `6×8"` (₹249 / ₹269), `7×9"` (₹279 / ₹299), `9×11"` (₹319 / ₹339), `9×13"` (₹349 / ₹389), `13×19"` (₹899 / ₹1,149) for `0.75″` / `1″` Clear Glass.
+- **Normal Single Frames (Product Page):** Start from **₹159** (`6×8"`, `0.75″` Clear Glass). Full `0.75″` & `1″` table in `src/data/websitePriceList.ts`.
+- **Same-Size Sets (`3 to 6 Frames`, Make Your Wall):** Start from **₹280** (`6×8" Set of 3`, `0.75″` Clear Glass).
+- **Personalised Single Frames (`Gift Studio`):** Start from **₹249** (`6×8"`, `0.75″` Clear Glass).
+- **Gallery Wall Sets (12 layouts):** `₹1,449` (Square Cluster) to `₹2,999` (Wide Statement).
 
-### B. Order Restrictions (`MINIMUM_ORDER_AMOUNT = ₹249`)
-- **Single Unframed / Normal Single Frames Disabled:** Normal frames are sold only in sets of 3 to 6, and individual unframed rolled posters are blocked from standalone checkout.
-- **Minimum Order Value — ₹249:** Enforced across `ProductDetail.tsx`, `CartContext.tsx`, `CartSidebar.tsx`, and `Checkout.tsx` (matching the lowest Personalised Single price of ₹249).
+### B. Order Restrictions (`MINIMUM_ORDER_AMOUNT = ₹159`)
+- **Standalone Unframed Rolled Posters Blocked:** Single ₹20/₹30 unframed rolled posters are blocked from standalone checkout.
+- **Minimum Order Value — ₹159:** Enforced across `ProductDetail.tsx`, `CartContext.tsx`, `CartSidebar.tsx`, and `Checkout.tsx` (matching the lowest Single Clear Glass price of ₹159).
 
 ### C. Delivery & Shipping Policy (`Checkout.tsx` & `products.ts`)
 - **Temporary Delivery Rates (Until Courier Rate Is Confirmed):**
-  - **Haryana:** **₹150**
-  - **Other States:** **₹250**
+  - **Single, up to 9×13":** **₹80** (Haryana) / **₹120** (Other States)
+  - **Single 13×19":** **₹200** (Haryana) / **₹280** (Other States)
+  - **Sets:** **₹150** (Haryana) / **₹250** (Other States)
   - **Large `13×19"` Sets:** Billed by estimated parcel weight above 2 kg (`estimateCartWeightKg` / `calculateCartDeliveryFee` in `src/data/products.ts`).
 - Shipping fee updates dynamically in the Checkout Order Summary, recorded order total, and WhatsApp order breakdown.
 
@@ -167,7 +171,7 @@ A full interactive Wall Design Studio + Live Pricing + Export + Enquiry builder:
 ## 11. Policies, Support & Info Pages
 | Page | Route | Key Details (`PolicyPage.tsx`, `About.tsx`, `Contact.tsx`) |
 |---|---|---|
-| **Shipping & Delivery** | `/policy/shipping` | Dispatch within 2–3 business days (standard) / 3–5 business days (custom & gallery sets). Temporary courier rates: **₹150 in Haryana**, **₹250 in other states**, and weight-based billing for large `13×19"` sets. Corner guards, moisture film & honeycomb packaging. |
+| **Shipping & Delivery** | `/policy/shipping` | Dispatch within 2–3 business days (standard) / 3–5 business days (custom & gallery sets). Temporary courier rates: Single ≤9×13" **₹80 / ₹120**, Single 13×19" **₹200 / ₹280**, Sets **₹150 / ₹250** (Haryana / Other States), plus weight-based billing for large `13×19"` sets. |
 | **Return & Refund Policy** | `/policy/returns` | **48-hour Damage/Mismatch Guarantee:** Report transit damage or wrong size/finish within 48h with unboxing photos via `care@wallora.in` or WhatsApp `+91 82782 24150` for free replacement or full refund. **Standard Returns:** Unused standard frames in original packaging returnable within **7 days** (return courier fee applies unless defective). **Non-Returnable:** Custom-sized & personalized/uploaded photo frames are non-returnable except for transit damage or manufacturing defects. |
 | **Privacy Policy** | `/policy/privacy` | Collects only order/contact details; customer photographs uploaded for personalised frames or custom prints are **saved securely to fulfil your orders** and are never shared or sold to third parties. |
 | **Terms & Conditions** | `/policy/terms` | Subtle wood grain variations, authoritative dimensions, INR pricing subject to stock/milling confirmation, WALLORA IP. |
@@ -213,23 +217,30 @@ Hidden from public navigation and accessible only via direct private routes:
 ## 14. Complete Official Website Price List Reference (`src/data/websitePriceList.ts`)
 *All prices include 300 GSM archival poster & Clear Glass front:*
 
-### Normal Frame Sets (`0.75″` Glass)
-| Frame Size | Poster Size | Set of 3 | Set of 4 | Set of 5 | Set of 6 |
-|---|---|---|---|---|---|
-| **6×8″** | 5×7 in | **₹280** | **₹340** | **₹400** | **₹440** |
-| **7×9″** | 6×8 in | **₹289** | **₹340** | **₹400** | **₹450** |
-| **9×11″** | 8×10 in | **₹400** | **₹490** | **₹550** | **₹640** |
-| **9×13″** | A4 (8×12 in) | **₹440** | **₹500** | **₹600** | **₹720** |
-| **13×19″** | A3 (12×18 in) | **₹2,049** | **₹2,699** | **₹3,249** | **₹3,849** |
+### Normal & Personalised Single Frames
+| Size | Normal 0.75″ | Normal 1″ | Personalised 0.75″ | Personalised 1″ |
+|---|---|---|---|---|
+| **6×8″** | **₹159** | **₹179** | **₹249** | **₹269** |
+| **7×9″** | **₹170** | **₹190** | **₹279** | **₹299** |
+| **9×11″** | **₹199** | **₹219** | **₹319** | **₹339** |
+| **9×13″** | **₹220** | **₹240** | **₹349** | **₹389** |
+| **13×19″** | **₹749** | **₹799** | **₹899** | **₹1,149** |
 
-- **1″ Glass Upgrade:** `+₹20` per frame (`6×8″` to `9×13″`), `+₹250` per frame (`13×19″`).
+### Same-Size Frame Sets (`0.75″` Glass — Make Your Wall)
+| Frame Size | Set of 3 | Set of 4 | Set of 5 | Set of 6 |
+|---|---|---|---|---|
+| **6×8″** | **₹280** | **₹340** | **₹400** | **₹440** |
+| **7×9″** | **₹289** | **₹340** | **₹400** | **₹450** |
+| **9×11″** | **₹400** | **₹490** | **₹550** | **₹640** |
+| **9×13″** | **₹440** | **₹500** | **₹600** | **₹720** |
+| **13×19″** | **₹2,049** | **₹2,699** | **₹3,249** | **₹3,849** |
 
-### Personalised Single Frames (`Gift Studio`)
-| Frame Size | `0.75″` Clear Glass | `1″` Clear Glass |
-|---|---|---|
-| **6×8″** | **₹249** | **₹269** |
-| **7×9″** | **₹279** | **₹299** |
-| **9×11″** | **₹319** | **₹339** |
-| **9×13″** | **₹349** | **₹389** |
-| **13×19″** | **₹899** | **₹1,149** |
+### Same-Size Frame Sets (`1″` Glass)
+| Frame Size | Set of 3 | Set of 4 | Set of 5 | Set of 6 |
+|---|---|---|---|---|
+| **6×8″** | **₹340** | **₹420** | **₹500** | **₹560** |
+| **7×9″** | **₹349** | **₹420** | **₹500** | **₹570** |
+| **9×11″** | **₹460** | **₹570** | **₹650** | **₹760** |
+| **9×13″** | **₹500** | **₹580** | **₹700** | **₹840** |
+| **13×19″** | **₹2,799** | **₹3,699** | **₹4,499** | **₹5,349** |
 

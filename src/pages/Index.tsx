@@ -1,35 +1,89 @@
 import { Link } from 'react-router-dom';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import Hero from '@/components/Hero';
-import FrameProductCard from '@/components/FrameProductCard';
-import { FRAME_CATALOG } from '@/data/frameCatalog';
+import HomeSizeFramesSection from '@/components/HomeSizeFramesSection';
 import { WALL_GALLERY_PHOTOS } from '@/data/wallGalleryPhotos';
 import { INSTAGRAM_URL } from '@/components/WalloraLogo';
 
-const EXPLORE_CARDS = [
+interface EditorialCardItem {
+  title: string;
+  subtitle: string;
+  ctaLabel: string;
+  to: string;
+  image: string;
+  alt: string;
+}
+
+const WALL_COMBO_CARDS: EditorialCardItem[] = [
   {
-    title: 'Single Frames',
-    subtitle: 'Explore 9×13" A4 Frames',
-    to: '/products',
-    image: WALL_GALLERY_PHOTOS.gooseWarmSideboard,
+    title: 'Make Your Wall',
+    subtitle: 'Arrange multiple frames visually and preview live wall pricing.',
+    ctaLabel: 'Make Your Wall',
+    to: '/make-your-wall',
+    image: WALL_GALLERY_PHOTOS.balancedFiveLiving,
+    alt: 'Custom interactive living room wall arrangement',
   },
   {
-    title: 'Wall Combos',
-    subtitle: 'Explore frame sets',
+    title: 'Gallery Walls',
+    subtitle: 'Ready-made multi-frame sets curated for living rooms and bedrooms.',
+    ctaLabel: 'Explore Gallery Walls',
     to: '/gallery-walls',
     image: WALL_GALLERY_PHOTOS.templateSofaGrid,
+    alt: 'Symmetrical framed gallery wall above sofa',
   },
   {
-    title: 'Gift Studio',
-    subtitle: 'Gifts for every occasion',
-    to: '/gifts',
-    image: WALL_GALLERY_PHOTOS.modernGridFamily,
+    title: 'Multi-Frame Sets',
+    subtitle: 'Matching sets crafted in 3, 4, 5, and 6 frame combinations.',
+    ctaLabel: 'Shop Multi-Frame Sets',
+    to: '/shop/multi-frame-sets',
+    image: WALL_GALLERY_PHOTOS.classicTrioMusic,
+    alt: 'Coordinated three-piece multi-frame wall set',
   },
+];
+
+const CUSTOM_CARDS: EditorialCardItem[] = [
   {
-    title: 'Custom Frames',
-    subtitle: 'Your photo, your frame',
+    title: 'Custom Size',
+    subtitle: 'Choose your frame dimensions, border width, and Clear Glass profile.',
+    ctaLabel: 'Explore Custom Sizes',
     to: '/custom-frames',
     image: WALL_GALLERY_PHOTOS.minimalArchConsole,
+    alt: 'Minimal interior console framed to custom proportions',
+  },
+  {
+    title: 'Upload Your Photo',
+    subtitle: 'Upload any portrait or memory and frame it on 300 GSM archival stock.',
+    ctaLabel: 'Upload Your Photo',
+    to: '/custom-frame',
+    image: WALL_GALLERY_PHOTOS.gooseWarmSideboard,
+    alt: 'Custom framed print displayed over a warm sideboard',
+  },
+];
+
+const ABOUT_CARDS: EditorialCardItem[] = [
+  {
+    title: 'Our Story',
+    subtitle: 'Thoughtful framing built around lasting finishes and honest pricing.',
+    ctaLabel: 'Our Story',
+    to: '/about',
+    image: WALL_GALLERY_PHOTOS.italianMuseumWall,
+    alt: 'WALLORA signature gallery wall craftsmanship',
+  },
+  {
+    title: 'Wall Stories',
+    subtitle: 'See customer walls in real homes and earn rewards when you share yours.',
+    ctaLabel: 'Explore Wall Stories',
+    to: '/wall-stories',
+    image: WALL_GALLERY_PHOTOS.vinylDarkSideboard,
+    alt: 'Customer framed vinyl and art wall setup',
+  },
+  {
+    title: 'Contact',
+    subtitle: 'Questions on sizing, bulk walls, or custom orders? Reach out directly.',
+    ctaLabel: 'Contact Us',
+    to: '/contact',
+    image: WALL_GALLERY_PHOTOS.monochromeChair,
+    alt: 'Minimal armchair corner with framed wall print',
   },
 ];
 
@@ -49,75 +103,130 @@ const WHY_WALLORA = [
 ];
 
 const INSTAGRAM_SHOTS = [
-  { src: WALL_GALLERY_PHOTOS.balancedFiveLiving, alt: 'Living room gallery frames' },
-  { src: WALL_GALLERY_PHOTOS.classicTrioMusic, alt: 'Classic black frame trio' },
+  { src: WALL_GALLERY_PHOTOS.moodyCinemaCorner, alt: 'Moody interior gallery wall frames' },
+  { src: WALL_GALLERY_PHOTOS.diamondCenterSofa, alt: 'Symmetrical framed wall layout' },
   { src: WALL_GALLERY_PHOTOS.squareClusterSage, alt: 'Bedroom wall collage' },
   { src: WALL_GALLERY_PHOTOS.deskHeroFive, alt: 'Study desk frames' },
   { src: WALL_GALLERY_PHOTOS.musicTravelLiving, alt: 'Modern interior wall art' },
 ];
 
-const Index = () => {
-  const bestSellers = FRAME_CATALOG.filter((item) => item.isBestSeller).slice(0, 4);
+interface EditorialSectionProps {
+  headingId: string;
+  eyebrow: string;
+  title: string;
+  cards: EditorialCardItem[];
+  columns: 2 | 3;
+  surfaceBg: 'white' | 'ivory';
+}
 
+const EditorialCardSection = ({
+  headingId,
+  eyebrow,
+  title,
+  cards,
+  columns,
+  surfaceBg,
+}: EditorialSectionProps) => {
+  const isIvory = surfaceBg === 'ivory';
+  return (
+    <section
+      aria-labelledby={headingId}
+      className={`py-16 lg:py-24 border-b border-[#E9E5DF] ${
+        isIvory ? 'bg-[#F5F3EF]' : 'bg-[#FFFFFF]'
+      }`}
+    >
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10">
+        <div className="mb-10 lg:mb-12 max-w-2xl space-y-2">
+          <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-[#777777]">
+            {eyebrow}
+          </p>
+          <h2
+            id={headingId}
+            className="font-display text-3xl sm:text-4xl font-semibold tracking-[-0.025em] text-[#171717]"
+          >
+            {title}
+          </h2>
+        </div>
+
+        <div
+          className={`grid grid-cols-1 gap-6 lg:gap-8 ${
+            columns === 2 ? 'md:grid-cols-2' : 'md:grid-cols-3'
+          }`}
+        >
+          {cards.map((card) => (
+            <article
+              key={card.to}
+              className={`group flex flex-col border border-[#E9E5DF] rounded-[2px] overflow-hidden ${
+                isIvory ? 'bg-[#FFFFFF]' : 'bg-[#F5F3EF]'
+              }`}
+            >
+              <div
+                className={`overflow-hidden bg-[#EAE6DF] ${
+                  columns === 2 ? 'aspect-[16/11]' : 'aspect-[4/3]'
+                }`}
+              >
+                <img
+                  src={card.image}
+                  alt={card.alt}
+                  loading="lazy"
+                  className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                />
+              </div>
+              <div className="p-6 sm:p-7 flex-1 flex flex-col justify-between gap-5">
+                <div className="space-y-1.5">
+                  <h3 className="font-display text-xl sm:text-2xl font-semibold text-[#171717]">
+                    {card.title}
+                  </h3>
+                  <p className="text-sm text-[#777777] font-light leading-relaxed max-w-md">
+                    {card.subtitle}
+                  </p>
+                </div>
+                <div>
+                  <Link
+                    to={card.to}
+                    className="inline-flex items-center gap-2 px-5 sm:px-6 py-3 bg-[#171717] hover:bg-black text-white text-xs font-medium uppercase tracking-[0.16em] rounded-[2px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#171717] focus-visible:ring-offset-2"
+                  >
+                    <span>{card.ctaLabel}</span>
+                    <ArrowRight size={14} />
+                  </Link>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+};
+
+const Index = () => {
   return (
     <div className="bg-[#FFFFFF] text-[#171717]">
-      {/* 1. Hero */}
+      {/* 1. Hero Carousel & Dynamic Shop by Category Strip */}
       <Hero />
 
-      {/* 2. Explore WALLORA — 4 Main Destinations */}
-      <section className="py-16 lg:py-24 bg-[#FFFFFF] border-b border-[#E9E5DF]">
+      {/* 2. Wall Combos Editorial Section */}
+      <EditorialCardSection
+        headingId="home-wall-combos-heading"
+        eyebrow="Curated Sets"
+        title="Wall Combos"
+        cards={WALL_COMBO_CARDS}
+        columns={3}
+        surfaceBg="white"
+      />
+
+      {/* 3. Gifts Editorial Feature */}
+      <section
+        aria-labelledby="home-gifts-heading"
+        className="py-16 lg:py-24 bg-[#F5F3EF] border-b border-[#E9E5DF]"
+      >
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10">
-          <div className="mb-10 lg:mb-14">
-            <h2 className="text-3xl sm:text-4xl font-semibold tracking-[-0.025em] text-[#171717]">
-              Explore WALLORA
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-7">
-            {EXPLORE_CARDS.map((card) => (
-              <Link
-                key={card.title}
-                to={card.to}
-                className="group block space-y-3"
-              >
-                <div className="aspect-[3/4] bg-[#F5F3EF] overflow-hidden rounded-[2px]">
-                  <img
-                    src={card.image}
-                    alt={card.title}
-                    loading="lazy"
-                    className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
-                  />
-                </div>
-                <div className="flex items-end justify-between gap-2 pt-1">
-                  <div>
-                    <h3 className="text-base sm:text-lg font-medium text-[#171717]">
-                      {card.title}
-                    </h3>
-                    <p className="text-xs text-[#777777] font-light">{card.subtitle}</p>
-                  </div>
-                  <ArrowUpRight
-                    size={16}
-                    strokeWidth={1.6}
-                    className="text-[#171717] shrink-0 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                  />
-                </div>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
-
-
-
-      {/* 4. One Wall Combos Promotion */}
-      <section className="py-16 lg:py-24 bg-[#F5F3EF] border-b border-[#E9E5DF]">
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-center">
             <div className="lg:col-span-7">
-              <div className="aspect-[16/11] bg-white overflow-hidden rounded-[2px]">
+              <div className="aspect-[16/11] bg-white border border-[#E9E5DF] overflow-hidden rounded-[2px]">
                 <img
-                  src={WALL_GALLERY_PHOTOS.templateSofaGrid}
-                  alt="Gallery wall frame collection over sofa"
+                  src={WALL_GALLERY_PHOTOS.modernGridFamily}
+                  alt="Personalized family and celebration framed gifts"
                   loading="lazy"
                   className="w-full h-full object-cover"
                 />
@@ -125,19 +234,25 @@ const Index = () => {
             </div>
 
             <div className="lg:col-span-5 space-y-5">
-              <h2 className="text-3xl sm:text-5xl font-semibold tracking-[-0.025em] leading-[1.08] text-[#171717]">
-                Make Your Wall Special.
+              <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-[#777777]">
+                Gift Studio
+              </p>
+              <h2
+                id="home-gifts-heading"
+                className="font-display text-3xl sm:text-5xl font-semibold tracking-[-0.025em] leading-[1.08] text-[#171717]"
+              >
+                Framed Gifts Worth Keeping.
               </h2>
-              <p className="text-sm sm:text-base text-[#777777] font-light max-w-sm">
-                Discover ready-made gallery wall collections.
+              <p className="text-sm sm:text-base text-[#777777] font-light max-w-md leading-relaxed">
+                Personalize birthday, anniversary, couple, and family keepsakes ready to unwrap.
               </p>
               <div className="pt-2">
                 <Link
-                  to="/gallery-walls"
-                  className="inline-flex items-center gap-2 px-7 py-3.5 bg-[#171717] hover:bg-black text-white text-xs font-medium uppercase tracking-[0.18em] rounded-[2px] transition-colors"
+                  to="/gifts"
+                  className="inline-flex items-center gap-2 px-7 py-3.5 bg-[#171717] hover:bg-black text-white text-xs font-medium uppercase tracking-[0.18em] rounded-[2px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#171717] focus-visible:ring-offset-2"
                 >
-                  <span>Explore Wall Combos</span>
-                  <ArrowUpRight size={14} />
+                  <span>Explore Gifts</span>
+                  <ArrowRight size={14} />
                 </Link>
               </div>
             </div>
@@ -145,7 +260,30 @@ const Index = () => {
         </div>
       </section>
 
-      {/* 5. Why WALLORA — 3 Simple Benefits */}
+      {/* 4. Shop By Frame Size */}
+      <HomeSizeFramesSection />
+
+      {/* 5. Custom Framing Editorial Section */}
+      <EditorialCardSection
+        headingId="home-custom-heading"
+        eyebrow="Tailored Studio"
+        title="Custom"
+        cards={CUSTOM_CARDS}
+        columns={2}
+        surfaceBg="white"
+      />
+
+      {/* 6. About WALLORA Editorial Section */}
+      <EditorialCardSection
+        headingId="home-about-heading"
+        eyebrow="Inside WALLORA"
+        title="About & Community"
+        cards={ABOUT_CARDS}
+        columns={3}
+        surfaceBg="ivory"
+      />
+
+      {/* 7. Why WALLORA — 3 Simple Benefits */}
       <section className="py-14 lg:py-16 bg-[#FFFFFF] border-b border-[#E9E5DF]">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 lg:gap-12">
@@ -159,11 +297,11 @@ const Index = () => {
         </div>
       </section>
 
-      {/* 6. Instagram Visual Strip */}
+      {/* 8. Instagram Visual Strip */}
       <section className="py-14 lg:py-20 bg-[#FFFFFF]">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10">
           <div className="flex items-center justify-between mb-8 gap-4">
-            <h2 className="text-2xl sm:text-3xl font-semibold tracking-[-0.02em] text-[#171717]">
+            <h2 className="font-display text-2xl sm:text-3xl font-semibold tracking-[-0.02em] text-[#171717]">
               Follow @WALLORA
             </h2>
             <a

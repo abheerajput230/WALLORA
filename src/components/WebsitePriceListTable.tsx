@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import {
   STANDARD_PRICE_SIZES,
+  NORMAL_SINGLE_PRICES,
   WEBSITE_SET_OF_3,
   WEBSITE_SET_OF_4,
   WEBSITE_SET_OF_5,
@@ -10,9 +11,10 @@ import {
   type StandardSizeKey,
 } from '@/data/websitePriceList';
 
-type TableTabKey = 'set3' | 'set4' | 'set5' | 'set6' | 'personalised';
+type TableTabKey = 'single' | 'set3' | 'set4' | 'set5' | 'set6' | 'personalised';
 
 const TAB_OPTIONS: { key: TableTabKey; label: string }[] = [
+  { key: 'single', label: 'Single Frame' },
   { key: 'set3', label: 'Set of 3' },
   { key: 'set4', label: 'Set of 4' },
   { key: 'set5', label: 'Set of 5' },
@@ -21,6 +23,7 @@ const TAB_OPTIONS: { key: TableTabKey; label: string }[] = [
 ];
 
 const TABLES: Record<TableTabKey, Record<StandardSizeKey, GlassPriceRow>> = {
+  single: NORMAL_SINGLE_PRICES,
   set3: WEBSITE_SET_OF_3,
   set4: WEBSITE_SET_OF_4,
   set5: WEBSITE_SET_OF_5,
@@ -29,7 +32,7 @@ const TABLES: Record<TableTabKey, Record<StandardSizeKey, GlassPriceRow>> = {
 };
 
 export const WebsitePriceListTable: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<TableTabKey>('set3');
+  const [activeTab, setActiveTab] = useState<TableTabKey>('single');
 
   return (
     <div className="bg-white border border-[#E9E5DF] rounded-[2px] p-5 sm:p-8 space-y-5">

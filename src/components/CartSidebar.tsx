@@ -4,8 +4,7 @@ import { useCart } from '@/context/CartContext';
 import { Link } from 'react-router-dom';
 import {
   generateCartWhatsAppUrl,
-  HARYANA_SHIPPING_COST,
-  OUTSIDE_HARYANA_SHIPPING_COST,
+  calculateCartDeliveryFee,
 } from '@/data/products';
 
 const CartSidebar = () => {
@@ -23,6 +22,9 @@ const CartSidebar = () => {
     minimumOrderRemaining,
     isMinimumOrderMet,
   } = useCart();
+
+  const haryanaFee = calculateCartDeliveryFee(items, 'Haryana').fee;
+  const outsideFee = calculateCartDeliveryFee(items, 'Other Indian State').fee;
 
   const handleWhatsAppOrder = () => {
     if (items.length === 0 || !isMinimumOrderMet) return;
@@ -85,8 +87,8 @@ const CartSidebar = () => {
                 <div className="flex items-center gap-2 text-xs font-medium text-neutral-900">
                   <Truck size={15} className="text-neutral-800 shrink-0" />
                   <span>
-                    <strong className="text-neutral-950">Haryana: ₹{HARYANA_SHIPPING_COST}</strong> •{' '}
-                    Other States: <strong>₹{OUTSIDE_HARYANA_SHIPPING_COST}</strong> (13×19 sets by weight)
+                    <strong className="text-neutral-950">Est. Delivery: ₹{haryanaFee} (Haryana)</strong> •{' '}
+                    Other States: <strong>₹{outsideFee}</strong> (large 13×19 sets by weight)
                   </span>
                 </div>
               </div>
@@ -248,7 +250,7 @@ const CartSidebar = () => {
                   <div className="flex justify-between text-neutral-600">
                     <span>Delivery</span>
                     <span className="font-medium text-neutral-800">
-                      ₹{HARYANA_SHIPPING_COST} (Haryana) / ₹{OUTSIDE_HARYANA_SHIPPING_COST} (Other States)
+                      ₹{haryanaFee} (Haryana) / ₹{outsideFee} (Other States)
                     </span>
                   </div>
                   <div className="flex justify-between text-base font-bold text-neutral-900 pt-2 border-t border-neutral-100">

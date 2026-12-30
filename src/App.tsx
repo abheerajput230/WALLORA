@@ -33,6 +33,7 @@ import GiftDetailPage from "@/pages/GiftDetailPage";
 import MakeYourWallPage from "@/pages/MakeYourWallPage";
 import WallStoriesPage from "@/pages/WallStoriesPage";
 import PriceListPage from "@/pages/PriceListPage";
+import SizeFrameDetailPage from "@/pages/SizeFrameDetailPage";
 import NotFound from "@/pages/NotFound";
 import { PRIVATE_RATES_PATH, PRIVATE_STUDIO_PATH } from "@/utils/adminSecurity";
 
@@ -71,6 +72,7 @@ const App = () => (
                   <Route path="/shop" element={<ShopCollection />} />
                   <Route path="/shop/:categorySlug" element={<ShopCollection />} />
                   <Route path="/frame/:id" element={<FrameProductDetail />} />
+                  <Route path="/size-frame/:sizeSlug" element={<SizeFrameDetailPage />} />
                   <Route path="/custom-frames" element={<CustomFramesPage />} />
 
                   {/* Gallery Wall Collections & Details */}

@@ -24,8 +24,14 @@ import {
 } from 'lucide-react';
 import { STORE_WHATSAPP_NUMBER } from '@/data/products';
 import { getRawPosters, getRawCategories } from '@/data/rawPosters';
+import {
+  getWebsitePrice,
+  PACK_FRAME_COUNTS,
+  type PricePackKey,
+} from '@/data/websitePriceList';
 import { INSTAGRAM_URL } from '@/components/WalloraLogo';
 import FrameAssetMockup from '@/components/FrameAssetMockup';
+import { BeveledFrameShell } from '@/components/RealisticFrame';
 import {
   WALLORA_FRAME_DESIGNS,
   getFrameDesignById,
@@ -419,16 +425,27 @@ export default function FramePreview() {
     if (studioMode === 'gallery') {
       const a4Count = wallSlots.filter((s) => s.size === 'A4').length;
       const a3Count = wallSlots.filter((s) => s.size === 'A3').length;
-      const total =
-        a4Count * (CUSTOM_FRAME_SIZES.A4.basePrice + patiAddon) +
-        a3Count * (CUSTOM_FRAME_SIZES.A3.basePrice + patiAddon);
+      const totalFrames = a4Count + a3Count;
+      const packKey: PricePackKey =
+        totalFrames <= 3
+          ? 'set3'
+          : totalFrames === 4
+            ? 'set4'
+            : totalFrames === 5
+              ? 'set5'
+              : 'set6';
+      const a4Unit = getWebsitePrice('9×13', packKey, '0.75') / PACK_FRAME_COUNTS[packKey];
+      const a3Unit = getWebsitePrice('13×19', packKey, '0.75') / PACK_FRAME_COUNTS[packKey];
+      const total = Math.round(
+        a4Count * (a4Unit + patiAddon) + a3Count * (a3Unit + patiAddon)
+      );
       return {
         totalPrice: total,
         badge: `${activeGalleryTpl.name}`,
         breakdown: [
-          a4Count > 0 ? `${a4Count}× A4` : '',
-          a3Count > 0 ? `${a3Count}× A3` : '',
-          selectedFrameDesign.shortName,
+          a4Count > 0 ? `${a4Count}× 9×13" (A4)` : '',
+          a3Count > 0 ? `${a3Count}× 13×19" (A3)` : '',
+          'Clear Glass • 300 GSM',
         ]
           .filter(Boolean)
           .join(' • '),
@@ -1196,7 +1213,9 @@ export default function FramePreview() {
       `• *Photos*: ${customUploadsCount > 0 ? `${customUploadsCount} uploaded (will share in chat)` : 'Sample art'
       }`
     );
-    lines.push(`• *Price*: ₹${pricingSummary.totalPrice} (+ Shipping Extra)`);
+    lines.push(
+      `• *Price*: ₹${pricingSummary.totalPrice} (+ Delivery: ₹150 Haryana / ₹250 Other States)`
+    );
 
     window.open(
       `https://wa.me/${STORE_WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join('\n'))}`,
@@ -1284,7 +1303,7 @@ export default function FramePreview() {
   };
 
   return (
-    <div className="h-[100dvh] bg-[#1E1D1B] flex justify-center overflow-hidden">
+    <div className="h-[calc(100dvh-4rem)] bg-[#1E1D1B] flex justify-center overflow-hidden">
       {/* =====================================================================
           MOBILE-FIRST FULL-SCREEN VISUAL APP SHELL
           ===================================================================== */}
@@ -1502,26 +1521,23 @@ export default function FramePreview() {
                 />
               </div>
             ) : (
-              <div
-                className="relative w-full h-full rounded-[2px] transition-all duration-150"
+              <BeveledFrameShell
+                finish="black"
+                thicknessPx={frameBorderPx}
+                showGlassReflection={showGlassSheen}
+                showWallShadow={false}
+                className="w-full h-full transition-all duration-150"
                 style={{
-                  padding: `${frameBorderPx}px`,
-                  background: BLACK_FRAME_STYLE.outerBg,
-                  border: `1px solid ${BLACK_FRAME_STYLE.outerBorder}`,
-                  boxShadow: `${BLACK_FRAME_STYLE.innerBevel}, 0px ${Math.round(
+                  boxShadow: `0px ${Math.round(
                     18 * (shadowStrength / 100 + 0.15)
                   )}px ${Math.round(36 * (shadowStrength / 100 + 0.2))}px -5px rgba(0,0,0,${0.2 + (shadowStrength / 100) * 0.42
                     })`,
                 }}
+                contentStyle={{
+                  backgroundColor: withMat ? '#FFFFFF' : '#111111',
+                  padding: `${matBorderPx}px`,
+                }}
               >
-                <div
-                  className="relative w-full h-full overflow-hidden"
-                  style={{
-                    backgroundColor: withMat ? '#FFFFFF' : '#111111',
-                    padding: `${matBorderPx}px`,
-                    boxShadow: 'inset 1px 1px 4px rgba(0,0,0,0.45)',
-                  }}
-                >
                   <div
                     className="relative w-full h-full overflow-hidden"
                     style={{
@@ -1816,19 +1832,8 @@ export default function FramePreview() {
                         )}
                       </div>
                     )}
-
-                    {showGlassSheen && (
-                      <div
-                        className="absolute inset-0 pointer-events-none"
-                        style={{
-                          background:
-                            'linear-gradient(125deg, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0.04) 30%, rgba(255,255,255,0) 52%, transparent 100%)',
-                        }}
-                      />
-                    )}
                   </div>
-                </div>
-              </div>
+              </BeveledFrameShell>
             )}
           </div>
 
@@ -1972,10 +1977,10 @@ export default function FramePreview() {
                     <div className="grid grid-cols-2 gap-2">
                       {(
                         [
-                          { id: 'single', icon: ImageIcon, label: 'Single Photo', sub: '₹150 / ₹350' },
-                          { id: 'collage', icon: Images, label: 'Photo Collage', sub: '4–12 Photos (+₹50)' },
-                          { id: 'template', icon: Gift, label: 'Birthday / Wish', sub: 'Templates (+₹100)' },
-                          { id: 'gallery', icon: LayoutGrid, label: '4×4 Wall Set', sub: '3–16 Frames' },
+                          { id: 'single', icon: ImageIcon, label: 'Single Photo', sub: '₹349 / ₹899' },
+                          { id: 'collage', icon: Images, label: 'Photo Collage', sub: '4–12 Photos • ₹349 / ₹899' },
+                          { id: 'template', icon: Gift, label: 'Birthday / Wish', sub: 'Templates • ₹349 / ₹899' },
+                          { id: 'gallery', icon: LayoutGrid, label: '4×4 Wall Set', sub: 'Sets of 3–6+ from ₹440' },
                         ] as const
                       ).map((m) => {
                         const Icon = m.icon;
@@ -2246,7 +2251,7 @@ export default function FramePreview() {
                             }
                             className="py-2 rounded-xl bg-[#FAFAFA] border border-neutral-300 text-xs font-bold"
                           >
-                            All A4 (₹150)
+                            All 9×13&quot; / A4 (Set ₹440+)
                           </button>
                           <button
                             type="button"
@@ -2255,7 +2260,7 @@ export default function FramePreview() {
                             }
                             className="py-2 rounded-xl bg-[#FAFAFA] border border-neutral-300 text-xs font-bold"
                           >
-                            All A3 (₹350)
+                            All 13×19&quot; / A3 (Set ₹2,049+)
                           </button>
                         </div>
                       </div>
@@ -2630,7 +2635,7 @@ export default function FramePreview() {
                               </span>
                             </div>
                             <p className={`text-[10px] ${active ? 'text-neutral-200' : 'text-neutral-900'}`}>
-                              + Shipping Extra
+                              {opt.shippingNote}
                             </p>
                           </button>
                         );

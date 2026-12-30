@@ -47,6 +47,17 @@ function buildSetTable(pack: PricePackKey): Record<StandardSizeKey, GlassPriceRo
 }
 
 /**
+ * Official Normal Single Frame Prices (Clear Glass + 300 GSM poster)
+ */
+export const NORMAL_SINGLE_PRICES: Record<StandardSizeKey, GlassPriceRow> = {
+  '6×8': { glass075: 159, glass1: 179 },
+  '7×9': { glass075: 170, glass1: 190 },
+  '9×11': { glass075: 199, glass1: 219 },
+  '9×13': { glass075: 220, glass1: 240 },
+  '13×19': { glass075: 749, glass1: 799 },
+};
+
+/**
  * Official WALLORA Set Price Lists (All prices include 300 GSM poster + Clear Glass)
  */
 export const WEBSITE_SET_OF_3 = buildSetTable('set3');
@@ -113,6 +124,15 @@ export function getWebsitePrice(
       ? WEBSITE_SET_OF_5
       : WEBSITE_SET_OF_6;
   const row = table[size] || WEBSITE_SET_OF_3['9×13'];
+  return border === '1' ? row.glass1 : row.glass075;
+}
+
+export function getNormalSinglePrice(
+  sizeStr: string,
+  border: WebsiteBorderKey | string
+): number {
+  const key = normalizeStandardSizeKey(sizeStr);
+  const row = NORMAL_SINGLE_PRICES[key] || NORMAL_SINGLE_PRICES['9×13'];
   return border === '1' ? row.glass1 : row.glass075;
 }
 

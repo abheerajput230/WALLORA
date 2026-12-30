@@ -24,7 +24,7 @@ const POLICIES: Record<string, PolicyContent> = {
       },
       {
         heading: 'Delivery Charges (Temporary Courier Tariff)',
-        body: 'Until flat national courier contract rates are finalised, standard parcel delivery is ₹150 across Haryana and ₹250 across all other Indian states. Large 13×19" multi-frame sets are billed according to packed parcel weight at checkout.',
+        body: 'Until courier rates are confirmed: Single frames up to 9×13" are ₹80 (Haryana) / ₹120 (Other States); Single 13×19" frames are ₹200 (Haryana) / ₹280 (Other States); Frame Sets are ₹150 (Haryana) / ₹250 (Other States), and large 13×19" sets are billed by packed parcel weight at checkout.',
       },
     ],
   },

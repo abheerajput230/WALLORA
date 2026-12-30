@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, Check, Layers, PackageCheck, ShieldCheck, ShoppingBag } from 'lucide-react';
+import { BeveledFrameShell } from '@/components/RealisticFrame';
 import { useCart } from '@/context/CartContext';
 import {
   COLLECTION_CATEGORIES_META,
@@ -96,44 +97,48 @@ const CollectionDetailPage: React.FC = () => {
                   {collection.category === 'mini-frame' ? (
                     <div className="w-full h-full flex items-center justify-center gap-4 sm:gap-6">
                       {collection.slots.slice(0, 3).map((slot) => (
-                        <div
+                        <BeveledFrameShell
                           key={slot.id}
-                          className="flex-1 aspect-[3/4] max-w-[210px] bg-[#171717] p-[7px] shadow-[0_18px_32px_rgba(23,23,23,0.24)]"
+                          finish={collection.material}
+                          thicknessPx={9}
+                          showGlassReflection={true}
+                          className="flex-1 aspect-[3/4] max-w-[210px]"
+                          contentClassName="bg-white"
                         >
-                          <div className="w-full h-full bg-white overflow-hidden">
-                            <img
-                              src={slot.image}
-                              alt={slot.label}
-                              className="w-full h-full object-cover"
-                            />
-                          </div>
-                        </div>
+                          <img
+                            src={slot.image}
+                            alt={slot.label}
+                            className="w-full h-full object-cover"
+                          />
+                        </BeveledFrameShell>
                       ))}
                     </div>
                   ) : (
                     <div className="relative w-full h-full">
                       {collection.slots.map((slot) => (
-                        <div
+                        <BeveledFrameShell
                           key={slot.id}
+                          finish={collection.material}
+                          thicknessPx={7}
+                          showGlassReflection={true}
                           style={{
+                            position: 'absolute',
                             left: `${slot.xPct}%`,
                             top: `${slot.yPct}%`,
                             width: `${slot.widthPct}%`,
                             height: `${slot.heightPct}%`,
                           }}
-                          className="absolute bg-[#171717] p-[5px] sm:p-[7px] shadow-[0_14px_26px_rgba(23,23,23,0.24)]"
+                          contentClassName="bg-white relative"
                         >
-                          <div className="w-full h-full bg-white overflow-hidden relative">
-                            <img
-                              src={slot.image}
-                              alt={slot.label}
-                              className="w-full h-full object-cover"
-                            />
-                            <span className="absolute bottom-1 right-1 bg-black/75 text-white text-[9px] font-semibold px-1.5 py-0.5 rounded-[2px]">
-                              {slot.sizeLabel}
-                            </span>
-                          </div>
-                        </div>
+                          <img
+                            src={slot.image}
+                            alt={slot.label}
+                            className="w-full h-full object-cover"
+                          />
+                          <span className="absolute bottom-1 right-1 bg-black/75 text-white text-[9px] font-semibold px-1.5 py-0.5 rounded-[2px]">
+                            {slot.sizeLabel}
+                          </span>
+                        </BeveledFrameShell>
                       ))}
                     </div>
                   )}

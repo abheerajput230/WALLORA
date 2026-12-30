@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, Sparkles } from 'lucide-react';
+import { BeveledFrameShell } from '@/components/RealisticFrame';
 import { useGiftStudio } from '@/utils/giftStudioStore';
 
 export const GiftStudioShowcaseSection: React.FC = () => {
@@ -92,16 +93,20 @@ export const GiftStudioShowcaseSection: React.FC = () => {
                   className="group flex flex-col bg-white border border-[#E9E5DF] rounded-[2px] overflow-hidden hover:border-[#171717]/40 transition-colors"
                 >
                   <div className="relative aspect-[4/5] bg-[#FAF9F6] p-4 sm:p-6 flex items-center justify-center overflow-hidden">
-                    <div className="w-full h-full bg-[#171717] p-[7px] shadow-[0_12px_24px_rgba(23,23,23,0.2)]">
-                      <div className="w-full h-full bg-white overflow-hidden">
-                        <img
-                          src={tpl.previewImage}
-                          alt={tpl.name}
-                          loading="lazy"
-                          className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
-                        />
-                      </div>
-                    </div>
+                    <BeveledFrameShell
+                      finish="black"
+                      thicknessPx={9}
+                      showGlassReflection={true}
+                      className="w-full h-full"
+                      contentClassName="bg-white"
+                    >
+                      <img
+                        src={tpl.previewImage}
+                        alt={tpl.name}
+                        loading="lazy"
+                        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+                      />
+                    </BeveledFrameShell>
                     <span className="absolute top-3 left-3 px-2 py-0.5 bg-[#171717] text-white text-[9px] uppercase tracking-[0.16em] font-medium rounded-[2px] inline-flex items-center gap-1">
                       <Sparkles size={9} /> Personalizable
                     </span>

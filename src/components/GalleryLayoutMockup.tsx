@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react';
+import { BeveledFrameShell } from '@/components/RealisticFrame';
 import {
   GalleryWallCollection,
   WALLORA_FRAME_SPECS,
@@ -125,43 +126,32 @@ export const GalleryLayoutMockup: React.FC<GalleryLayoutMockupProps> = ({
           {bounds.rects.map((item) => {
             const spec = WALLORA_FRAME_SPECS[item.tier];
             return (
-              <div
+              <BeveledFrameShell
                 key={item.slotNumber}
-                className="absolute transition-transform duration-300"
+                finish={finish}
+                thicknessPx={compact ? 5 : 8}
+                showGlassReflection={true}
+                showWallShadow={true}
+                className="transition-transform duration-300"
                 style={{
+                  position: 'absolute',
                   left: `${item.leftPct}%`,
                   top: `${item.topPct}%`,
                   width: `${item.widthPct}%`,
                   height: `${item.heightPct}%`,
-                  padding: compact ? '3px' : '5px',
-                  background: finishStyle.bg,
-                  border: `1px solid ${finishStyle.border}`,
-                  boxShadow: `${finishStyle.bevel}, 4px 10px 18px -4px rgba(20, 12, 6, 0.28)`,
+                }}
+                contentStyle={{
+                  backgroundColor: '#FFFFFF',
+                  padding: compact ? '4px' : '7px',
                 }}
               >
-                {/* Passe-partout inner mat */}
-                <div
-                  className="w-full h-full bg-[#FFFFFF] overflow-hidden relative"
-                  style={{
-                    padding: compact ? '4px' : '7px',
-                    boxShadow: 'inset 1px 1px 3px rgba(0,0,0,0.28)',
-                  }}
-                >
-                  <div className="w-full h-full overflow-hidden bg-neutral-200 relative">
-                    <img
-                      src={item.artworkImage}
-                      alt={`${collection.name} frame ${item.slotNumber}`}
-                      loading="lazy"
-                      className="w-full h-full object-cover"
-                    />
-                    <div
-                      className="absolute inset-0 pointer-events-none"
-                      style={{
-                        background:
-                          'linear-gradient(125deg, rgba(255,255,255,0.16) 0%, transparent 45%)',
-                      }}
-                    />
-                  </div>
+                <div className="w-full h-full overflow-hidden bg-neutral-200 relative">
+                  <img
+                    src={item.artworkImage}
+                    alt={`${collection.name} frame ${item.slotNumber}`}
+                    loading="lazy"
+                    className="w-full h-full object-cover"
+                  />
 
                   {showDimensionsOverlay && (
                     <div className="absolute inset-0 bg-[#0A0A0A]/85 text-[#FFFFFF] flex flex-col items-center justify-center text-center p-1">
@@ -174,7 +164,7 @@ export const GalleryLayoutMockup: React.FC<GalleryLayoutMockupProps> = ({
                     </div>
                   )}
                 </div>
-              </div>
+              </BeveledFrameShell>
             );
           })}
         </div>

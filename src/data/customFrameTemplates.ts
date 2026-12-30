@@ -15,23 +15,23 @@ export interface SizePricingSpec {
 export const CUSTOM_FRAME_SIZES: Record<CustomFrameSize, SizePricingSpec> = {
   A4: {
     label: 'A4',
-    dimensions: '9 × 12 in (21 × 30 cm)',
-    cmPortrait: { w: 21, h: 30 },
-    basePrice: 150,
-    shippingNote: '+ Shipping Extra',
+    dimensions: '9 × 13 in Frame • Poster: A4 (8 × 12 in)',
+    cmPortrait: { w: 23, h: 33 },
+    basePrice: 349,
+    shippingNote: 'Clear Glass • 300 GSM Poster Included',
   },
   A3: {
     label: 'A3',
-    dimensions: '11.7 × 16.5 in (30 × 42 cm)',
-    cmPortrait: { w: 30, h: 42 },
-    basePrice: 350,
-    shippingNote: '+ Shipping Extra',
+    dimensions: '13 × 19 in Frame • Poster: A3 (12 × 18 in)',
+    cmPortrait: { w: 33, h: 48 },
+    basePrice: 899,
+    shippingNote: 'Clear Glass • 300 GSM Poster Included',
   },
 };
 
-// Extra design fees for custom collage / occasion layouts inside 1 physical frame
-export const COLLAGE_DESIGN_EXTRA = 50;
-export const TEMPLATE_DESIGN_EXTRA = 100;
+// Custom collage / occasion templates follow the unified Personalised Single rate
+export const COLLAGE_DESIGN_EXTRA = 0;
+export const TEMPLATE_DESIGN_EXTRA = 0;
 
 export const BLACK_FRAME_STYLE = {
   id: 'matte-black',

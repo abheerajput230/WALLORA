@@ -11,16 +11,18 @@ export interface RawPoster {
 // (e.g. raw_posters/sports/..., raw_posters/anime/..., raw_posters/cars/..., etc.)
 const rawImageModules = import.meta.glob<string>(
   [
-    '../assets/Gods/*.{jfif,jpeg,jpg,png,webp,avif,svg}',
-    '../assets/Gods/**/*.{jfif,jpeg,jpg,png,webp,avif,svg}',
-    '../assets/Typography Art/*.{jfif,jpeg,jpg,png,webp,avif,svg}',
-    '../assets/Typography Art/**/*.{jfif,jpeg,jpg,png,webp,avif,svg}',
-    '../assets/Aesthetic Prints/*.{jfif,jpeg,jpg,png,webp,avif,svg}',
-    '../assets/Aesthetic Prints/**/*.{jfif,jpeg,jpg,png,webp,avif,svg}',
-    '../assets/Minimalist Collection/*.{jfif,jpeg,jpg,png,webp,avif,svg}',
-    '../assets/Minimalist Collection/**/*.{jfif,jpeg,jpg,png,webp,avif,svg}',
-    '../assets/raw_posters/*.{jfif,jpeg,jpg,png,webp,avif,svg}',
-    '../assets/raw_posters/**/*.{jfif,jpeg,jpg,png,webp,avif,svg}',
+    '../assets/*/*.{jfif,jpeg,jpg,png,webp,avif,svg}',
+    '../assets/*/**/*.{jfif,jpeg,jpg,png,webp,avif,svg}',
+    '!../assets/Aniversery/**',
+    '!../assets/baby/**',
+    '!../assets/Birthday/**',
+    '!../assets/couples/**',
+    '!../assets/Family/**',
+    '!../assets/Friendship/**',
+    '!../assets/Papa/**',
+    '!../assets/Wall frames/**',
+    '!../assets/size-frames/**',
+    '!../assets/hero/**',
     '!../assets/raw_posters/cars/**',
     '!../assets/raw_posters/anime/**',
     '!../assets/raw_posters/marvel/**',
@@ -34,9 +36,27 @@ const rawImageModules = import.meta.glob<string>(
 );
 
 export const RESERVED_ASSET_CATEGORY_FOLDERS = [
-  'Typography Art',
+  'Signature Art Prints',
+  'Abstract Art',
   'Aesthetic Prints',
+  'Typography Art',
   'Minimalist Collection',
+  'Nature & Landscapes',
+  'Fashion & Portraits',
+  'Architecture & Cityscapes',
+  'Vintage & Retro',
+  'Floral & Botanical',
+  'Bikes & Superbikes',
+  'Cars & Automotive',
+  'Gym & Motivational',
+  'Sports & Legends',
+  'Movies & Cinema',
+  'Gods & Devotional',
+  'India Graphic',
+  'Music & Legends',
+
+  'Anime & Gaming',
+  'Kids & Nursery',
 ] as const;
 
 // Format folder names into clean human-readable categories
@@ -47,20 +67,27 @@ export const formatCategoryName = (folder: string): string => {
 
   // Smart friendly display names for all poster folders
   if (lower === 'gods' || lower === 'god' || lower === 'devotional') return 'Gods & Devotional';
+  if (lower === 'signature art prints') return 'Signature Art Prints';
+  if (lower === 'abstract art' || lower === 'abstract') return 'Abstract Art';
   if (lower === 'sports' || lower === 'sport') return 'Sports & Legends';
   if (lower === 'bikes' || lower === 'bike') return 'Bikes & Superbikes';
+  if (lower === 'cars & automotive' || lower === 'automotive') return 'Cars & Automotive';
   if (lower === 'movie poster' || lower === 'movies' || lower === 'cinema') return 'Movies & Cinema';
   if (lower === 'india graphic' || lower === 'indian' || lower === 'desi') return 'India Graphic';
   if (lower === 'gym' || lower === 'fitness') return 'Gym & Motivational';
-  if (lower === 'music' || lower === 'bands') return 'Music & Pop Culture';
-  if (lower === 'gaming' || lower === 'games') return 'Gaming & Cyberpunk';
-  if (lower === 'quotes' || lower === 'typography') return 'Quotes & Typography';
+  if (lower === 'music' || lower === 'bands' || lower === 'music & legends') return 'Music & Legends';
+  if (lower === 'gaming' || lower === 'games' || lower === 'anime & gaming') return 'Anime & Gaming';
+  if (lower === 'quotes' || lower === 'typography') return 'Typography Art';
   if (lower === 'typography art') return 'Typography Art';
   if (lower === 'aesthetic prints' || lower === 'aesthetic print') return 'Aesthetic Prints';
   if (lower === 'minimalist collection' || lower === 'minimalist') return 'Minimalist Collection';
-  if (lower === 'vintage aesthetic' || lower === 'vintage' || lower === 'retro') return 'Vintage & Retro';
-  if (lower === 'nature and travel' || lower === 'travel') return 'Nature & Travel';
-  if (lower === 'others' || lower === 'other') return 'Aesthetic & Minimalist';
+  if (lower === 'vintage aesthetic' || lower === 'vintage' || lower === 'retro' || lower === 'vintage & retro') return 'Vintage & Retro';
+  if (lower === 'nature and travel' || lower === 'travel' || lower === 'nature & landscapes') return 'Nature & Landscapes';
+  if (lower === 'fashion & portraits' || lower === 'fashion' || lower === 'portraits') return 'Fashion & Portraits';
+  if (lower === 'architecture & cityscapes' || lower === 'architecture' || lower === 'cityscapes') return 'Architecture & Cityscapes';
+  if (lower === 'floral & botanical' || lower === 'floral' || lower === 'botanical') return 'Floral & Botanical';
+  if (lower === 'kids & nursery' || lower === 'kids' || lower === 'nursery') return 'Kids & Nursery';
+  if (lower === 'others' || lower === 'other') return 'Aesthetic Prints';
 
   // Capitalize every word nicely for any new folder created by user:
   // e.g. "gym motivation" -> "Gym Motivation", "aesthetic vibes" -> "Aesthetic Vibes"
@@ -160,7 +187,7 @@ export const isUnlicensedIpPoster = (
   const folder = folderName.trim().toLowerCase();
   if (UNLICENSED_FOLDERS.has(folder)) return true;
 
-  const combined = `${folder} ${filename.toLowerCase()} ${title.toLowerCase()}`;
+  const combined = `${filename.toLowerCase()} ${title.toLowerCase()}`;
   return UNLICENSED_IP_KEYWORDS.some((kw) => combined.includes(kw));
 };
 
@@ -397,4 +424,48 @@ export const getRawProducts = () => {
     isNew: i % 3 === 0,
     featured: i % 5 === 0,
   }));
+};
+
+export interface RawCategorySummary {
+  name: string;
+  count: number;
+  coverImage: string;
+}
+
+/** Shared category matcher used by /products and storefront category strips. */
+export const matchesCategoryName = (
+  p: { category: string; subcategory?: string },
+  catName: string
+): boolean => {
+  const sel = catName.toLowerCase().trim();
+  const pCat = p.category.toLowerCase().trim();
+  const pSub = (p.subcategory || '').toLowerCase().trim();
+  return (
+    pCat === sel ||
+    pSub === sel ||
+    (sel.includes('god') && (pCat.includes('god') || pCat.includes('devo') || pCat.includes('spirit'))) ||
+    (sel.includes('sport') && (pCat.includes('sport') || pCat.includes('football') || pCat.includes('cricket'))) ||
+    (sel.includes('bike') && pCat.includes('bike')) ||
+    (sel.includes('car') && (pCat.includes('car') || pCat.includes('auto'))) ||
+    (sel.includes('movie') && (pCat.includes('cinema') || pCat.includes('movie'))) ||
+    (sel.includes('gym') && (pCat.includes('gym') || pCat.includes('fit'))) ||
+    (sel.includes('india') && (pCat.includes('india') || pCat.includes('desi'))) ||
+    (sel.includes('music') && pCat.includes('music')) ||
+    (sel.includes('gaming') && (pCat.includes('gaming') || pCat.includes('anime')))
+  );
+};
+
+/** Returns every category name, frame count, and cover artwork matching /products. */
+export const getRawCategorySummaries = (): RawCategorySummary[] => {
+  const catalog = getRawProducts();
+  return getRawCategories()
+    .filter((c) => c !== 'All')
+    .map((catName) => {
+      const items = catalog.filter((p) => matchesCategoryName(p, catName));
+      return {
+        name: catName,
+        count: items.length,
+        coverImage: items[0]?.image || '',
+      };
+    });
 };

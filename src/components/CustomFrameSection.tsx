@@ -1,184 +1,397 @@
-import React, { useState, useMemo, type ChangeEvent } from 'react';
+import React, { useState, type ChangeEvent, type DragEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { Upload, Check } from 'lucide-react';
-import { useCart } from '@/context/CartContext';
-import FrameAssetMockup from '@/components/FrameAssetMockup';
 import {
-  WALLORA_FRAME_DESIGNS,
-  getFrameDesignById,
-  type FrameDesignId,
-} from '@/data/frameDesigns';
+  Upload,
+  Check,
+  Clock,
+  Sparkles,
+  ImagePlus,
+  Minus,
+  Plus,
+  MessageCircle,
+  Maximize2,
+  RotateCcw,
+} from 'lucide-react';
+import { useCart } from '@/context/CartContext';
+import { STORE_WHATSAPP_NUMBER } from '@/data/products';
+import FrameAssetMockup from '@/components/FrameAssetMockup';
+import { BeveledFrameShell } from '@/components/RealisticFrame';
+import {
+  getPersonalisedSinglePrice,
+  type StandardSizeKey,
+  type WebsiteBorderKey,
+} from '@/data/websitePriceList';
 
-type MeasureUnit = 'cm' | 'in';
+const DEFAULT_PREVIEW_IMAGE =
+  'https://images.unsplash.com/photo-1518998053901-5348d3961a04?w=1000&auto=format&fit=crop&q=85';
 
 const CUSTOM_FINISHES = [
-  { name: 'Matte Black', hex: '#171717' },
-  { name: 'Studio White', hex: '#F5F3EF' },
+  { name: 'Matte Black', hex: '#171717', ring: '#171717' },
+  { name: 'Studio White', hex: '#FAF9F6', ring: '#D6D1C7' },
+] as const;
+
+const WALL_TONES = [
+  { id: 'ivory', name: 'Warm Ivory', bg: '#F4F1EA', text: '#5E5A53' },
+  { id: 'stone', name: 'Soft Stone', bg: '#EAE6DF', text: '#4B4842' },
+  { id: 'sage', name: 'Minimal Sage', bg: '#E3E7E1', text: '#454D44' },
+  { id: 'charcoal', name: 'Gallery Dark', bg: '#1E1E20', text: '#C8C5BE' },
+] as const;
+
+const AVAILABLE_PHOTO_SIZES: {
+  id: StandardSizeKey;
+  label: string;
+  posterLabel: string;
+  ratioClass: string;
+  previewW: number;
+  previewH: number;
+}[] = [
+  {
+    id: '6×8',
+    label: '6 × 8"',
+    posterLabel: '5×7" Print',
+    ratioClass: 'w-3.5 h-5',
+    previewW: 196,
+    previewH: 262,
+  },
+  {
+    id: '7×9',
+    label: '7 × 9"',
+    posterLabel: '6×8" Print',
+    ratioClass: 'w-4 h-5',
+    previewW: 214,
+    previewH: 276,
+  },
+  {
+    id: '9×11',
+    label: '9 × 11"',
+    posterLabel: '8×10" Print',
+    ratioClass: 'w-4 h-[22px]',
+    previewW: 236,
+    previewH: 288,
+  },
+  {
+    id: '9×13',
+    label: '9 × 13"',
+    posterLabel: 'A4 • 8×12"',
+    ratioClass: 'w-4 h-6',
+    previewW: 238,
+    previewH: 344,
+  },
+  {
+    id: '13×19',
+    label: '13 × 19"',
+    posterLabel: 'A3 • 12×18"',
+    ratioClass: 'w-[18px] h-7',
+    previewW: 266,
+    previewH: 386,
+  },
 ];
 
 export const CustomFrameSection: React.FC = () => {
   const { addItem } = useCart();
 
-  const [unit, setUnit] = useState<MeasureUnit>('cm');
-  const [widthVal, setWidthVal] = useState<number>(30);
-  const [heightVal, setHeightVal] = useState<number>(40);
-  const [selectedColor, setSelectedColor] = useState(CUSTOM_FINISHES[0]);
-  const [selectedDesignId, setSelectedDesignId] = useState<FrameDesignId>('classic-borderless');
-  const [uploadedPreview, setUploadedPreview] = useState<string>(
-    'https://images.unsplash.com/photo-1518998053901-5348d3961a04?w=900&auto=format&fit=crop&q=80'
+  const [selectedSize, setSelectedSize] = useState<StandardSizeKey>('9×13');
+  const [borderWidth, setBorderWidth] = useState<WebsiteBorderKey>('0.75');
+  const [selectedColor, setSelectedColor] = useState<(typeof CUSTOM_FINISHES)[number]>(
+    CUSTOM_FINISHES[0]
   );
-  const [uploadName, setUploadName] = useState<string>('Custom Frame Preview');
-  const [addedToast, setAddedToast] = useState(false);
+  const [wallTone, setWallTone] = useState<(typeof WALL_TONES)[number]>(WALL_TONES[0]);
+  const [uploadedPreview, setUploadedPreview] = useState<string>(DEFAULT_PREVIEW_IMAGE);
+  const [uploadName, setUploadName] = useState<string>('Sample Studio Print');
+  const [isCustomUploaded, setIsCustomUploaded] = useState<boolean>(false);
+  const [isDragging, setIsDragging] = useState<boolean>(false);
+  const [quantity, setQuantity] = useState<number>(1);
+  const [addedToast, setAddedToast] = useState<boolean>(false);
 
-  const handleUnitChange = (nextUnit: MeasureUnit) => {
-    if (nextUnit === unit) return;
-    if (nextUnit === 'in') {
-      setWidthVal(Number((widthVal / 2.54).toFixed(1)));
-      setHeightVal(Number((heightVal / 2.54).toFixed(1)));
-    } else {
-      setWidthVal(Math.round(widthVal * 2.54));
-      setHeightVal(Math.round(heightVal * 2.54));
-    }
-    setUnit(nextUnit);
-  };
+  const activeSizeMeta =
+    AVAILABLE_PHOTO_SIZES.find((s) => s.id === selectedSize) || AVAILABLE_PHOTO_SIZES[3];
+  const unitPrice = getPersonalisedSinglePrice(selectedSize, borderWidth);
+  const totalPrice = unitPrice * quantity;
 
-  const widthCm = unit === 'in' ? widthVal * 2.54 : widthVal;
-  const heightCm = unit === 'in' ? heightVal * 2.54 : heightVal;
-  const clampedW = Math.min(150, Math.max(10, Number(widthCm) || 20));
-  const clampedH = Math.min(180, Math.max(10, Number(heightCm) || 30));
-
-  const selectedDesign = getFrameDesignById(selectedDesignId);
-
-  const estimatedPrice = useMemo(() => {
-    const areaSqCm = clampedW * clampedH;
-    const base = 180 + areaSqCm * 0.24;
-    return Math.round((base + selectedDesign.premiumAddon) / 10) * 10;
-  }, [clampedW, clampedH, selectedDesign.premiumAddon]);
-
-  const handleFileUpload = (e: ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  const processFile = (file?: File) => {
+    if (!file || !file.type.startsWith('image/')) return;
     const reader = new FileReader();
     reader.onload = () => {
       if (typeof reader.result === 'string') {
         setUploadedPreview(reader.result);
         setUploadName(file.name.replace(/\.[^.]+$/, ''));
+        setIsCustomUploaded(true);
       }
     };
     reader.readAsDataURL(file);
+  };
+
+  const handleFileUpload = (e: ChangeEvent<HTMLInputElement>) => {
+    processFile(e.target.files?.[0]);
     e.target.value = '';
   };
 
+  const handleDrop = (e: DragEvent<HTMLElement>) => {
+    e.preventDefault();
+    setIsDragging(false);
+    processFile(e.dataTransfer.files?.[0]);
+  };
+
+  const handleResetSample = () => {
+    setUploadedPreview(DEFAULT_PREVIEW_IMAGE);
+    setUploadName('Sample Studio Print');
+    setIsCustomUploaded(false);
+  };
+
   const handleAddCustomFrame = () => {
-    const sizeLabel = `${widthVal} × ${heightVal} ${unit}`;
+    const sizeLabel = `${activeSizeMeta.label} (${borderWidth}" • Clear Glass)`;
     addItem(
       {
-        id: `custom-${selectedColor.name.toLowerCase().replace(/\s+/g, '-')}-${widthVal}x${heightVal}${unit}`,
-        title: `Custom Framed Print (${sizeLabel})`,
+        id: `custom-photo-${selectedSize}-${borderWidth}-${selectedColor.name
+          .toLowerCase()
+          .replace(/\s+/g, '-')}-${Date.now()}`,
+        title: `Personalised Photo Frame (${activeSizeMeta.label})`,
         slug: 'custom-frames',
-        category: 'Custom Photo Frames',
-        subcategory: selectedDesign.shortName,
-        tags: [sizeLabel, selectedColor.name, selectedDesign.shortName],
+        category: 'Personalised Photo Frames',
+        subcategory: activeSizeMeta.posterLabel,
+        tags: [activeSizeMeta.label, `${borderWidth}" Border`, selectedColor.name, 'Clear Glass'],
         image: uploadedPreview.startsWith('data:')
-          ? 'https://images.unsplash.com/photo-1518998053901-5348d3961a04?w=500&auto=format&fit=crop&q=80'
+          ? DEFAULT_PREVIEW_IMAGE
           : uploadedPreview,
-        description: `Custom made-to-measure frame (${sizeLabel}) in ${selectedColor.name}.`,
-        paperQuality: `Solid Hardwood • ${selectedDesign.shortName}`,
+        description: `Personalised ${activeSizeMeta.label} frame with ${borderWidth}" moulding, Clear Glass, and your uploaded photograph printed on 300 GSM archival stock.`,
+        paperQuality: `300 GSM Archival Print • Clear Glass • ${borderWidth}" Border`,
         rating: 5.0,
         reviews: 95,
       },
       sizeLabel,
       true,
       selectedColor.name,
-      1,
-      estimatedPrice,
-      selectedDesign.shortName
+      quantity,
+      unitPrice,
+      `${activeSizeMeta.posterLabel} • ${borderWidth}" Border • Clear Glass`,
+      { 'Uploaded Photo': uploadName }
     );
     setAddedToast(true);
     setTimeout(() => setAddedToast(false), 2200);
   };
 
-  return (
-    <section id="custom-frames" className="py-20 lg:py-28 bg-[#FFFFFF] border-b border-[#E9E5DF]">
-      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
-          {/* Left: Clean Apple-Style Frame Preview Stage */}
-          <div className="lg:col-span-6 bg-[#F5F3EF] aspect-[4/4] sm:aspect-[5/4] flex flex-col items-center justify-center p-8 sm:p-14 relative rounded-[2px]">
-            <span className="absolute top-4 left-4 text-[10px] font-medium uppercase tracking-[0.2em] text-[#777777]">
-              {widthVal} × {heightVal} {unit}
-            </span>
+  const handleWhatsAppEnquiry = () => {
+    const message = [
+      `*WALLORA - Personalised Photo Frame Order* 🖼️✨`,
+      `• *Frame Size:* ${activeSizeMeta.label} (${activeSizeMeta.posterLabel})`,
+      `• *Moulding & Glass:* ${borderWidth}" ${selectedColor.name} • Clear Glass`,
+      `• *300 GSM Print:* Included (${isCustomUploaded ? uploadName : 'Custom photo to be shared in chat'})`,
+      `• *Quantity:* ${quantity}`,
+      `• *Total:* ₹${totalPrice.toLocaleString('en-IN')} (+ Delivery)`,
+    ].join('\n');
+    window.open(
+      `https://wa.me/${STORE_WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`,
+      '_blank',
+      'noopener,noreferrer'
+    );
+  };
 
-            {selectedColor.name === 'Matte Black' ? (
-              <div
-                className="transition-all duration-300"
-                style={{
-                  width: `${Math.min(310, Math.max(140, 250 * (clampedW / Math.max(clampedW, clampedH))))}px`,
-                  height: `${Math.min(340, Math.max(140, 270 * (clampedH / Math.max(clampedW, clampedH))))}px`,
-                }}
-              >
-                <FrameAssetMockup
-                  designId={selectedDesign.id}
-                  imageSrc={uploadedPreview}
-                  alt={uploadName}
-                  orientation={clampedW > clampedH ? 'landscape' : 'portrait'}
-                  className="w-full h-full"
-                />
+  const framePaddingPx = borderWidth === '1' ? 16 : 11;
+
+  return (
+    <section
+      id="custom-frames"
+      className="py-10 sm:py-14 lg:py-20 bg-[#FFFFFF] border-b border-[#E9E5DF]"
+    >
+      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-10">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+          {/* LEFT: Gallery Preview Stage */}
+          <div className="lg:col-span-7 lg:sticky lg:top-24">
+            <div
+              onDragOver={(e) => {
+                e.preventDefault();
+                setIsDragging(true);
+              }}
+              onDragLeave={() => setIsDragging(false)}
+              onDrop={handleDrop}
+              className="relative rounded-[4px] border border-[#E9E5DF] overflow-hidden transition-colors duration-300"
+              style={{ backgroundColor: wallTone.bg }}
+            >
+              {/* Top Minimal Canvas Toolbar */}
+              <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-3.5 border-b border-black/5">
+                <div className="flex items-center gap-2">
+                  <span
+                    className="inline-block w-1.5 h-1.5 rounded-full bg-[#B69A78]"
+                    aria-hidden="true"
+                  />
+                  <span
+                    className="text-[11px] font-medium uppercase tracking-[0.18em]"
+                    style={{ color: wallTone.text }}
+                  >
+                    Live Preview · {activeSizeMeta.label} · {borderWidth}&quot; {selectedColor.name}
+                  </span>
+                </div>
+
+                {/* Wall Background Swatches */}
+                <div className="flex items-center gap-2">
+                  <span
+                    className="text-[10px] uppercase tracking-[0.14em] hidden sm:inline"
+                    style={{ color: wallTone.text }}
+                  >
+                    Wall Tone:
+                  </span>
+                  {WALL_TONES.map((wt) => (
+                    <button
+                      key={wt.id}
+                      type="button"
+                      onClick={() => setWallTone(wt)}
+                      title={wt.name}
+                      className={`w-5 h-5 rounded-full border transition-transform ${
+                        wallTone.id === wt.id
+                          ? 'ring-2 ring-[#B69A78] ring-offset-1 scale-110 border-black/30'
+                          : 'border-black/15 opacity-80 hover:opacity-100'
+                      }`}
+                      style={{ backgroundColor: wt.bg }}
+                    />
+                  ))}
+                </div>
               </div>
-            ) : (
-              <div
-                className="transition-all duration-300 shadow-[0_18px_40px_rgba(23,23,23,0.14)]"
-                style={{
-                  width: `${Math.min(310, Math.max(140, 250 * (clampedW / Math.max(clampedW, clampedH))))}px`,
-                  height: `${Math.min(340, Math.max(140, 270 * (clampedH / Math.max(clampedW, clampedH))))}px`,
-                  padding: '13px',
-                  backgroundColor: selectedColor.hex,
-                  border: '1px solid rgba(0,0,0,0.12)',
-                }}
-              >
-                <div
-                  className="w-full h-full overflow-hidden transition-all duration-200"
-                  style={{
-                    backgroundColor: selectedDesign.hasWhitePati ? '#FFFFFF' : '#171717',
-                    padding:
-                      selectedDesign.id === 'white-pati-museum'
-                        ? '22px'
-                        : selectedDesign.hasWhitePati
-                          ? '14px'
-                          : '0px',
-                  }}
+
+              {/* Center Frame Stage */}
+              <div className="min-h-[380px] sm:min-h-[470px] lg:min-h-[520px] flex flex-col items-center justify-center p-6 sm:p-10 relative">
+                {isDragging && (
+                  <div className="absolute inset-4 border-2 border-dashed border-[#B69A78] bg-white/80 backdrop-blur-sm z-20 flex flex-col items-center justify-center gap-2 rounded-[4px]">
+                    <Upload size={24} className="text-[#171717]" />
+                    <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#171717]">
+                      Drop photograph to preview
+                    </p>
+                  </div>
+                )}
+
+                <div className="relative group">
+                  {selectedColor.name === 'Matte Black' ? (
+                    <div
+                      className="transition-all duration-300 drop-shadow-[0_24px_38px_rgba(0,0,0,0.28)]"
+                      style={{
+                        width: `${activeSizeMeta.previewW}px`,
+                        height: `${activeSizeMeta.previewH}px`,
+                      }}
+                    >
+                      <FrameAssetMockup
+                        designId="classic-borderless"
+                        imageSrc={uploadedPreview}
+                        alt={uploadName}
+                        orientation="portrait"
+                        thicknessPx={framePaddingPx}
+                        className="w-full h-full"
+                      />
+                    </div>
+                  ) : (
+                    <BeveledFrameShell
+                      finish={selectedColor.name}
+                      thicknessPx={framePaddingPx}
+                      showGlassReflection={true}
+                      className="transition-all duration-300"
+                      style={{
+                        width: `${activeSizeMeta.previewW}px`,
+                        height: `${activeSizeMeta.previewH}px`,
+                      }}
+                      contentClassName="bg-[#171717]"
+                    >
+                      <img
+                        src={uploadedPreview}
+                        alt={uploadName}
+                        className="w-full h-full object-cover"
+                      />
+                    </BeveledFrameShell>
+                  )}
+
+                  {/* Quick Hover Photo Swap Overlay */}
+                  <label
+                    htmlFor="home-custom-upload"
+                    className="cursor-pointer absolute bottom-3 right-3 px-3 py-1.5 bg-[#171717]/88 hover:bg-[#171717] text-white text-[10px] font-medium uppercase tracking-[0.14em] rounded-[2px] opacity-0 group-hover:opacity-100 transition-opacity inline-flex items-center gap-1.5 shadow-md"
+                  >
+                    <ImagePlus size={12} />
+                    <span>Change Photo</span>
+                  </label>
+                </div>
+              </div>
+
+              {/* Bottom Spec Strip */}
+              <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-3 border-t border-black/5 text-[11px]">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1" style={{ color: wallTone.text }}>
+                  <span>
+                    <strong className={wallTone.id === 'charcoal' ? 'text-white' : 'text-[#171717]'}>
+                      Frame:
+                    </strong>{' '}
+                    {activeSizeMeta.label}
+                  </span>
+                  <span>
+                    <strong className={wallTone.id === 'charcoal' ? 'text-white' : 'text-[#171717]'}>
+                      Print:
+                    </strong>{' '}
+                    {activeSizeMeta.posterLabel} (300 GSM)
+                  </span>
+                  <span>Clear Glass Included</span>
+                </div>
+
+                <Link
+                  to="/custom-frame"
+                  className="inline-flex items-center gap-1.5 font-medium hover:underline"
+                  style={{ color: wallTone.id === 'charcoal' ? '#E5D3B3' : '#171717' }}
                 >
+                  <Maximize2 size={12} />
+                  <span>Full Wall Simulator</span>
+                </Link>
+              </div>
+            </div>
+          </div>
+
+          {/* RIGHT: Refined Configurator Panel */}
+          <div className="lg:col-span-5 space-y-6">
+            <div className="space-y-2 pb-4 border-b border-[#E9E5DF]">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#B69A78]">
+                Custom Photo Framing Studio
+              </p>
+              <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-[#171717]">
+                Frame Your Moment.
+              </h2>
+              <p className="text-xs sm:text-sm text-[#666666] leading-relaxed">
+                Upload a photo to preview it in our 5 signature Clear Glass frame sizes, printed on 300 GSM archival stock.
+              </p>
+            </div>
+
+            {/* Step 1: Upload Photo Dropzone Card */}
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <label className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#171717]">
+                  1. Your Photograph
+                </label>
+                {isCustomUploaded && (
+                  <button
+                    type="button"
+                    onClick={handleResetSample}
+                    className="text-[11px] text-[#777777] hover:text-[#171717] inline-flex items-center gap-1"
+                  >
+                    <RotateCcw size={11} /> Reset sample
+                  </button>
+                )}
+              </div>
+
+              <label
+                htmlFor="home-custom-upload"
+                className="cursor-pointer group flex items-center gap-3.5 p-3 rounded-[4px] border border-[#E9E5DF] hover:border-[#171717] bg-[#FAF9F6] transition-all"
+              >
+                <div className="w-12 h-14 rounded-[2px] overflow-hidden bg-neutral-200 shrink-0 border border-black/10">
                   <img
                     src={uploadedPreview}
                     alt={uploadName}
                     className="w-full h-full object-cover"
                   />
                 </div>
-              </div>
-            )}
-          </div>
-
-          {/* Right: Focused 3-Step Configurator */}
-          <div className="lg:col-span-6 max-w-lg space-y-8">
-            <div className="space-y-3">
-              <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-[#B69A78]">
-                Custom Framing Studio
-              </p>
-              <h2 className="text-3xl sm:text-5xl font-semibold tracking-[-0.025em] text-[#171717]">
-                Make It Personal.
-              </h2>
-              <p className="text-sm sm:text-base text-[#777777] font-light leading-relaxed">
-                Turn your favourite photographs into timeless framed memories.
-              </p>
-            </div>
-
-            {/* Step 1: Upload Image */}
-            <div>
-              <label
-                htmlFor="home-custom-upload"
-                className="cursor-pointer inline-flex items-center gap-2.5 px-5 py-3 border border-[#171717] text-xs font-medium uppercase tracking-[0.16em] text-[#171717] hover:bg-[#171717] hover:text-white rounded-[2px] transition-colors"
-              >
-                <Upload size={14} strokeWidth={1.6} />
-                <span>Upload Your Photograph</span>
+                <div className="min-w-0 flex-1">
+                  <p className="text-xs font-semibold text-[#171717] truncate">
+                    {isCustomUploaded ? uploadName : 'Choose or Drop Photo Here'}
+                  </p>
+                  <p className="text-[11px] text-[#777777] mt-0.5">
+                    {isCustomUploaded
+                      ? 'Click to replace image (JPG, PNG, WEBP)'
+                      : 'Upload JPG / PNG / WEBP for instant live preview'}
+                  </p>
+                </div>
+                <span className="px-3 py-1.5 bg-white border border-[#E9E5DF] group-hover:bg-[#171717] group-hover:text-white group-hover:border-[#171717] text-[10px] font-semibold uppercase tracking-[0.14em] rounded-[2px] transition-colors shrink-0">
+                  Upload
+                </span>
               </label>
               <input
                 id="home-custom-upload"
@@ -189,133 +402,177 @@ export const CustomFrameSection: React.FC = () => {
               />
             </div>
 
-            {/* Step 2: Frame Size */}
-            <div className="space-y-3">
+            {/* Step 2: Frame Size Tiles */}
+            <div className="space-y-2.5">
               <div className="flex items-center justify-between">
-                <span className="text-[11px] font-medium uppercase tracking-[0.18em] text-[#777777]">
-                  Frame Dimensions
-                </span>
-                <div className="inline-flex border border-[#E9E5DF] rounded-[2px]">
-                  {(['cm', 'in'] as const).map((u) => (
+                <label className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#171717]">
+                  2. Available Size
+                </label>
+                <span className="text-[11px] text-[#777777]">Includes 300 GSM Print</span>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                {AVAILABLE_PHOTO_SIZES.map((sz) => {
+                  const active = selectedSize === sz.id;
+                  const szPrice = getPersonalisedSinglePrice(sz.id, borderWidth);
+                  return (
                     <button
-                      key={u}
+                      key={sz.id}
                       type="button"
-                      onClick={() => handleUnitChange(u)}
-                      className={`px-3 py-1 text-[11px] font-medium uppercase transition-colors ${unit === u ? 'bg-[#171717] text-white' : 'text-[#777777] hover:text-[#171717]'
-                        }`}
+                      onClick={() => setSelectedSize(sz.id)}
+                      className={`p-3 rounded-[4px] border text-left transition-all flex flex-col justify-between gap-2 ${
+                        active
+                          ? 'border-[#171717] bg-[#171717] text-white shadow-sm'
+                          : 'border-[#E9E5DF] bg-white text-[#171717] hover:border-[#171717]/60'
+                      }`}
                     >
-                      {u}
+                      <div className="flex items-center justify-between gap-1">
+                        <span
+                          className={`inline-block border ${sz.ratioClass} ${
+                            active ? 'border-[#B69A78]' : 'border-neutral-400'
+                          }`}
+                        />
+                        <span
+                          className={`text-xs font-bold tabular-nums ${
+                            active ? 'text-[#E7D3B5]' : 'text-[#171717]'
+                          }`}
+                        >
+                          ₹{szPrice.toLocaleString('en-IN')}
+                        </span>
+                      </div>
+                      <div>
+                        <p className="text-xs font-semibold">{sz.label}</p>
+                        <p
+                          className={`text-[10px] mt-0.5 ${
+                            active ? 'text-neutral-300' : 'text-[#777777]'
+                          }`}
+                        >
+                          {sz.posterLabel}
+                        </p>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Clean Coming Soon Callout */}
+              <div className="px-3.5 py-2.5 rounded-[4px] border border-dashed border-[#D8D1C7] bg-[#FAF8F4] flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2 text-xs text-[#555555]">
+                  <Clock size={13} className="text-[#B69A78] shrink-0" />
+                  <span>Need a different custom dimension?</span>
+                </div>
+                <span className="text-[10px] font-semibold uppercase tracking-[0.14em] px-2 py-0.5 bg-white border border-[#E5DEC9] text-[#171717] rounded-[2px] shrink-0">
+                  Coming Soon
+                </span>
+              </div>
+            </div>
+
+            {/* Step 3: Border Profile & Frame Finish */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+              <div className="space-y-2">
+                <label className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#171717] block">
+                  3. Moulding Width
+                </label>
+                <div className="grid grid-cols-2 border border-[#E9E5DF] rounded-[4px] overflow-hidden bg-[#FAF9F6] p-0.5">
+                  {(['0.75', '1'] as WebsiteBorderKey[]).map((bw) => (
+                    <button
+                      key={bw}
+                      type="button"
+                      onClick={() => setBorderWidth(bw)}
+                      className={`py-2 text-xs font-semibold rounded-[2px] transition-all ${
+                        borderWidth === bw
+                          ? 'bg-[#171717] text-white shadow-sm'
+                          : 'text-[#666666] hover:text-[#171717]'
+                      }`}
+                    >
+                      {bw}&quot; Profile
                     </button>
                   ))}
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
-                <div className="border-b border-[#E9E5DF] pb-1.5">
-                  <span className="text-[10px] uppercase tracking-wider text-[#777777] block">
-                    Width ({unit})
-                  </span>
-                  <input
-                    type="number"
-                    min={unit === 'cm' ? 10 : 4}
-                    max={unit === 'cm' ? 150 : 60}
-                    step={unit === 'cm' ? 1 : 0.5}
-                    value={widthVal}
-                    onChange={(e) => setWidthVal(Math.max(1, Number(e.target.value)))}
-                    className="w-full bg-transparent text-base font-medium text-[#171717] focus:outline-none pt-0.5"
-                  />
-                </div>
-                <div className="border-b border-[#E9E5DF] pb-1.5">
-                  <span className="text-[10px] uppercase tracking-wider text-[#777777] block">
-                    Height ({unit})
-                  </span>
-                  <input
-                    type="number"
-                    min={unit === 'cm' ? 10 : 4}
-                    max={unit === 'cm' ? 180 : 72}
-                    step={unit === 'cm' ? 1 : 0.5}
-                    value={heightVal}
-                    onChange={(e) => setHeightVal(Math.max(1, Number(e.target.value)))}
-                    className="w-full bg-transparent text-base font-medium text-[#171717] focus:outline-none pt-0.5"
-                  />
-                </div>
-              </div>
-            </div>
-
-            {/* Step 3: Finish + Mat Style */}
-            <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] font-medium uppercase tracking-[0.18em] text-[#777777]">
-                  Finish — {selectedColor.name}
-                </span>
-                <div className="flex items-center gap-2.5">
+              <div className="space-y-2">
+                <label className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#171717] block">
+                  4. Finish — <span className="font-normal text-[#666666]">{selectedColor.name}</span>
+                </label>
+                <div className="flex items-center gap-3 h-[38px] px-1">
                   {CUSTOM_FINISHES.map((c) => (
                     <button
                       key={c.name}
                       type="button"
                       onClick={() => setSelectedColor(c)}
-                      title={c.name}
-                      className={`w-6 h-6 rounded-full border border-black/15 transition-transform ${selectedColor.name === c.name
-                        ? 'ring-2 ring-[#171717] ring-offset-2 scale-105'
-                        : 'opacity-80 hover:opacity-100'
-                        }`}
-                      style={{ backgroundColor: c.hex }}
-                    />
+                      className={`flex items-center gap-2 px-3 py-1.5 rounded-[4px] border text-xs font-medium transition-all ${
+                        selectedColor.name === c.name
+                          ? 'border-[#171717] bg-[#F5F3EF] text-[#171717]'
+                          : 'border-[#E9E5DF] bg-white text-[#666666] hover:border-[#171717]/50'
+                      }`}
+                    >
+                      <span
+                        className="w-3.5 h-3.5 rounded-full border border-black/20 shrink-0"
+                        style={{ backgroundColor: c.hex }}
+                      />
+                      <span>{c.name}</span>
+                    </button>
                   ))}
                 </div>
               </div>
-
-              {/* White Pati / Frame Design Style Selector temporarily hidden
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                {WALLORA_FRAME_DESIGNS.map((design) => {
-                  const active = selectedDesign.id === design.id;
-                  return (
-                    <button
-                      key={design.id}
-                      type="button"
-                      onClick={() => setSelectedDesignId(design.id)}
-                      className={`px-3 py-2 border text-left rounded-[2px] transition-colors ${
-                        active
-                          ? 'border-[#171717] bg-[#171717] text-white'
-                          : 'border-[#E9E5DF] bg-[#F5F3EF]/60 text-[#171717] hover:border-[#171717]'
-                      }`}
-                    >
-                      <p className="text-[11px] font-medium truncate">{design.shortName}</p>
-                      <p className={`text-[10px] ${active ? 'text-[#E9E5DF]' : 'text-[#777777]'}`}>
-                        {design.hasWhitePati ? `+₹${design.premiumAddon}` : 'Standard'}
-                      </p>
-                    </button>
-                  );
-                })}
-              </div>
-              */}
             </div>
 
-            {/* Price & CTAs */}
-            <div className="pt-6 border-t border-[#E9E5DF] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div>
-                <span className="text-[10px] uppercase tracking-[0.18em] text-[#777777] block">
-                  Estimated Total
-                </span>
-                <span className="text-2xl font-semibold text-[#171717]">₹{estimatedPrice}</span>
+            {/* Order Box */}
+            <div className="p-5 rounded-[4px] bg-[#F7F5F1] border border-[#E9E5DF] space-y-4">
+              <div className="flex items-center justify-between gap-4">
+                <div>
+                  <span className="text-[10px] uppercase tracking-[0.18em] text-[#777777] font-semibold block">
+                    Total ({activeSizeMeta.label} · {borderWidth}&quot; Clear Glass)
+                  </span>
+                  <div className="flex items-baseline gap-2 mt-0.5">
+                    <span className="text-3xl font-bold text-[#171717] tabular-nums">
+                      ₹{totalPrice.toLocaleString('en-IN')}
+                    </span>
+                    <span className="text-[11px] text-[#666666]">+ delivery at checkout</span>
+                  </div>
+                </div>
+
+                {/* Quantity Stepper */}
+                <div className="flex items-center border border-[#D8D1C7] bg-white rounded-[4px]">
+                  <button
+                    type="button"
+                    onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                    className="p-2 text-[#555555] hover:text-[#171717]"
+                    aria-label="Decrease quantity"
+                  >
+                    <Minus size={13} />
+                  </button>
+                  <span className="px-2.5 text-xs font-bold tabular-nums">{quantity}</span>
+                  <button
+                    type="button"
+                    onClick={() => setQuantity((q) => q + 1)}
+                    className="p-2 text-[#555555] hover:text-[#171717]"
+                    aria-label="Increase quantity"
+                  >
+                    <Plus size={13} />
+                  </button>
+                </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
                 <button
                   type="button"
                   onClick={handleAddCustomFrame}
-                  className="px-6 py-3.5 bg-[#171717] hover:bg-black text-white text-xs font-medium uppercase tracking-[0.16em] rounded-[2px] inline-flex items-center gap-2 transition-colors"
+                  className="sm:col-span-7 py-3.5 px-5 bg-[#171717] hover:bg-black text-white text-xs font-semibold uppercase tracking-[0.16em] rounded-[4px] inline-flex items-center justify-center gap-2 transition-colors"
                 >
-                  {addedToast && <Check size={14} />}
-                  <span>{addedToast ? 'Added to Bag' : 'Add to Cart'}</span>
+                  {addedToast ? <Check size={14} className="text-emerald-400" /> : <Sparkles size={14} />}
+                  <span>{addedToast ? 'Added to Bag' : `Add to Cart · ₹${totalPrice}`}</span>
                 </button>
 
-                <Link
-                  to="/custom-frame"
-                  className="px-5 py-3.5 border border-[#E9E5DF] hover:border-[#171717] text-[#171717] text-xs font-medium uppercase tracking-[0.16em] rounded-[2px] transition-colors"
+                <button
+                  type="button"
+                  onClick={handleWhatsAppEnquiry}
+                  className="sm:col-span-5 py-3.5 px-4 bg-white hover:bg-[#FAF9F6] border border-[#171717] text-[#171717] text-xs font-semibold uppercase tracking-[0.14em] rounded-[4px] inline-flex items-center justify-center gap-1.5 transition-colors"
                 >
-                  Create Your Custom Frame
-                </Link>
+                  <MessageCircle size={14} className="text-emerald-700" />
+                  <span>WhatsApp</span>
+                </button>
               </div>
             </div>
           </div>
