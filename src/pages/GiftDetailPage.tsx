@@ -144,23 +144,19 @@ const GiftDetailPage: React.FC = () => {
     }
     personalizationDetails['Border Width'] = `${borderWidth}" Frame Profile`;
 
-    const customSummary = `${selectedSize} (${borderWidth}" Border) • ${
-      sheetType === 'acrylic' ? 'Acrylic Sheet' : 'Clear Glass'
-    }`;
+    const customSummary = `${selectedSize} (${borderWidth}" Border) • Clear Glass`;
 
     addItem(
       {
-        id: `${template.id}-${selectedSize}-${borderWidth}-${sheetType}-${Date.now()}`,
+        id: `${template.id}-${selectedSize}-${borderWidth}-glass-${Date.now()}`,
         title: `${template.name} (Personalized)`,
         slug: `gift/${template.slug}`,
         category: category?.name || 'WALLORA Gift Studio',
         subcategory: template.material,
-        tags: ['Personalized Gift', selectedSize, `${borderWidth}" Border`, sheetType],
+        tags: ['Personalized Gift', selectedSize, `${borderWidth}" Border`, 'glass'],
         image: template.previewImage,
         description: template.description,
-        paperQuality: `${template.material} • ${borderWidth}" Border • ${
-          sheetType === 'acrylic' ? 'Acrylic Sheet' : 'Clear Glass'
-        }`,
+        paperQuality: `${template.material} • ${borderWidth}" Border • Clear Glass`,
         rating: 5.0,
         reviews: 64,
       },

@@ -108,7 +108,7 @@ export const SignatureFrameAndAdminSection: React.FC<SignatureFrameAndAdminSecti
     sheetType === 'acrylic' ? activeBorderRates.onlineAcrylic : activeBorderRates.onlineGlass
   );
   const activeFinish = FRAME_FINISHES[finishIdx];
-  const sheetLabel = sheetType === 'acrylic' ? 'Acrylic Sheet' : 'Clear Glass';
+  const sheetLabel = 'Clear Glass';
   const posterModeLabel = includePoster
     ? `With ${activeSizeEntry.posterSize} ${activeSizeEntry.paperSpec} Poster`
     : 'Frame Only (Without Poster)';
@@ -116,7 +116,7 @@ export const SignatureFrameAndAdminSection: React.FC<SignatureFrameAndAdminSecti
   const handleAddOnlineFrame = () => {
     addItem(
       {
-        id: `sig-${activeSizeEntry.id}-${borderWidth}-${sheetType}-${
+        id: `sig-${activeSizeEntry.id}-${borderWidth}-glass-${
           includePoster ? 'poster' : 'frameonly'
         }-${activeFinish.name.toLowerCase().replace(/\s+/g, '-')}`,
         title: `${activeSizeEntry.frameSize} Frame (${borderWidth}" • ${sheetLabel}${
@@ -298,7 +298,7 @@ export const SignatureFrameAndAdminSection: React.FC<SignatureFrameAndAdminSecti
                         <div
                           className="absolute inset-0 pointer-events-none"
                           style={{
-                            opacity: sheetType === 'acrylic' ? 0.14 : 0.28,
+                            opacity: 0.28,
                             background:
                               'linear-gradient(125deg, rgba(255,255,255,0.45) 0%, rgba(255,255,255,0) 45%)',
                           }}

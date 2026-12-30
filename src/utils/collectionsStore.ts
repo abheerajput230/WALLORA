@@ -364,7 +364,7 @@ export const DEFAULT_ADMIN_COLLECTIONS: WalloraCollectionRecord[] = [
         id: 'gl-5',
         productId: 'wlr-6x8-acr-050',
         label: 'Small Accent L2',
-        image: CAR_1,
+        image: ART_5,
         sizeLabel: '6×8"',
         material: 'Matte Black',
         sheet: 'acrylic',
@@ -378,7 +378,7 @@ export const DEFAULT_ADMIN_COLLECTIONS: WalloraCollectionRecord[] = [
         id: 'gl-6',
         productId: 'wlr-6x8-acr-050',
         label: 'Small Accent R1',
-        image: CAR_2,
+        image: ART_6,
         sizeLabel: '6×8"',
         material: 'Matte Black',
         sheet: 'acrylic',
@@ -392,7 +392,7 @@ export const DEFAULT_ADMIN_COLLECTIONS: WalloraCollectionRecord[] = [
         id: 'gl-7',
         productId: 'wlr-6x8-acr-050',
         label: 'Small Accent R2',
-        image: CAR_3,
+        image: ART_7,
         sizeLabel: '6×8"',
         material: 'Matte Black',
         sheet: 'acrylic',
@@ -466,7 +466,7 @@ export const DEFAULT_ADMIN_COLLECTIONS: WalloraCollectionRecord[] = [
         id: 'as-1',
         productId: 'wlr-13x19-acr-050',
         label: '13×19" Hero Frames',
-        image: CAR_1,
+        image: ART_5,
         sizeLabel: '13×19"',
         material: 'Matte Black',
         sheet: 'acrylic',
@@ -565,7 +565,7 @@ export function generateGalleryPresetSlots(
     itemsList.push({ prod: smallProd, role: `Small ${smallProd.frameSize}`, w: 12, h: 32 });
   }
 
-  const galleryImgs = [ART_4, ART_2, ART_1, ART_3, CAR_1, CAR_2, CAR_3];
+  const galleryImgs = [ART_4, ART_2, ART_1, ART_3, ART_5, ART_6, ART_7];
 
   itemsList.forEach((entry, idx) => {
     const col = idx % cols;
