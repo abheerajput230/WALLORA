@@ -31,6 +31,9 @@ const Footer = () => {
             <Link to="/custom-frames" className="hover:text-white transition-colors">
               Custom
             </Link>
+            <Link to="/price-list" className="hover:text-white transition-colors">
+              Price List
+            </Link>
             <Link to="/wall-stories" className="hover:text-white transition-colors">
               Wall Stories
             </Link>

@@ -32,6 +32,7 @@ import GiftStudioPage from "@/pages/GiftStudioPage";
 import GiftDetailPage from "@/pages/GiftDetailPage";
 import MakeYourWallPage from "@/pages/MakeYourWallPage";
 import WallStoriesPage from "@/pages/WallStoriesPage";
+import PriceListPage from "@/pages/PriceListPage";
 import NotFound from "@/pages/NotFound";
 import { PRIVATE_RATES_PATH, PRIVATE_STUDIO_PATH } from "@/utils/adminSecurity";
 
@@ -115,6 +116,7 @@ const App = () => (
                   <Route path="/gift/:slug" element={<GiftDetailPage />} />
                   <Route path="/make-your-wall" element={<MakeYourWallPage />} />
                   <Route path="/wall-stories" element={<WallStoriesPage />} />
+                  <Route path="/price-list" element={<PriceListPage />} />
 
                   {/* 404 */}
                   <Route path="*" element={<NotFound />} />

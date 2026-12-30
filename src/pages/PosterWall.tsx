@@ -47,7 +47,7 @@ const PosterWallPage = () => {
         packCat.includes(sel) ||
         sel.includes(packCat) ||
         (sel.includes('god') && packCat.includes('devo')) ||
-        (sel.includes('marvel') && packCat.includes('super')) ||
+        (sel.includes('marvel') && (packCat.includes('marvel') || packCat.includes('superhero'))) ||
         (sel.includes('sport') && packCat.includes('sport'))
       );
     });

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 
 export type FrameSizeId = '9x13' | '9x11' | '7x9' | '6x8' | '13x19';
-export type BorderWidthId = '0.5' | '0.75';
+export type BorderWidthId = '0.75' | '1';
 export type SheetTypeId = 'glass' | 'acrylic';
 
 export interface BorderSheetRateSpec {
@@ -48,21 +48,21 @@ export const DEFAULT_FRAME_SIZE_RATES: FrameSizeRateEntry[] = [
     paperSpec: '300 GSM',
     aspectClass: 'aspect-[13/19]',
     aspectRatio: '13 / 19',
-    comparePrice: 1099,
+    comparePrice: 1199,
     posterAddon: 50,
     borders: {
-      '0.5': {
-        onlineGlass: 649,
-        onlineAcrylic: 549,
+      '0.75': {
+        onlineGlass: 849,
+        onlineAcrylic: 699,
         offlineGlass: 489,
         offlineAcrylic: 439,
         bulkQty: 10,
         bulkOfflineGlass: 449,
         bulkOfflineAcrylic: 399,
       },
-      '0.75': {
-        onlineGlass: 849,
-        onlineAcrylic: 749,
+      '1': {
+        onlineGlass: 1099,
+        onlineAcrylic: 949,
         offlineGlass: 589,
         offlineAcrylic: 529,
         bulkQty: 10,
@@ -79,21 +79,21 @@ export const DEFAULT_FRAME_SIZE_RATES: FrameSizeRateEntry[] = [
     paperSpec: '300 GSM',
     aspectClass: 'aspect-[9/13]',
     aspectRatio: '9 / 13',
-    comparePrice: 449,
+    comparePrice: 499,
     posterAddon: 30,
     borders: {
-      '0.5': {
-        onlineGlass: 249,
-        onlineAcrylic: 199,
+      '0.75': {
+        onlineGlass: 369,
+        onlineAcrylic: 349,
         offlineGlass: 200,
         offlineAcrylic: 179,
         bulkQty: 10,
         bulkOfflineGlass: 175,
         bulkOfflineAcrylic: 155,
       },
-      '0.75': {
-        onlineGlass: 289,
-        onlineAcrylic: 249,
+      '1': {
+        onlineGlass: 409,
+        onlineAcrylic: 389,
         offlineGlass: 229,
         offlineAcrylic: 199,
         bulkQty: 10,
@@ -110,21 +110,21 @@ export const DEFAULT_FRAME_SIZE_RATES: FrameSizeRateEntry[] = [
     paperSpec: '300 GSM',
     aspectClass: 'aspect-[9/11]',
     aspectRatio: '9 / 11',
-    comparePrice: 399,
+    comparePrice: 449,
     posterAddon: 20,
     borders: {
-      '0.5': {
-        onlineGlass: 199,
-        onlineAcrylic: 169,
+      '0.75': {
+        onlineGlass: 339,
+        onlineAcrylic: 319,
         offlineGlass: 169,
         offlineAcrylic: 139,
         bulkQty: 10,
         bulkOfflineGlass: 149,
         bulkOfflineAcrylic: 119,
       },
-      '0.75': {
-        onlineGlass: 239,
-        onlineAcrylic: 199,
+      '1': {
+        onlineGlass: 379,
+        onlineAcrylic: 359,
         offlineGlass: 189,
         offlineAcrylic: 159,
         bulkQty: 10,
@@ -141,21 +141,21 @@ export const DEFAULT_FRAME_SIZE_RATES: FrameSizeRateEntry[] = [
     paperSpec: '300 GSM',
     aspectClass: 'aspect-[7/9]',
     aspectRatio: '7 / 9',
-    comparePrice: 329,
+    comparePrice: 379,
     posterAddon: 25,
     borders: {
-      '0.5': {
-        onlineGlass: 179,
-        onlineAcrylic: 149,
+      '0.75': {
+        onlineGlass: 299,
+        onlineAcrylic: 279,
         offlineGlass: 149,
         offlineAcrylic: 129,
         bulkQty: 10,
         bulkOfflineGlass: 129,
         bulkOfflineAcrylic: 109,
       },
-      '0.75': {
-        onlineGlass: 209,
-        onlineAcrylic: 179,
+      '1': {
+        onlineGlass: 339,
+        onlineAcrylic: 319,
         offlineGlass: 169,
         offlineAcrylic: 149,
         bulkQty: 10,
@@ -172,21 +172,21 @@ export const DEFAULT_FRAME_SIZE_RATES: FrameSizeRateEntry[] = [
     paperSpec: '300 GSM',
     aspectClass: 'aspect-[6/8]',
     aspectRatio: '6 / 8',
-    comparePrice: 279,
+    comparePrice: 329,
     posterAddon: 20,
     borders: {
-      '0.5': {
-        onlineGlass: 149,
-        onlineAcrylic: 129,
+      '0.75': {
+        onlineGlass: 269,
+        onlineAcrylic: 249,
         offlineGlass: 119,
         offlineAcrylic: 99,
         bulkQty: 10,
         bulkOfflineGlass: 99,
         bulkOfflineAcrylic: 85,
       },
-      '0.75': {
-        onlineGlass: 179,
-        onlineAcrylic: 149,
+      '1': {
+        onlineGlass: 309,
+        onlineAcrylic: 289,
         offlineGlass: 139,
         offlineAcrylic: 119,
         bulkQty: 10,
@@ -240,7 +240,7 @@ export const DEFAULT_EXTRA_OFFLINE_RATES: OfflineExtraRateRow[] = [
   },
 ];
 
-const STORAGE_SIZE_RATES_KEY = 'wallora_admin_size_rates_v6';
+const STORAGE_SIZE_RATES_KEY = 'wallora_admin_size_rates_v7';
 const STORAGE_EXTRA_RATES_KEY = 'wallora_admin_extra_rates_v4';
 const STORAGE_PASS_HASH_KEY = 'wallora_admin_pass_hash_v1';
 const DEFAULT_ADMIN_PASS_HASH = '59b8f44e';
@@ -379,7 +379,8 @@ export function getOnlineFramePriceForSpec(
   if (mapped) {
     const entry = sizeRates.find((r) => r.id === mapped);
     if (!entry) return null;
-    const bSpec = entry.borders[borderWidth];
+    const bSpec = entry.borders[borderWidth] || entry.borders['0.75'] || Object.values(entry.borders)[0];
+    if (!bSpec) return null;
     const withPosterPrice =
       sheetType === 'acrylic' ? bSpec.onlineAcrylic : bSpec.onlineGlass;
     return withPoster ? withPosterPrice : Math.max(0, withPosterPrice - (entry.posterAddon || 0));
@@ -390,12 +391,12 @@ export function getOnlineFramePriceForSpec(
     const extra = extraRates.find((r) => r.id === 'off-a3-frame');
     if (extra) {
       const base = sheetType === 'acrylic' ? extra.onlineAcrylic : extra.onlineGlass;
-      return borderWidth === '0.75' ? base + 50 : base;
+      return borderWidth === '1' ? base + 50 : base;
     }
   }
   if (s === '18×24' || s === '18x24') {
     const base = sheetType === 'acrylic' ? 1049 : 1199;
-    return borderWidth === '0.75' ? base + 100 : base;
+    return borderWidth === '1' ? base + 100 : base;
   }
   return null;
 }

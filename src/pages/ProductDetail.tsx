@@ -17,8 +17,6 @@ import {
 } from 'lucide-react';
 import { motion } from 'framer-motion';
 import {
-  products,
-  SIZES_LIST,
   SIZE_PRICING,
   FRAME_OPTIONS,
   PosterSize,
@@ -27,8 +25,10 @@ import {
   PASSE_PARTOUT_MAT_EXTRA,
   generateProductWhatsAppUrl,
   FREE_SHIPPING_THRESHOLD,
-  Product,
+  MINIMUM_ORDER_AMOUNT,
 } from '@/data/products';
+
+const PRODUCT_DETAIL_SIZES: PosterSize[] = ['9 × 13', '13 × 19'];
 import { getRawProducts } from '@/data/rawPosters';
 import { useCart } from '@/context/CartContext';
 import ProductCard from '@/components/ProductCard';
@@ -77,17 +77,15 @@ const ProductDetail = () => {
   const initialBorderParam = searchParams.get('border') as BorderWidthId | null;
   const initialSheetParam = searchParams.get('sheet') as SheetTypeId | null;
   const validInitialSize: PosterSize =
-    initialSizeParam && SIZES_LIST.includes(initialSizeParam) ? initialSizeParam : '9 × 13';
+    initialSizeParam && PRODUCT_DETAIL_SIZES.includes(initialSizeParam) ? initialSizeParam : '9 × 13';
 
   const [selectedSize, setSelectedSize] = useState<PosterSize>(validInitialSize);
-  const [isFramed, setIsFramed] = useState<boolean>(
-    searchParams.get('mat') === '1' || Boolean(initialSizeParam) || Boolean(initialSheetParam)
-  );
+  const isFramed = true;
   const [borderWidth, setBorderWidth] = useState<BorderWidthId>(
-    initialBorderParam === '0.75' ? '0.75' : '0.5'
+    initialBorderParam === '1' ? '1' : '0.75'
   );
   const [sheetType, setSheetType] = useState<SheetTypeId>(
-    initialSheetParam === 'acrylic' ? 'acrylic' : 'glass'
+    initialSheetParam === 'glass' ? 'glass' : 'acrylic'
   );
   const [withPosterInFrame, setWithPosterInFrame] = useState<boolean>(true);
   const [withMat, setWithMat] = useState<boolean>(searchParams.get('mat') === '1');
@@ -130,9 +128,10 @@ const ProductDetail = () => {
     dynamicFramedBase !== null
       ? dynamicFramedBase + (withMat ? PASSE_PARTOUT_MAT_EXTRA : 0)
       : calculatePrice(selectedSize, true, withMat);
-  const unitPrice = isFramed ? framedRate : calculatePrice(selectedSize, false, false);
-  const originalUnitPrice = calculateOriginalPrice(selectedSize, isFramed, withMat);
+  const unitPrice = framedRate;
+  const originalUnitPrice = calculateOriginalPrice(selectedSize, true, withMat);
   const totalPrice = unitPrice * quantity;
+  const meetsMinimumOrder = totalPrice >= MINIMUM_ORDER_AMOUNT;
   const discountPercent = Math.round(((originalUnitPrice - unitPrice) / originalUnitPrice) * 100);
 
   // Related posters matching current poster category
@@ -141,9 +140,8 @@ const ProductDetail = () => {
     .slice(0, 4);
 
   const specDesc = isFramed
-    ? `${borderWidth}" Border • ${sheetType === 'acrylic' ? 'Acrylic Sheet' : 'Clear Glass'} • ${
-        withPosterInFrame ? 'With 300 GSM Poster' : 'Frame Only (Without Poster)'
-      }${withMat ? ' + Mat' : ''}`
+    ? `${borderWidth}" Border • ${sheetType === 'acrylic' ? 'Acrylic Sheet' : 'Clear Glass'} • ${withPosterInFrame ? 'With 300 GSM Poster' : 'Frame Only (Without Poster)'
+    }${withMat ? ' + Mat' : ''}`
     : undefined;
 
   const handleAddToCart = () => {
@@ -174,13 +172,18 @@ const ProductDetail = () => {
   };
 
   const handleWhatsAppOrder = () => {
+    if (!meetsMinimumOrder) return;
     const url = generateProductWhatsAppUrl(
       product,
       selectedSize,
       isFramed,
       selectedFrameColor,
       quantity,
-      withMat
+      withMat,
+      unitPrice,
+      `${borderWidth}" Border • ${sheetType === 'acrylic' ? 'Acrylic Sheet' : 'Clear Glass'} • ${
+        withPosterInFrame ? 'With 300 GSM Poster' : 'Frame Only'
+      }`
     );
     window.open(url, '_blank', 'noopener,noreferrer');
   };
@@ -234,12 +237,8 @@ const ProductDetail = () => {
                       imageSrc={product.image}
                       alt={product.title}
                       frameColor={
-                        selectedFrameColor === 'Natural Oak Wood'
-                          ? 'wood'
-                          : selectedFrameColor === 'Studio White'
+                        selectedFrameColor === 'Studio White'
                           ? 'white'
-                          : selectedFrameColor === 'Champagne Gold'
-                          ? 'gold'
                           : 'black'
                       }
                       aspectRatio={activeSizeScale.aspectClass}
@@ -265,30 +264,11 @@ const ProductDetail = () => {
                 </div>
               </div>
 
-              {/* Framing Mode Toggle Buttons */}
-              <div className="mt-6 flex items-center justify-center gap-3">
-                <button
-                  type="button"
-                  onClick={() => setIsFramed(false)}
-                  className={`px-4 py-2 text-xs font-semibold rounded-full border transition-all ${
-                    !isFramed
-                      ? 'bg-neutral-900 text-white border-neutral-900 shadow-sm'
-                      : 'bg-neutral-100 text-neutral-600 border-neutral-200 hover:bg-neutral-200'
-                  }`}
-                >
-                  Unframed View
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setIsFramed(true)}
-                  className={`px-4 py-2 text-xs font-semibold rounded-full border transition-all ${
-                    isFramed
-                      ? 'bg-neutral-900 text-white border-neutral-900 shadow-sm'
-                      : 'bg-neutral-100 text-neutral-600 border-neutral-200 hover:bg-neutral-200'
-                  }`}
-                >
-                  Framed Live Simulation
-                </button>
+              {/* Framed Edition Badge */}
+              <div className="mt-5 flex items-center justify-center">
+                <span className="px-4 py-1.5 text-[11px] font-semibold rounded-full border bg-neutral-900 text-white border-neutral-900 shadow-sm">
+                  Framed Ready-to-Hang Edition • Min Order ₹{MINIMUM_ORDER_AMOUNT}
+                </span>
               </div>
 
               {/* Wishlist Heart */}
@@ -361,20 +341,18 @@ const ProductDetail = () => {
                 )}
               </div>
             </div>
-
-            {/* 1. Size Selection */}
             <div>
               <div className="flex items-center justify-between mb-2.5">
                 <label className="text-xs font-bold uppercase tracking-wider text-neutral-800">
-                  1. Frame Size (A4 Exclusive)
+                  1. Frame Size
                 </label>
                 <span className="text-xs text-neutral-500">
                   {SIZE_PRICING[selectedSize].dimensions}
                 </span>
               </div>
 
-              <div className="grid grid-cols-1 gap-2.5">
-                {SIZES_LIST.map(size => {
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                {PRODUCT_DETAIL_SIZES.map(size => {
                   const szFramedPrice =
                     getOnlineFramePriceForSpec(
                       size,
@@ -388,31 +366,32 @@ const ProductDetail = () => {
                     ? szFramedPrice + (withMat ? PASSE_PARTOUT_MAT_EXTRA : 0)
                     : calculatePrice(size, false, false);
                   const isSelected = selectedSize === size;
+                  const posterLabel =
+                    size === '13 × 19'
+                      ? 'Poster: 12 × 18 in (A3, 300 GSM)'
+                      : 'Poster: 8 × 12 in (A4, 300 GSM)';
                   return (
                     <button
                       key={size}
                       type="button"
                       onClick={() => setSelectedSize(size)}
-                      className={`p-3 rounded-xl border text-left transition-all flex items-center justify-between ${
-                        isSelected
-                          ? 'border-neutral-900 bg-neutral-900 text-white shadow-md'
-                          : 'border-[#E5E5E5] bg-white text-neutral-800 hover:border-neutral-400'
-                      }`}
+                      className={`p-3 rounded-xl border text-left transition-all flex items-center justify-between gap-2 ${isSelected
+                        ? 'border-neutral-900 bg-neutral-900 text-white shadow-md'
+                        : 'border-[#E5E5E5] bg-white text-neutral-800 hover:border-neutral-400'
+                        }`}
                     >
-                      <div>
+                      <div className="min-w-0">
                         <div className="font-bold text-sm">{size}&quot; Frame</div>
                         <div
-                          className={`text-[11px] mt-0.5 ${
-                            isSelected ? 'text-neutral-300' : 'text-neutral-500'
-                          }`}
+                          className={`text-[11px] mt-0.5 ${isSelected ? 'text-neutral-300' : 'text-neutral-500'
+                            }`}
                         >
-                          Poster: A4 (8 × 12 in, 300 GSM) • Short / other sizes unavailable
+                          {posterLabel}
                         </div>
                       </div>
                       <div
-                        className={`text-sm font-semibold ${
-                          isSelected ? 'text-white' : 'text-neutral-900'
-                        }`}
+                        className={`text-sm font-semibold shrink-0 ${isSelected ? 'text-white' : 'text-neutral-900'
+                          }`}
                       >
                         ₹{sizePrice}
                       </div>
@@ -422,69 +401,17 @@ const ProductDetail = () => {
               </div>
             </div>
 
-            {/* 2. Framing Option Selection */}
-            <div>
-              <label className="text-xs font-bold uppercase tracking-wider text-neutral-800 block mb-2.5">
-                2. Framing Option
-              </label>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {/* Without Frame Card */}
-                <button
-                  type="button"
-                  onClick={() => setIsFramed(false)}
-                  className={`p-4 rounded-xl border text-left transition-all relative ${
-                    !isFramed
-                      ? 'border-neutral-900 bg-white ring-2 ring-neutral-900/10 shadow-sm'
-                      : 'border-[#E5E5E5] bg-white/70 hover:border-neutral-300 text-neutral-600'
-                  }`}
-                >
-                  <div className="flex items-center justify-between mb-1">
-                    <span className="font-bold text-sm text-neutral-900">
-                      Without Frame
-                    </span>
-                    <span className="text-sm font-bold text-neutral-900">
-                      ₹{SIZE_PRICING[selectedSize].unframedPrice}
-                    </span>
-                  </div>
-                  <p className="text-xs text-neutral-500 leading-snug">
-                    Rolled print on 300 GSM Archival Matte Paper in protective tube.
-                  </p>
-                  {!isFramed && (
-                    <div className="absolute top-2 right-2 text-neutral-900">
-                      <Check size={16} />
-                    </div>
-                  )}
-                </button>
-
-                {/* With Frame Card */}
-                <button
-                  type="button"
-                  onClick={() => setIsFramed(true)}
-                  className={`p-4 rounded-xl border text-left transition-all relative ${
-                    isFramed
-                      ? 'border-neutral-900 bg-white ring-2 ring-neutral-900/10 shadow-sm'
-                      : 'border-[#E5E5E5] bg-white/70 hover:border-neutral-300 text-neutral-600'
-                  }`}
-                >
-                  <div className="flex items-center justify-between mb-1">
-                    <span className="font-bold text-sm text-neutral-900">
-                      With Premium Frame
-                    </span>
-                    <span className="text-sm font-bold text-neutral-900">
-                      ₹{framedRate}
-                    </span>
-                  </div>
-                  <p className="text-xs text-neutral-500 leading-snug">
-                    1" engineered pine moulding, clear acrylic glass & wall hooks.
-                  </p>
-                  {isFramed && (
-                    <div className="absolute top-2 right-2 text-neutral-900">
-                      <Check size={16} />
-                    </div>
-                  )}
-                </button>
+            {/* 2. Framing Note (Single unframed poster disabled; framed editions start at ₹349) */}
+            <div className="p-3.5 rounded-xl bg-white border border-[#E5E5E5] flex items-center justify-between gap-3">
+              <div>
+                <span className="text-xs font-bold uppercase tracking-wider text-neutral-900 block">
+                  Framed Edition Included
+                </span>
+                <p className="text-[11px] text-neutral-500 mt-0.5">
+                  Single unframed posters are not sold individually. Minimum order ₹{MINIMUM_ORDER_AMOUNT}.
+                </p>
               </div>
+              <span className="text-sm font-bold text-neutral-900 shrink-0">₹{framedRate}</span>
             </div>
 
             {/* 3. Frame Color (Only when framed) */}
@@ -511,11 +438,10 @@ const ProductDetail = () => {
                         key={frame.label}
                         type="button"
                         onClick={() => setSelectedFrameColor(frame.label)}
-                        className={`p-2.5 rounded-xl border flex items-center gap-2.5 transition-all ${
-                          isSelected
-                            ? 'border-neutral-900 bg-white shadow-sm ring-1 ring-neutral-900'
-                            : 'border-[#E5E5E5] bg-white hover:border-neutral-300'
-                        }`}
+                        className={`p-2.5 rounded-xl border flex items-center gap-2.5 transition-all ${isSelected
+                          ? 'border-neutral-900 bg-white shadow-sm ring-1 ring-neutral-900'
+                          : 'border-[#E5E5E5] bg-white hover:border-neutral-300'
+                          }`}
                       >
                         <span
                           className="w-4 h-4 rounded-full border border-neutral-300 flex-shrink-0"
@@ -535,16 +461,15 @@ const ProductDetail = () => {
                       Border Moulding Width
                     </label>
                     <div className="grid grid-cols-2 gap-2">
-                      {(['0.5', '0.75'] as BorderWidthId[]).map((bw) => (
+                      {(['0.75', '1'] as BorderWidthId[]).map((bw) => (
                         <button
                           key={bw}
                           type="button"
                           onClick={() => setBorderWidth(bw)}
-                          className={`py-2 px-3 rounded-xl border text-xs font-bold transition-all ${
-                            borderWidth === bw
-                              ? 'border-neutral-900 bg-neutral-900 text-white'
-                              : 'border-[#E5E5E5] bg-white text-neutral-800 hover:border-neutral-300'
-                          }`}
+                          className={`py-2 px-3 rounded-xl border text-xs font-bold transition-all ${borderWidth === bw
+                            ? 'border-neutral-900 bg-neutral-900 text-white'
+                            : 'border-[#E5E5E5] bg-white text-neutral-800 hover:border-neutral-300'
+                            }`}
                         >
                           {bw} inch Border
                         </button>
@@ -562,11 +487,10 @@ const ProductDetail = () => {
                           key={sh}
                           type="button"
                           onClick={() => setSheetType(sh)}
-                          className={`py-2 px-3 rounded-xl border text-xs font-bold transition-all ${
-                            sheetType === sh
-                              ? 'border-neutral-900 bg-neutral-900 text-white'
-                              : 'border-[#E5E5E5] bg-white text-neutral-800 hover:border-neutral-300'
-                          }`}
+                          className={`py-2 px-3 rounded-xl border text-xs font-bold transition-all ${sheetType === sh
+                            ? 'border-neutral-900 bg-neutral-900 text-white'
+                            : 'border-[#E5E5E5] bg-white text-neutral-800 hover:border-neutral-300'
+                            }`}
                         >
                           {sh === 'acrylic' ? 'Acrylic Sheet' : 'Clear Glass'}
                         </button>
@@ -586,11 +510,10 @@ const ProductDetail = () => {
                         key={String(opt.val)}
                         type="button"
                         onClick={() => setWithPosterInFrame(opt.val)}
-                        className={`py-2 px-3 rounded-xl border text-xs font-bold transition-all ${
-                          withPosterInFrame === opt.val
-                            ? 'border-neutral-900 bg-neutral-900 text-white'
-                            : 'border-[#E5E5E5] bg-white text-neutral-800 hover:border-neutral-300'
-                        }`}
+                        className={`py-2 px-3 rounded-xl border text-xs font-bold transition-all ${withPosterInFrame === opt.val
+                          ? 'border-neutral-900 bg-neutral-900 text-white'
+                          : 'border-[#E5E5E5] bg-white text-neutral-800 hover:border-neutral-300'
+                          }`}
                       >
                         {opt.label}
                       </button>
@@ -648,14 +571,30 @@ const ProductDetail = () => {
 
             {/* Action Buttons: WhatsApp & Cart */}
             <div className="space-y-3 pt-2">
+              {!meetsMinimumOrder && (
+                <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
+                  Minimum order amount is <strong>₹{MINIMUM_ORDER_AMOUNT}</strong>. Increase quantity or choose{' '}
+                  <strong>With 300 GSM Poster</strong> to reach ₹{MINIMUM_ORDER_AMOUNT}.
+                </div>
+              )}
+
               {/* Primary Action 1: Direct WhatsApp Enquiry / Order */}
               <button
                 type="button"
                 onClick={handleWhatsAppOrder}
-                className="w-full py-4 px-6 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-sm flex items-center justify-center gap-2.5 shadow-lg shadow-emerald-700/20 transition-all hover:scale-[1.01] active:scale-[0.99]"
+                disabled={!meetsMinimumOrder}
+                className={`w-full py-4 px-6 font-bold rounded-xl text-sm flex items-center justify-center gap-2.5 transition-all ${
+                  meetsMinimumOrder
+                    ? 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-lg shadow-emerald-700/20 hover:scale-[1.01] active:scale-[0.99]'
+                    : 'bg-neutral-200 text-neutral-500 cursor-not-allowed'
+                }`}
               >
                 <MessageCircle size={20} />
-                <span>Order via WhatsApp (Instant Confirmation)</span>
+                <span>
+                  {meetsMinimumOrder
+                    ? 'Order via WhatsApp (Instant Confirmation)'
+                    : `Minimum Order ₹${MINIMUM_ORDER_AMOUNT} Required`}
+                </span>
               </button>
 
               {/* Action 2: Add to Cart & Buy Now */}
@@ -753,7 +692,15 @@ const ProductDetail = () => {
 
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
               {related.map((p, i) => (
-                <ProductCard key={p.id} product={p} index={i} />
+                <ProductCard
+                  key={p.id}
+                  product={p}
+                  index={i}
+                  framed={true}
+                  size={selectedSize}
+                  borderWidth={borderWidth}
+                  sheetType={sheetType}
+                />
               ))}
             </div>
           </div>

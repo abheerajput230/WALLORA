@@ -17,10 +17,13 @@ const CartSidebar = () => {
     shippingFee,
     finalPrice,
     freeShippingRemaining,
+    minimumOrderAmount,
+    minimumOrderRemaining,
+    isMinimumOrderMet,
   } = useCart();
 
   const handleWhatsAppOrder = () => {
-    if (items.length === 0) return;
+    if (items.length === 0 || !isMinimumOrderMet) return;
     const url = generateCartWhatsAppUrl(
       items,
       undefined,
@@ -272,24 +275,51 @@ const CartSidebar = () => {
                   </div>
                 </div>
 
+                {/* Minimum ₹349 Order Requirement Notice */}
+                {!isMinimumOrderMet && (
+                  <div className="p-3 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-900 leading-relaxed">
+                    <strong>Minimum order ₹{minimumOrderAmount} required.</strong> Single low-value posters cannot be ordered alone — add{' '}
+                    <strong>₹{minimumOrderRemaining}</strong> more to checkout.
+                  </div>
+                )}
+
                 {/* Primary Action 1: Instant WhatsApp Order */}
                 <button
                   onClick={handleWhatsAppOrder}
-                  className="w-full py-3.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl flex items-center justify-center gap-2 shadow-sm transition-colors text-sm"
+                  disabled={!isMinimumOrderMet}
+                  className={`w-full py-3.5 px-4 font-semibold rounded-xl flex items-center justify-center gap-2 shadow-sm transition-colors text-sm ${
+                    isMinimumOrderMet
+                      ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
+                      : 'bg-neutral-200 text-neutral-500 cursor-not-allowed'
+                  }`}
                 >
                   <MessageCircle size={18} />
-                  <span>Order Entire Cart via WhatsApp</span>
+                  <span>
+                    {isMinimumOrderMet
+                      ? 'Order Entire Cart via WhatsApp'
+                      : `Add ₹${minimumOrderRemaining} more (Min ₹${minimumOrderAmount})`}
+                  </span>
                 </button>
 
                 {/* Secondary Action 2: Online Checkout */}
-                <Link
-                  to="/checkout"
-                  onClick={() => setIsOpen(false)}
-                  className="w-full py-3 px-4 bg-neutral-900 hover:bg-neutral-800 text-white font-semibold rounded-xl flex items-center justify-center gap-2 transition-colors text-sm"
-                >
-                  <span>Proceed to Online Checkout</span>
-                  <ArrowRight size={16} />
-                </Link>
+                {isMinimumOrderMet ? (
+                  <Link
+                    to="/checkout"
+                    onClick={() => setIsOpen(false)}
+                    className="w-full py-3 px-4 bg-neutral-900 hover:bg-neutral-800 text-white font-semibold rounded-xl flex items-center justify-center gap-2 transition-colors text-sm"
+                  >
+                    <span>Proceed to Online Checkout</span>
+                    <ArrowRight size={16} />
+                  </Link>
+                ) : (
+                  <button
+                    type="button"
+                    disabled
+                    className="w-full py-3 px-4 bg-neutral-200 text-neutral-500 font-semibold rounded-xl flex items-center justify-center gap-2 text-sm cursor-not-allowed"
+                  >
+                    <span>Minimum Order ₹{minimumOrderAmount} Required</span>
+                  </button>
+                )}
               </div>
             )}
           </motion.div>

@@ -24,6 +24,9 @@ interface ThemeTab {
 
 const THEME_TABS: ThemeTab[] = [
   { id: 'gods', label: 'Gods & Bhakti', matchKey: 'Gods & Devotional' },
+  { id: 'typography', label: 'Typography Art', matchKey: 'Typography Art' },
+  { id: 'aesthetic', label: 'Aesthetic Prints', matchKey: 'Aesthetic Prints' },
+  { id: 'minimalist', label: 'Minimalist Collection', matchKey: 'Minimalist Collection' },
   { id: 'cars', label: 'Cars', matchKey: 'Cars & Supercars' },
   { id: 'bikes', label: 'Bikes', matchKey: 'Bikes & Superbikes' },
   { id: 'art', label: 'Art & Vintage', matchKey: 'Vintage & Retro' },
@@ -50,7 +53,7 @@ export const FrameThemesSection: React.FC = () => {
   const [activeThemeId, setActiveThemeId] = useState<string>('gods');
   const [selectedDesignId, setSelectedDesignId] = useState<FrameDesignId>('classic-borderless');
   const [selectedSize, setSelectedSize] = useState<GenreSizeKey>('9x13');
-  const [borderWidth, setBorderWidth] = useState<BorderWidthId>('0.5');
+  const [borderWidth, setBorderWidth] = useState<BorderWidthId>('0.75');
   const [sheetType, setSheetType] = useState<SheetTypeId>('acrylic');
   const [addedId, setAddedId] = useState<string | null>(null);
 
@@ -59,11 +62,11 @@ export const FrameThemesSection: React.FC = () => {
   const sizeMeta = GENRE_SIZE_OPTIONS.find((s) => s.id === selectedSize) || GENRE_SIZE_OPTIONS[0];
   const liveOnlinePrice =
     getOnlineFramePriceForSpec(selectedSize, borderWidth, sheetType, sizeRates, extraRates) ??
-    249;
+    349;
   const unitPrice = liveOnlinePrice + selectedDesign.premiumAddon;
 
   const themeArtworks = useMemo(() => {
-    const items = getThemedRawPosters(activeTheme.matchKey);
+    const items = getThemedRawPosters(activeTheme.matchKey, false);
     const prioritized = [...items].sort((a, b) => {
       const aNamed = !/^(download|whatsapp|\d+)/i.test(a.filename) ? 0 : 1;
       const bNamed = !/^(download|whatsapp|\d+)/i.test(b.filename) ? 0 : 1;
@@ -123,11 +126,10 @@ export const FrameThemesSection: React.FC = () => {
                   key={sz.id}
                   type="button"
                   onClick={() => setSelectedSize(sz.id)}
-                  className={`px-2.5 py-1.5 text-[11px] font-medium transition-colors ${
-                    selectedSize === sz.id
+                  className={`px-2.5 py-1.5 text-[11px] font-medium transition-colors ${selectedSize === sz.id
                       ? 'bg-[#171717] text-white'
                       : 'text-[#777777] hover:text-[#171717]'
-                  }`}
+                    }`}
                 >
                   {sz.label}
                 </button>
@@ -140,11 +142,10 @@ export const FrameThemesSection: React.FC = () => {
                   key={sh}
                   type="button"
                   onClick={() => setSheetType(sh)}
-                  className={`px-2.5 py-1.5 text-[11px] font-medium capitalize transition-colors ${
-                    sheetType === sh
+                  className={`px-2.5 py-1.5 text-[11px] font-medium capitalize transition-colors ${sheetType === sh
                       ? 'bg-[#171717] text-white'
                       : 'text-[#777777] hover:text-[#171717]'
-                  }`}
+                    }`}
                 >
                   {sh === 'acrylic' ? 'Acrylic' : 'Glass'}
                 </button>
@@ -152,16 +153,15 @@ export const FrameThemesSection: React.FC = () => {
             </div>
 
             <div className="inline-flex border border-[#E9E5DF] rounded-[2px]">
-              {(['0.5', '0.75'] as BorderWidthId[]).map((bw) => (
+              {(['0.75', '1'] as BorderWidthId[]).map((bw) => (
                 <button
                   key={bw}
                   type="button"
                   onClick={() => setBorderWidth(bw)}
-                  className={`px-2.5 py-1.5 text-[11px] font-medium transition-colors ${
-                    borderWidth === bw
+                  className={`px-2.5 py-1.5 text-[11px] font-medium transition-colors ${borderWidth === bw
                       ? 'bg-[#171717] text-white'
                       : 'text-[#777777] hover:text-[#171717]'
-                  }`}
+                    }`}
                 >
                   {bw}&quot;
                 </button>
@@ -210,11 +210,10 @@ export const FrameThemesSection: React.FC = () => {
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveThemeId(tab.id)}
-                className={`text-xs uppercase tracking-[0.16em] whitespace-nowrap pb-1 border-b-2 transition-colors ${
-                  active
+                className={`text-xs uppercase tracking-[0.16em] whitespace-nowrap pb-1 border-b-2 transition-colors ${active
                     ? 'border-[#171717] text-[#171717] font-medium'
                     : 'border-transparent text-[#777777] hover:text-[#171717]'
-                }`}
+                  }`}
               >
                 {tab.label}
               </button>
@@ -231,6 +230,16 @@ export const FrameThemesSection: React.FC = () => {
         </div>
 
         {/* 4-Column Minimal Artwork Showcase */}
+        {themeArtworks.length === 0 ? (
+          <div className="bg-[#F5F3EF] border border-[#E9E5DF] rounded-[2px] py-14 px-6 text-center">
+            <p className="text-sm font-medium text-[#171717]">
+              {activeTheme.label} collection is ready for your artwork.
+            </p>
+            <p className="text-xs text-[#777777] mt-1">
+              Drop images inside <code className="text-[#171717] font-mono">src/assets/{activeTheme.matchKey}</code> to display framed prints here automatically.
+            </p>
+          </div>
+        ) : (
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
           {themeArtworks.map((art) => {
             const isAdded = addedId === art.id;
@@ -279,6 +288,7 @@ export const FrameThemesSection: React.FC = () => {
             );
           })}
         </div>
+        )}
       </div>
     </section>
   );

@@ -13,6 +13,7 @@ import {
   loadStudioProducts,
   loadStudioSettings,
 } from '@/utils/pricingEngine';
+import { getOnlineFramePriceForSpec } from '@/data/offlineRates';
 
 export const DEFAULT_MAKE_YOUR_WALL_RULES: MakeYourWallAdminRules = {
   minFrames: 1,
@@ -24,9 +25,6 @@ export const DEFAULT_MAKE_YOUR_WALL_RULES: MakeYourWallAdminRules = {
   frameColors: [
     { id: 'matte-black', name: 'Matte Black', hex: '#171717', innerHex: '#0A0A0A', surcharge: 0, active: true },
     { id: 'studio-white', name: 'Studio White', hex: '#FAF9F5', innerHex: '#DCD6CC', surcharge: 0, active: true },
-    { id: 'warm-walnut', name: 'Dark Walnut', hex: '#3D2618', innerHex: '#28180E', surcharge: 30, active: true },
-    { id: 'natural-oak', name: 'Natural Oak', hex: '#9E7348', innerHex: '#7A5633', surcharge: 30, active: true },
-    { id: 'champagne-gold', name: 'Champagne Gold', hex: '#B69A78', innerHex: '#8C7354', surcharge: 50, active: true },
   ],
   roomTemplates: [
     {
@@ -70,17 +68,35 @@ export const DEFAULT_MAKE_YOUR_WALL_RULES: MakeYourWallAdminRules = {
       ],
     },
     {
-      id: 'tpl-feature-seven',
-      name: '7-Frame Feature (2 Big + 3 Med + 2 Small)',
-      description: 'Signature asymmetrical living room sofa centerpiece.',
+      id: 'tpl-grand-triptych',
+      name: 'Grand Triptych (3× Large)',
+      description: 'Bold 13×19" three-piece centerpiece for living room sofas.',
       slots: [
-        { productSizeKey: '13×19', xPct: 37, yPct: 42, scaleMultiplier: 1, rotationDeg: 0 },
-        { productSizeKey: '13×19', xPct: 63, yPct: 42, scaleMultiplier: 1, rotationDeg: 0 },
-        { productSizeKey: '9×13', xPct: 16, yPct: 34, scaleMultiplier: 1, rotationDeg: 0 },
-        { productSizeKey: '9×13', xPct: 84, yPct: 34, scaleMultiplier: 1, rotationDeg: 0 },
-        { productSizeKey: '9×13', xPct: 50, yPct: 74, scaleMultiplier: 1, rotationDeg: 0 },
-        { productSizeKey: '6×8', xPct: 16, yPct: 68, scaleMultiplier: 1, rotationDeg: 0 },
-        { productSizeKey: '6×8', xPct: 84, yPct: 68, scaleMultiplier: 1, rotationDeg: 0 },
+        { productSizeKey: '13×19', xPct: 24, yPct: 50, scaleMultiplier: 1, rotationDeg: 0 },
+        { productSizeKey: '13×19', xPct: 50, yPct: 50, scaleMultiplier: 1, rotationDeg: 0 },
+        { productSizeKey: '13×19', xPct: 76, yPct: 50, scaleMultiplier: 1, rotationDeg: 0 },
+      ],
+    },
+    {
+      id: 'tpl-quad-grid',
+      name: 'Modern 2×2 Quad Grid',
+      description: 'Balanced four-frame square symmetry for studio or bedroom.',
+      slots: [
+        { productSizeKey: '9×13', xPct: 38, yPct: 32, scaleMultiplier: 1, rotationDeg: 0 },
+        { productSizeKey: '9×13', xPct: 62, yPct: 32, scaleMultiplier: 1, rotationDeg: 0 },
+        { productSizeKey: '9×13', xPct: 38, yPct: 68, scaleMultiplier: 1, rotationDeg: 0 },
+        { productSizeKey: '9×13', xPct: 62, yPct: 68, scaleMultiplier: 1, rotationDeg: 0 },
+      ],
+    },
+    {
+      id: 'tpl-modern-four',
+      name: 'Hero Quartet (1 Big + 3 Med)',
+      description: 'Editorial large anchor framed by three balanced prints.',
+      slots: [
+        { productSizeKey: '13×19', xPct: 32, yPct: 48, scaleMultiplier: 1, rotationDeg: 0 },
+        { productSizeKey: '9×11', xPct: 57, yPct: 34, scaleMultiplier: 1, rotationDeg: 0 },
+        { productSizeKey: '9×11', xPct: 76, yPct: 34, scaleMultiplier: 1, rotationDeg: 0 },
+        { productSizeKey: '9×11', xPct: 66, yPct: 68, scaleMultiplier: 1, rotationDeg: 0 },
       ],
     },
     {
@@ -88,11 +104,23 @@ export const DEFAULT_MAKE_YOUR_WALL_RULES: MakeYourWallAdminRules = {
       name: 'Balanced Five (1 Big + 2 Med + 2 Small)',
       description: 'Editorial hero frame flanked by medium and compact accents.',
       slots: [
-        { productSizeKey: '13×19', xPct: 50, yPct: 45, scaleMultiplier: 1, rotationDeg: 0 },
-        { productSizeKey: '9×11', xPct: 26, yPct: 36, scaleMultiplier: 1, rotationDeg: 0 },
-        { productSizeKey: '9×11', xPct: 74, yPct: 36, scaleMultiplier: 1, rotationDeg: 0 },
+        { productSizeKey: '13×19', xPct: 50, yPct: 46, scaleMultiplier: 1, rotationDeg: 0 },
+        { productSizeKey: '9×11', xPct: 26, yPct: 35, scaleMultiplier: 1, rotationDeg: 0 },
+        { productSizeKey: '9×11', xPct: 74, yPct: 35, scaleMultiplier: 1, rotationDeg: 0 },
         { productSizeKey: '6×8', xPct: 26, yPct: 69, scaleMultiplier: 1, rotationDeg: 0 },
         { productSizeKey: '6×8', xPct: 74, yPct: 69, scaleMultiplier: 1, rotationDeg: 0 },
+      ],
+    },
+    {
+      id: 'tpl-staircase-five',
+      name: 'Staircase Cascade (5× Med)',
+      description: 'Dynamic ascending rhythm ideal for staircases or long walls.',
+      slots: [
+        { productSizeKey: '9×13', xPct: 16, yPct: 66, scaleMultiplier: 1, rotationDeg: 0 },
+        { productSizeKey: '9×13', xPct: 33, yPct: 56, scaleMultiplier: 1, rotationDeg: 0 },
+        { productSizeKey: '9×13', xPct: 50, yPct: 46, scaleMultiplier: 1, rotationDeg: 0 },
+        { productSizeKey: '9×13', xPct: 67, yPct: 36, scaleMultiplier: 1, rotationDeg: 0 },
+        { productSizeKey: '9×13', xPct: 84, yPct: 26, scaleMultiplier: 1, rotationDeg: 0 },
       ],
     },
     {
@@ -108,10 +136,131 @@ export const DEFAULT_MAKE_YOUR_WALL_RULES: MakeYourWallAdminRules = {
         { productSizeKey: '9×11', xPct: 70, yPct: 68, scaleMultiplier: 1, rotationDeg: 0 },
       ],
     },
+    {
+      id: 'tpl-salon-six',
+      name: 'Gallery Six Mix (2 Big + 2 Med + 2 Small)',
+      description: 'Layered museum salon hang with rich size variation.',
+      slots: [
+        { productSizeKey: '13×19', xPct: 36, yPct: 36, scaleMultiplier: 1, rotationDeg: 0 },
+        { productSizeKey: '13×19', xPct: 64, yPct: 62, scaleMultiplier: 1, rotationDeg: 0 },
+        { productSizeKey: '9×13', xPct: 64, yPct: 27, scaleMultiplier: 1, rotationDeg: 0 },
+        { productSizeKey: '9×13', xPct: 36, yPct: 71, scaleMultiplier: 1, rotationDeg: 0 },
+        { productSizeKey: '6×8', xPct: 17, yPct: 36, scaleMultiplier: 1, rotationDeg: 0 },
+        { productSizeKey: '6×8', xPct: 83, yPct: 62, scaleMultiplier: 1, rotationDeg: 0 },
+      ],
+    },
+    {
+      id: 'tpl-feature-seven',
+      name: '7-Frame Feature (2 Big + 3 Med + 2 Small)',
+      description: 'Signature asymmetrical living room sofa centerpiece.',
+      slots: [
+        { productSizeKey: '13×19', xPct: 37, yPct: 42, scaleMultiplier: 1, rotationDeg: 0 },
+        { productSizeKey: '13×19', xPct: 63, yPct: 42, scaleMultiplier: 1, rotationDeg: 0 },
+        { productSizeKey: '9×13', xPct: 16, yPct: 34, scaleMultiplier: 1, rotationDeg: 0 },
+        { productSizeKey: '9×13', xPct: 84, yPct: 34, scaleMultiplier: 1, rotationDeg: 0 },
+        { productSizeKey: '9×13', xPct: 50, yPct: 74, scaleMultiplier: 1, rotationDeg: 0 },
+        { productSizeKey: '6×8', xPct: 16, yPct: 68, scaleMultiplier: 1, rotationDeg: 0 },
+        { productSizeKey: '6×8', xPct: 84, yPct: 68, scaleMultiplier: 1, rotationDeg: 0 },
+      ],
+    },
+    {
+      id: 'tpl-lshape-seven',
+      name: 'L-Shape Flow (1 Big + 4 Med + 2 Small)',
+      description: 'Corner-anchoring composition for sectionals and dining spaces.',
+      slots: [
+        { productSizeKey: '13×19', xPct: 24, yPct: 44, scaleMultiplier: 1, rotationDeg: 0 },
+        { productSizeKey: '9×13', xPct: 46, yPct: 33, scaleMultiplier: 1, rotationDeg: 0 },
+        { productSizeKey: '9×13', xPct: 65, yPct: 33, scaleMultiplier: 1, rotationDeg: 0 },
+        { productSizeKey: '9×13', xPct: 84, yPct: 33, scaleMultiplier: 1, rotationDeg: 0 },
+        { productSizeKey: '9×13', xPct: 24, yPct: 74, scaleMultiplier: 1, rotationDeg: 0 },
+        { productSizeKey: '6×8', xPct: 46, yPct: 68, scaleMultiplier: 1, rotationDeg: 0 },
+        { productSizeKey: '6×8', xPct: 65, yPct: 68, scaleMultiplier: 1, rotationDeg: 0 },
+      ],
+    },
+    {
+      id: 'tpl-modern-eight',
+      name: 'Architectural 2×4 (8 Frames)',
+      description: 'Crisp wide-wall gallery grid with eight cohesive frames.',
+      slots: [
+        { productSizeKey: '9×11', xPct: 20, yPct: 32, scaleMultiplier: 1, rotationDeg: 0 },
+        { productSizeKey: '9×11', xPct: 40, yPct: 32, scaleMultiplier: 1, rotationDeg: 0 },
+        { productSizeKey: '9×11', xPct: 60, yPct: 32, scaleMultiplier: 1, rotationDeg: 0 },
+        { productSizeKey: '9×11', xPct: 80, yPct: 32, scaleMultiplier: 1, rotationDeg: 0 },
+        { productSizeKey: '9×11', xPct: 20, yPct: 68, scaleMultiplier: 1, rotationDeg: 0 },
+        { productSizeKey: '9×11', xPct: 40, yPct: 68, scaleMultiplier: 1, rotationDeg: 0 },
+        { productSizeKey: '9×11', xPct: 60, yPct: 68, scaleMultiplier: 1, rotationDeg: 0 },
+        { productSizeKey: '9×11', xPct: 80, yPct: 68, scaleMultiplier: 1, rotationDeg: 0 },
+      ],
+    },
+    {
+      id: 'tpl-grand-ten',
+      name: 'Grand Showcase (10 Mixed Frames)',
+      description: 'Maximum impact museum wall set for large feature walls.',
+      slots: [
+        { productSizeKey: '13×19', xPct: 38, yPct: 46, scaleMultiplier: 1, rotationDeg: 0 },
+        { productSizeKey: '13×19', xPct: 62, yPct: 46, scaleMultiplier: 1, rotationDeg: 0 },
+        { productSizeKey: '9×13', xPct: 16, yPct: 30, scaleMultiplier: 1, rotationDeg: 0 },
+        { productSizeKey: '9×13', xPct: 84, yPct: 30, scaleMultiplier: 1, rotationDeg: 0 },
+        { productSizeKey: '9×13', xPct: 16, yPct: 68, scaleMultiplier: 1, rotationDeg: 0 },
+        { productSizeKey: '9×13', xPct: 84, yPct: 68, scaleMultiplier: 1, rotationDeg: 0 },
+        { productSizeKey: '6×8', xPct: 38, yPct: 79, scaleMultiplier: 1, rotationDeg: 0 },
+        { productSizeKey: '6×8', xPct: 62, yPct: 79, scaleMultiplier: 1, rotationDeg: 0 },
+        { productSizeKey: '6×8', xPct: 38, yPct: 16, scaleMultiplier: 1, rotationDeg: 0 },
+        { productSizeKey: '6×8', xPct: 62, yPct: 16, scaleMultiplier: 1, rotationDeg: 0 },
+      ],
+    },
+    {
+      id: 'tpl-power-duo',
+      name: 'Power Duo (2× Large)',
+      description: 'Two bold prints above a bed or desk.',
+      slots: [
+        { productSizeKey: '13×19', xPct: 37, yPct: 48, scaleMultiplier: 1, rotationDeg: 0 },
+        { productSizeKey: '13×19', xPct: 63, yPct: 48, scaleMultiplier: 1, rotationDeg: 0 },
+      ],
+    },
+    {
+      id: 'tpl-row-four',
+      name: 'Linear Four (4× Medium)',
+      description: 'A straight row for hallways and above beds.',
+      slots: [
+        { productSizeKey: '9×11', xPct: 20, yPct: 48, scaleMultiplier: 1, rotationDeg: 0 },
+        { productSizeKey: '9×11', xPct: 40, yPct: 48, scaleMultiplier: 1, rotationDeg: 0 },
+        { productSizeKey: '9×11', xPct: 60, yPct: 48, scaleMultiplier: 1, rotationDeg: 0 },
+        { productSizeKey: '9×11', xPct: 80, yPct: 48, scaleMultiplier: 1, rotationDeg: 0 },
+      ],
+    },
+    {
+      id: 'tpl-nine-grid',
+      name: 'Memory Grid 3×3 (9 Frames)',
+      description: 'Compact grid for family photos.',
+      slots: [
+        { productSizeKey: '7×9', xPct: 32, yPct: 24, scaleMultiplier: 1, rotationDeg: 0 },
+        { productSizeKey: '7×9', xPct: 50, yPct: 24, scaleMultiplier: 1, rotationDeg: 0 },
+        { productSizeKey: '7×9', xPct: 68, yPct: 24, scaleMultiplier: 1, rotationDeg: 0 },
+        { productSizeKey: '7×9', xPct: 32, yPct: 50, scaleMultiplier: 1, rotationDeg: 0 },
+        { productSizeKey: '7×9', xPct: 50, yPct: 50, scaleMultiplier: 1, rotationDeg: 0 },
+        { productSizeKey: '7×9', xPct: 68, yPct: 50, scaleMultiplier: 1, rotationDeg: 0 },
+        { productSizeKey: '7×9', xPct: 32, yPct: 76, scaleMultiplier: 1, rotationDeg: 0 },
+        { productSizeKey: '7×9', xPct: 50, yPct: 76, scaleMultiplier: 1, rotationDeg: 0 },
+        { productSizeKey: '7×9', xPct: 68, yPct: 76, scaleMultiplier: 1, rotationDeg: 0 },
+      ],
+    },
+    {
+      id: 'tpl-cross-five',
+      name: 'Centre Cross (1 Med + 4 Small)',
+      description: 'One focal print with four around it.',
+      slots: [
+        { productSizeKey: '9×13', xPct: 50, yPct: 50, scaleMultiplier: 1, rotationDeg: 0 },
+        { productSizeKey: '7×9', xPct: 50, yPct: 18, scaleMultiplier: 1, rotationDeg: 0 },
+        { productSizeKey: '7×9', xPct: 50, yPct: 82, scaleMultiplier: 1, rotationDeg: 0 },
+        { productSizeKey: '7×9', xPct: 28, yPct: 50, scaleMultiplier: 1, rotationDeg: 0 },
+        { productSizeKey: '7×9', xPct: 72, yPct: 50, scaleMultiplier: 1, rotationDeg: 0 },
+      ],
+    },
   ],
 };
 
-const KEY_WALL_RULES = 'wallora_make_your_wall_rules_v1';
+const KEY_WALL_RULES = 'wallora_make_your_wall_rules_v3';
 const KEY_WALL_ENQUIRIES = 'wallora_make_your_wall_enquiries_v1';
 const WALL_UPDATED_EVENT = 'wallora-make-wall-updated';
 
@@ -211,15 +360,28 @@ export function computeWallFrameUnitPrice(
     return { price: 0, colorName: colorObj?.name || 'Matte Black', isValidProduct: false };
   }
 
-  const metrics = calculateProductMetrics(prod, settings);
-  const baseOnline =
-    frame.sheet === 'acrylic'
-      ? metrics.acrylicComparison.onlineMetrics.finalSellingPrice
-      : metrics.glassComparison.onlineMetrics.finalSellingPrice;
+  const officialRate = getOnlineFramePriceForSpec(prod.frameSize, '0.75', frame.sheet);
+  let baseOnline: number;
+  let sheetAdj: number;
 
-  const sheetAdj =
-    frame.sheet === 'acrylic' ? rules.acrylicBaseAdjustment : rules.glassBaseAdjustment;
-  const posterAdj = frame.withPoster ? 0 : -Math.max(0, Math.min(prod.posterCost + 15, rules.posterDeductionDefault));
+  if (officialRate !== null) {
+    // Wall Studio lowered base rate compared to standalone single frame
+    const studioSavings = prod.frameSize.includes('13×19') ? 50 : 20;
+    baseOnline = Math.max(99, officialRate - studioSavings);
+    sheetAdj = frame.sheet === 'acrylic' ? rules.acrylicBaseAdjustment : 0;
+  } else {
+    const metrics = calculateProductMetrics(prod, settings);
+    baseOnline =
+      frame.sheet === 'acrylic'
+        ? metrics.acrylicComparison.onlineMetrics.finalSellingPrice
+        : metrics.glassComparison.onlineMetrics.finalSellingPrice;
+    sheetAdj =
+      frame.sheet === 'acrylic' ? rules.acrylicBaseAdjustment : rules.glassBaseAdjustment;
+  }
+
+  const posterAdj = frame.withPoster
+    ? 0
+    : -Math.max(0, Math.min(prod.posterCost + 15, rules.posterDeductionDefault));
   const colorSurcharge = colorObj?.surcharge || 0;
   const customFee = rules.customizationSurchargePerFrame || 0;
 
@@ -231,6 +393,10 @@ export function computeWallFrameUnitPrice(
   };
 }
 
+export function getMakeYourWallDiscountPct(frameCount: number): number {
+  return frameCount > 3 ? 15 : 0;
+}
+
 export function evaluateWallDesignPricing(
   frames: WallCanvasFrameItem[],
   products: FramePricingProduct[],
@@ -240,14 +406,12 @@ export function evaluateWallDesignPricing(
   const lines: WallPricingLineItem[] = [];
   let framesSubtotal = 0;
   let hasInvalidProd = false;
-  let hasGlass = false;
 
   const groupMap = new Map<string, { qty: number; total: number }>();
 
   for (const frame of frames) {
     const calc = computeWallFrameUnitPrice(frame, products, settings, rules);
     if (!calc.isValidProduct) hasInvalidProd = true;
-    if (frame.sheet === 'glass') hasGlass = true;
 
     lines.push({
       frameId: frame.id,
@@ -269,19 +433,12 @@ export function evaluateWallDesignPricing(
   }
 
   const frameCount = frames.length;
-  const packingCost =
-    frameCount === 0
-      ? 0
-      : frameCount * settings.comboPerItemPackCost +
-        (hasGlass ? settings.glassPackingSurcharge : settings.acrylicPackingCost);
-  const shippingCost =
-    frameCount === 0
-      ? 0
-      : framesSubtotal >= 1499
-        ? 0
-        : settings.comboBaseShippingCost;
+  const discountPct = getMakeYourWallDiscountPct(frameCount);
+  const discountAmount = Math.round(framesSubtotal * (discountPct / 100));
+  const packingCost = 0;
+  const shippingCost = 0;
 
-  const estimatedTotal = Math.round(framesSubtotal + packingCost + shippingCost);
+  const estimatedTotal = Math.max(0, Math.round(framesSubtotal - discountAmount));
 
   let isValid = true;
   let validationReason: string | undefined;
@@ -306,8 +463,10 @@ export function evaluateWallDesignPricing(
       total: val.total,
     })),
     framesSubtotal: Math.round(framesSubtotal),
-    packingCost: Math.round(packingCost),
-    shippingCost: Math.round(shippingCost),
+    discountPct,
+    discountAmount,
+    packingCost,
+    shippingCost,
     estimatedTotal,
     isValid,
     validationReason,

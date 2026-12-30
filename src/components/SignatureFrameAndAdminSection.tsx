@@ -65,7 +65,7 @@ export const SignatureFrameAndAdminSection: React.FC<SignatureFrameAndAdminSecti
 
   // Public Interactive Frame Configurator State
   const [selectedSizeId, setSelectedSizeId] = useState<FrameSizeId>('13x19');
-  const [borderWidth, setBorderWidth] = useState<BorderWidthId>('0.5');
+  const [borderWidth, setBorderWidth] = useState<BorderWidthId>('0.75');
   const [sheetType, setSheetType] = useState<SheetTypeId>('acrylic');
   const [includePoster, setIncludePoster] = useState<boolean>(true);
   const [finishIdx, setFinishIdx] = useState<number>(0);
@@ -81,7 +81,7 @@ export const SignatureFrameAndAdminSection: React.FC<SignatureFrameAndAdminSecti
 
   // Admin Quote Calculator State
   const [quoteSizeId, setQuoteSizeId] = useState<FrameSizeId>('9x13');
-  const [quoteBorder, setQuoteBorder] = useState<BorderWidthId>('0.5');
+  const [quoteBorder, setQuoteBorder] = useState<BorderWidthId>('0.75');
   const [quoteSheet, setQuoteSheet] = useState<SheetTypeId>('acrylic');
   const [quoteWithPoster, setQuoteWithPoster] = useState<boolean>(true);
   const [quoteQty, setQuoteQty] = useState<number>(1);
@@ -217,7 +217,7 @@ export const SignatureFrameAndAdminSection: React.FC<SignatureFrameAndAdminSecti
 
   return (
     <>
-      {/* PUBLIC SECTION: 5 Frame Sizes × With/Without Poster × 0.5"/0.75" Border × Acrylic/Glass */}
+      {/* PUBLIC SECTION: 5 Frame Sizes × With/Without Poster × 0.75"/1" Border × Acrylic/Glass */}
       {!adminOnly && (
         <section
           id="signature-frame-sizes"
@@ -254,7 +254,7 @@ export const SignatureFrameAndAdminSection: React.FC<SignatureFrameAndAdminSecti
                                   : '258px',
                         aspectRatio: activeSizeEntry.aspectRatio,
                         backgroundColor: activeFinish.moulding,
-                        padding: borderWidth === '0.75' ? '18px' : '11px',
+                        padding: borderWidth === '1' ? '18px' : '12px',
                         border: `1px solid ${activeFinish.inner}`,
                         boxShadow: '0 22px 44px -14px rgba(23,23,23,0.28)',
                       }}
@@ -441,7 +441,7 @@ export const SignatureFrameAndAdminSection: React.FC<SignatureFrameAndAdminSecti
                       4. Border Width
                     </label>
                     <div className="grid grid-cols-2 gap-2">
-                      {(['0.5', '0.75'] as BorderWidthId[]).map((bw) => {
+                      {(['0.75', '1'] as BorderWidthId[]).map((bw) => {
                         const active = borderWidth === bw;
                         return (
                           <button
@@ -684,7 +684,7 @@ export const SignatureFrameAndAdminSection: React.FC<SignatureFrameAndAdminSecti
               {/* Split Layout: Editable Master Table + Counter Quote Calculator */}
               <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
                 <div className="xl:col-span-8 space-y-6">
-                  {/* Table 1: All 5 Frame Sizes × 0.5" / 0.75" Borders × Glass / Acrylic */}
+                  {/* Table 1: All 5 Frame Sizes × 0.75" / 1" Borders × Glass / Acrylic */}
                   <div className="bg-[#141416] border border-[#272420] rounded-[4px] overflow-x-auto">
                     <div className="px-4 py-3 border-b border-[#272420] flex items-center justify-between">
                       <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#B69A78]">
@@ -710,7 +710,7 @@ export const SignatureFrameAndAdminSection: React.FC<SignatureFrameAndAdminSecti
                       </thead>
                       <tbody className="divide-y divide-[#22201D] text-xs">
                         {sizeRates.flatMap((entry) =>
-                          (['0.5', '0.75'] as BorderWidthId[]).map((bw, bwIdx) => {
+                          (['0.75', '1'] as BorderWidthId[]).map((bw, bwIdx) => {
                             const bSpec = entry.borders[bw];
                             const renderInput = (field: keyof BorderSheetRateSpec, accent = '') => (
                               <input
@@ -879,7 +879,7 @@ export const SignatureFrameAndAdminSection: React.FC<SignatureFrameAndAdminSecti
                           Border Width
                         </label>
                         <div className="grid grid-cols-2 border border-[#322D27] rounded-[2px] overflow-hidden text-xs">
-                          {(['0.5', '0.75'] as BorderWidthId[]).map((bw) => (
+                          {(['0.75', '1'] as BorderWidthId[]).map((bw) => (
                             <button
                               key={bw}
                               type="button"

@@ -6,6 +6,7 @@ import {
   calculatePrice,
   FREE_SHIPPING_THRESHOLD,
   STANDARD_SHIPPING_COST,
+  MINIMUM_ORDER_AMOUNT,
 } from '@/data/products';
 import type { WallStoryCoupon } from '@/types/wallStories';
 import { validateWallStoryCoupon } from '@/utils/wallStoriesStore';
@@ -42,6 +43,9 @@ interface CartContextType {
   shippingFee: number;
   finalPrice: number;
   freeShippingRemaining: number;
+  minimumOrderAmount: number;
+  minimumOrderRemaining: number;
+  isMinimumOrderMet: boolean;
 }
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
@@ -213,6 +217,8 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const couponDiscount = couponCheck.valid ? couponCheck.discountAmount : 0;
   const finalPrice = Math.max(0, subtotal - couponDiscount) + shippingFee;
   const freeShippingRemaining = Math.max(0, FREE_SHIPPING_THRESHOLD - subtotal);
+  const minimumOrderRemaining = Math.max(0, MINIMUM_ORDER_AMOUNT - subtotal);
+  const isMinimumOrderMet = subtotal >= MINIMUM_ORDER_AMOUNT;
 
   const applyCoupon = useCallback(
     (code: string) => {
@@ -249,6 +255,9 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         shippingFee,
         finalPrice,
         freeShippingRemaining,
+        minimumOrderAmount: MINIMUM_ORDER_AMOUNT,
+        minimumOrderRemaining,
+        isMinimumOrderMet,
       }}
     >
       {children}

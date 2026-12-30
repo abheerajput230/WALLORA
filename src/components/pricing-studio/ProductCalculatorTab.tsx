@@ -40,7 +40,7 @@ function createEmptyDraft(settings: GlobalPricingSettings): FramePricingProduct 
     frameSize: '9×13',
     dimensions: '9×13" Outer • 8×12" Poster',
     material: 'Matte Black Engineered Wood',
-    borderWidth: '0.5"',
+    borderWidth: '0.75"',
     activeSheet: 'acrylic',
     rawFrameCost: 68,
     rawIncludesMdf: false,

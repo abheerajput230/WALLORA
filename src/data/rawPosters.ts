@@ -13,6 +13,12 @@ const rawImageModules = import.meta.glob<string>(
   [
     '../assets/Gods/*.{jfif,jpeg,jpg,png,webp,avif,svg}',
     '../assets/Gods/**/*.{jfif,jpeg,jpg,png,webp,avif,svg}',
+    '../assets/Typography Art/*.{jfif,jpeg,jpg,png,webp,avif,svg}',
+    '../assets/Typography Art/**/*.{jfif,jpeg,jpg,png,webp,avif,svg}',
+    '../assets/Aesthetic Prints/*.{jfif,jpeg,jpg,png,webp,avif,svg}',
+    '../assets/Aesthetic Prints/**/*.{jfif,jpeg,jpg,png,webp,avif,svg}',
+    '../assets/Minimalist Collection/*.{jfif,jpeg,jpg,png,webp,avif,svg}',
+    '../assets/Minimalist Collection/**/*.{jfif,jpeg,jpg,png,webp,avif,svg}',
     '../assets/raw_posters/*.{jfif,jpeg,jpg,png,webp,avif,svg}',
     '../assets/raw_posters/**/*.{jfif,jpeg,jpg,png,webp,avif,svg}',
   ],
@@ -22,6 +28,12 @@ const rawImageModules = import.meta.glob<string>(
     import: 'default',
   }
 );
+
+export const RESERVED_ASSET_CATEGORY_FOLDERS = [
+  'Typography Art',
+  'Aesthetic Prints',
+  'Minimalist Collection',
+] as const;
 
 // Format folder names into clean human-readable categories
 export const formatCategoryName = (folder: string): string => {
@@ -35,14 +47,18 @@ export const formatCategoryName = (folder: string): string => {
   if (lower === 'cars' || lower === 'car') return 'Cars & Supercars';
   if (lower === 'bikes' || lower === 'bike') return 'Bikes & Superbikes';
   if (lower === 'anime') return 'Anime & Manga';
-  if (lower === 'marvel' || lower === 'avengers' || lower === 'dc' || lower === 'batman') return 'Marvel & DC';
+  if (lower === 'marvel' || lower === 'avengers') return 'Marvel';
+  if (lower === 'dc' || lower === 'batman') return 'DC';
   if (lower === 'movie poster' || lower === 'movies' || lower === 'cinema') return 'Movies & Cinema';
-  if (lower === 'cartoon' || lower === 'cartoons') return 'Cartoon & Toons';
+  // if (lower === 'cartoon' || lower === 'cartoons') return 'Cartoon & Toons';
   if (lower === 'india graphic' || lower === 'indian' || lower === 'desi') return 'India Graphic';
   if (lower === 'gym' || lower === 'fitness') return 'Gym & Motivational';
   if (lower === 'music' || lower === 'bands') return 'Music & Pop Culture';
   if (lower === 'gaming' || lower === 'games') return 'Gaming & Cyberpunk';
   if (lower === 'quotes' || lower === 'typography') return 'Quotes & Typography';
+  if (lower === 'typography art') return 'Typography Art';
+  if (lower === 'aesthetic prints' || lower === 'aesthetic print') return 'Aesthetic Prints';
+  if (lower === 'minimalist collection' || lower === 'minimalist') return 'Minimalist Collection';
   if (lower === 'vintage aesthetic' || lower === 'vintage' || lower === 'retro') return 'Vintage & Retro';
   if (lower === 'nature and travel' || lower === 'travel') return 'Nature & Travel';
   if (lower === 'others' || lower === 'other') return 'Aesthetic & Minimalist';
@@ -124,18 +140,24 @@ const detectCategoryFromKeywords = (filename: string, title: string): string => 
   }
 
   if (
+    fn.includes('batman') ||
+    fn.includes('superman') ||
+    fn.includes('joker')
+  ) {
+    return 'DC';
+  }
+
+  if (
     fn.includes('spidy') ||
     fn.includes('venom') ||
     fn.includes('avenger') ||
     fn.includes('iron') ||
     fn.includes('hul') ||
     fn.includes('vakanda') ||
-    fn.includes('batman') ||
-    fn.includes('superman') ||
     t.includes('spider') ||
     t.includes('iron man')
   ) {
-    return 'Marvel & DC';
+    return 'Marvel';
   }
 
   return 'Movies & Cinema';
@@ -219,7 +241,7 @@ export const getRawPosters = (): RawPoster[] => {
 // Dynamically extract all unique categories currently existing across folders
 export const getRawCategories = (): string[] => {
   const all = getRawPosters();
-  const categorySet = new Set<string>();
+  const categorySet = new Set<string>(RESERVED_ASSET_CATEGORY_FOLDERS);
 
   for (const p of all) {
     if (p.category) {
@@ -247,7 +269,7 @@ export const getRandomRawPosters = (count: number = 24): RawPoster[] => {
 };
 
 // Filter posters dynamically by category (folder or keyword)
-export const getThemedRawPosters = (category: string): RawPoster[] => {
+export const getThemedRawPosters = (category: string, fallbackToAll: boolean = true): RawPoster[] => {
   const all = getRawPosters();
   if (!category || category === 'All') return all;
 
@@ -282,7 +304,11 @@ export const getThemedRawPosters = (category: string): RawPoster[] => {
     return fn.includes(catLower) || t.includes(catLower);
   });
 
-  return keywordMatches.length > 0 ? keywordMatches : all;
+  if (keywordMatches.length > 0) {
+    return keywordMatches;
+  }
+
+  return fallbackToAll ? all : [];
 };
 
 // Find single raw poster matching keywords

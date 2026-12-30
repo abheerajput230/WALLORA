@@ -17,6 +17,9 @@ const Checkout = () => {
     couponDiscount,
     applyCoupon,
     removeCoupon,
+    minimumOrderAmount,
+    minimumOrderRemaining,
+    isMinimumOrderMet,
   } = useCart();
   const [step, setStep] = useState<'form' | 'success'>('form');
   const [lastOrderId, setLastOrderId] = useState<string>('');
@@ -74,7 +77,7 @@ const Checkout = () => {
 
   const handleWhatsAppCheckout = (e: React.FormEvent) => {
     e.preventDefault();
-    if (items.length === 0) return;
+    if (items.length === 0 || !isMinimumOrderMet) return;
 
     const orderId = finalizeOrderRecord('whatsapp');
     const url = generateCartWhatsAppUrl(
@@ -96,7 +99,7 @@ const Checkout = () => {
 
   const handleStandardSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (items.length === 0) return;
+    if (items.length === 0 || !isMinimumOrderMet) return;
     finalizeOrderRecord('cod');
     setStep('success');
     clearCart();
@@ -170,6 +173,28 @@ const Checkout = () => {
         >
           Explore Catalog
         </Link>
+      </div>
+    );
+  }
+
+  if (!isMinimumOrderMet) {
+    return (
+      <div className="pt-24 pb-24 min-h-[70vh] flex flex-col items-center justify-center bg-[#F5F3EF] px-4 text-center">
+        <div className="max-w-md bg-white border border-[#E9E5DF] rounded-2xl p-8 space-y-4 shadow-sm">
+          <h2 className="font-display text-2xl font-bold text-neutral-900">
+            Minimum Order ₹{minimumOrderAmount}
+          </h2>
+          <p className="text-xs sm:text-sm text-neutral-600 leading-relaxed">
+            Your current cart subtotal is <strong>₹{subtotal}</strong>. Single posters cannot be ordered below ₹{minimumOrderAmount} — add{' '}
+            <strong>₹{minimumOrderRemaining}</strong> more to proceed to checkout.
+          </p>
+          <Link
+            to="/products"
+            className="inline-flex px-6 py-3 bg-neutral-900 text-white font-semibold rounded-xl text-xs hover:bg-neutral-800 transition-colors"
+          >
+            Browse Framed Collections
+          </Link>
+        </div>
       </div>
     );
   }

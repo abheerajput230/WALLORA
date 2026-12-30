@@ -4,36 +4,32 @@ import { ArrowLeft, Check, ShoppingBag, Sparkles, Upload } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import type { FrontSheetOption } from '@/types/pricingStudio';
 import { useGiftStudio } from '@/utils/giftStudioStore';
-
-const SIZE_PRICE_DELTA: Record<string, number> = {
-  A5: -60,
-  '6×8': -60,
-  '7×9': -30,
-  '9×11': -20,
-  '8×12': 0,
-  '9×13': 0,
-  A4: 0,
-  A3: 150,
-  '13×19': 250,
-  Custom: 100,
-};
+import {
+  useSignatureRates,
+  getOnlineFramePriceForSpec,
+  type BorderWidthId,
+  type SheetTypeId,
+} from '@/data/offlineRates';
+import { calculateOriginalPrice } from '@/data/products';
 
 const GiftDetailPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
   const { categories, templates, packagingOptions } = useGiftStudio();
   const { addItem } = useCart();
+  const { sizeRates, extraRates } = useSignatureRates();
 
   const template = templates.find((t) => t.slug === slug || t.id === slug);
 
   const [activeImage, setActiveImage] = useState<string>('');
   const [selectedSize, setSelectedSize] = useState<string>(template?.availableSizes[0] || '9×13');
-  const [sheetType, setSheetType] = useState<FrontSheetOption>(
-    template?.defaultSheet || 'acrylic'
+  const [borderWidth, setBorderWidth] = useState<BorderWidthId>('0.75');
+  const [sheetType, setSheetType] = useState<SheetTypeId>(
+    template?.defaultSheet === 'glass' ? 'glass' : 'acrylic'
   );
   const [variationId, setVariationId] = useState<string>(
     template?.designVariations[0]?.id || ''
   );
-  const [packagingId, setPackagingId] = useState<string>(packagingOptions[0]?.id || 'pkg-standard');
+  const [packagingId] = useState<string>(packagingOptions[0]?.id || 'pkg-standard');
 
   // Dynamic Customer Personalization Inputs
   const [recipientName, setRecipientName] = useState('');
@@ -67,15 +63,35 @@ const GiftDetailPage: React.FC = () => {
   const activePackaging =
     packagingOptions.find((p) => p.id === packagingId) || packagingOptions[0];
 
-  const baseSelling =
-    template.discountedPrice > 0 && template.discountedPrice < template.baseSellingPrice
-      ? template.discountedPrice
-      : template.baseSellingPrice;
-  const sizeDelta = SIZE_PRICE_DELTA[selectedSize] ?? 0;
-  const sheetDelta = sheetType === 'glass' ? 40 : 0;
+  const getUnifiedGiftPrice = (
+    sz: string,
+    bw: BorderWidthId = borderWidth,
+    sh: SheetTypeId = sheetType
+  ) => {
+    const official = getOnlineFramePriceForSpec(sz, bw, sh, sizeRates, extraRates, true);
+    if (official !== null) return official;
+    return getOnlineFramePriceForSpec('9×13', bw, sh, sizeRates, extraRates, true) ?? 349;
+  };
+
+  const sizeBasePrice = getUnifiedGiftPrice(selectedSize, borderWidth, sheetType);
+  const sizeComparePrice = calculateOriginalPrice(
+    selectedSize === '13×19' ? '13 × 19' : '9 × 13',
+    true,
+    false
+  );
   const pkgAddon = activePackaging ? activePackaging.customerPrice : 0;
 
-  const finalCalculatedPrice = Math.max(99, baseSelling + sizeDelta + sheetDelta + pkgAddon);
+  const finalCalculatedPrice = Math.max(99, sizeBasePrice + pkgAddon);
+  const wideBorderExtra = Math.max(
+    0,
+    getUnifiedGiftPrice(selectedSize, '1', sheetType) -
+      getUnifiedGiftPrice(selectedSize, '0.75', sheetType)
+  );
+  const glassSheetExtra = Math.max(
+    0,
+    getUnifiedGiftPrice(selectedSize, borderWidth, 'glass') -
+      getUnifiedGiftPrice(selectedSize, borderWidth, 'acrylic')
+  );
 
   const previewUrl =
     uploadedPhotoData || activeImage || template.previewImage;
@@ -134,31 +150,33 @@ const GiftDetailPage: React.FC = () => {
     if (uploadedPhotoName) {
       personalizationDetails['Customer Photo'] = uploadedPhotoName;
     }
-    if (activePackaging) {
-      personalizationDetails['Gift Packaging'] = activePackaging.name;
-    }
+    personalizationDetails['Border Width'] = `${borderWidth}" Frame Profile`;
 
-    const customSummary = `${selectedSize} • ${sheetType === 'acrylic' ? 'Acrylic Sheet' : 'Clear Glass'
-      } • ${activePackaging?.name || 'Standard Packaging'}`;
+    const customSummary = `${selectedSize} (${borderWidth}" Border) • ${
+      sheetType === 'acrylic' ? 'Acrylic Sheet' : 'Clear Glass'
+    }`;
 
     addItem(
       {
-        id: `${template.id}-${Date.now()}`,
+        id: `${template.id}-${selectedSize}-${borderWidth}-${sheetType}-${Date.now()}`,
         title: `${template.name} (Personalized)`,
         slug: `gift/${template.slug}`,
         category: category?.name || 'WALLORA Gift Studio',
         subcategory: template.material,
-        tags: ['Personalized Gift', selectedSize, sheetType],
+        tags: ['Personalized Gift', selectedSize, `${borderWidth}" Border`, sheetType],
         image: template.previewImage,
         description: template.description,
-        paperQuality: `${template.material} • ${sheetType === 'acrylic' ? 'Acrylic Sheet' : 'Clear Glass'
-          }`,
+        paperQuality: `${template.material} • ${borderWidth}" Border • ${
+          sheetType === 'acrylic' ? 'Acrylic Sheet' : 'Clear Glass'
+        }`,
         rating: 5.0,
         reviews: 64,
       },
       selectedSize,
       true,
-      `${template.material} (${activeVariation?.name || 'Signature'})`,
+      `${template.material} (${borderWidth}" Border${
+        activeVariation ? ` • ${activeVariation.name}` : ''
+      })`,
       1,
       finalCalculatedPrice,
       customSummary,
@@ -184,7 +202,11 @@ const GiftDetailPage: React.FC = () => {
           {/* LEFT: Live Personalized Template Frame Preview */}
           <div className="lg:col-span-6 space-y-4">
             <div className="aspect-[4/5] bg-[#F5F3EF] border border-[#E9E5DF] rounded-[2px] p-6 sm:p-10 flex items-center justify-center">
-              <div className="w-full h-[500px] max-w-[390px] bg-[#171717] p-[12px] shadow-[0_24px_48px_rgba(23,23,23,0.28)]">
+              <div
+                className={`w-full h-[500px] max-w-[390px] bg-[#171717] shadow-[0_24px_48px_rgba(23,23,23,0.28)] transition-all duration-200 ${
+                  borderWidth === '1' ? 'p-[18px]' : 'p-[12px]'
+                }`}
+              >
                 <div
                   className="w-full h-full relative overflow-hidden flex flex-col justify-between"
                   style={{ backgroundColor: activeVariation?.accentHex || '#FFFFFF' }}
@@ -242,37 +264,75 @@ const GiftDetailPage: React.FC = () => {
               <span className="text-3xl font-semibold text-[#171717] tabular-nums">
                 ₹{finalCalculatedPrice.toLocaleString('en-IN')}
               </span>
-              {template.baseSellingPrice > baseSelling && (
+              {sizeComparePrice > sizeBasePrice && (
                 <span className="text-sm text-[#777777] line-through tabular-nums">
-                  ₹{(template.baseSellingPrice + sizeDelta + sheetDelta + pkgAddon).toLocaleString('en-IN')}
+                  ₹{(sizeComparePrice + pkgAddon).toLocaleString('en-IN')}
                 </span>
               )}
             </div>
 
-            {/* Frame Size & Material/Sheet Selectors */}
+            {/* Frame Size, Border Width & Front Sheet Selectors */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <label className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#777777] block">
                   Frame Size
                 </label>
                 <div className="flex flex-wrap gap-1.5">
-                  {template.availableSizes.map((sz) => (
-                    <button
-                      key={sz}
-                      type="button"
-                      onClick={() => setSelectedSize(sz)}
-                      className={`px-3 py-2 text-xs font-medium rounded-[2px] border ${selectedSize === sz
-                        ? 'bg-[#171717] text-white border-[#171717]'
-                        : 'bg-white text-[#171717] border-[#E9E5DF] hover:border-[#171717]'
+                  {template.availableSizes.map((sz) => {
+                    const szPrice = getUnifiedGiftPrice(sz, borderWidth, sheetType);
+                    return (
+                      <button
+                        key={sz}
+                        type="button"
+                        onClick={() => setSelectedSize(sz)}
+                        className={`px-3 py-2 text-xs font-medium rounded-[2px] border ${
+                          selectedSize === sz
+                            ? 'bg-[#171717] text-white border-[#171717]'
+                            : 'bg-white text-[#171717] border-[#E9E5DF] hover:border-[#171717]'
                         }`}
-                    >
-                      {sz}
-                    </button>
-                  ))}
+                      >
+                        {sz === '13×19'
+                          ? `13×19" (A3: 12×18 in) — ₹${szPrice}`
+                          : sz === '9×13'
+                          ? `9×13" (A4: 8×12 in) — ₹${szPrice}`
+                          : `${sz} — ₹${szPrice}`}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
               <div className="space-y-2">
+                <label className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#777777] block">
+                  Border Width
+                </label>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setBorderWidth('0.75')}
+                    className={`py-2 px-3 text-xs font-medium rounded-[2px] border ${
+                      borderWidth === '0.75'
+                        ? 'bg-[#171717] text-white border-[#171717]'
+                        : 'bg-white text-[#171717] border-[#E9E5DF]'
+                    }`}
+                  >
+                    0.75&quot; Standard
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setBorderWidth('1')}
+                    className={`py-2 px-3 text-xs font-medium rounded-[2px] border ${
+                      borderWidth === '1'
+                        ? 'bg-[#171717] text-white border-[#171717]'
+                        : 'bg-white text-[#171717] border-[#E9E5DF]'
+                    }`}
+                  >
+                    1&quot; Wide {wideBorderExtra > 0 ? `(+₹${wideBorderExtra})` : ''}
+                  </button>
+                </div>
+              </div>
+
+              <div className="space-y-2 sm:col-span-2">
                 <label className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#777777] block">
                   Front Sheet ({template.material})
                 </label>
@@ -281,10 +341,11 @@ const GiftDetailPage: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => setSheetType('acrylic')}
-                      className={`py-2 px-3 text-xs font-medium rounded-[2px] border ${sheetType === 'acrylic'
-                        ? 'bg-[#171717] text-white border-[#171717]'
-                        : 'bg-white text-[#171717] border-[#E9E5DF]'
-                        }`}
+                      className={`py-2 px-3 text-xs font-medium rounded-[2px] border ${
+                        sheetType === 'acrylic'
+                          ? 'bg-[#171717] text-white border-[#171717]'
+                          : 'bg-white text-[#171717] border-[#E9E5DF]'
+                      }`}
                     >
                       Acrylic Sheet
                     </button>
@@ -293,12 +354,13 @@ const GiftDetailPage: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => setSheetType('glass')}
-                      className={`py-2 px-3 text-xs font-medium rounded-[2px] border ${sheetType === 'glass'
-                        ? 'bg-[#171717] text-white border-[#171717]'
-                        : 'bg-white text-[#171717] border-[#E9E5DF]'
-                        }`}
+                      className={`py-2 px-3 text-xs font-medium rounded-[2px] border ${
+                        sheetType === 'glass'
+                          ? 'bg-[#171717] text-white border-[#171717]'
+                          : 'bg-white text-[#171717] border-[#E9E5DF]'
+                      }`}
                     >
-                      Clear Glass (+₹40)
+                      Clear Glass {glassSheetExtra > 0 ? `(+₹${glassSheetExtra})` : ''}
                     </button>
                   )}
                 </div>

@@ -176,11 +176,10 @@ const Hero = () => {
                       key={entry.categoryId}
                       type="button"
                       onClick={() => setActiveIdx(idx)}
-                      className={`group text-left p-1.5 rounded-[2px] border transition-colors ${
-                        active
+                      className={`group text-left p-1.5 rounded-[2px] border transition-colors ${active
                           ? 'bg-white border-[#171717]'
                           : 'bg-[#F5F3EF]/70 border-[#E4DFD6] hover:border-[#171717]'
-                      }`}
+                        }`}
                     >
                       <div className="aspect-[9/13] bg-[#171717] p-[3px] overflow-hidden mb-1.5">
                         <img
@@ -190,14 +189,12 @@ const Hero = () => {
                         />
                       </div>
                       <p
-                        className={`text-[10px] font-medium truncate text-center ${
-                          active ? 'text-[#171717]' : 'text-[#555555]'
-                        }`}
+                        className={`text-[10px] font-medium truncate text-center ${active ? 'text-[#171717]' : 'text-[#555555]'
+                          }`}
                       >
                         {entry.shortLabel}
                       </p>
-                    </button>
-                  );
+                    </button>);
                 })}
               </div>
             </div>

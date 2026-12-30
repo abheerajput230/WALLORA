@@ -17,29 +17,12 @@ interface DropdownItem {
   to: string;
 }
 
-const DROPDOWN_MENUS: Record<'frames' | 'combos' | 'gifts' | 'custom' | 'about', DropdownItem[]> = {
-  frames: [
-    { label: 'All A4 Frames (9×13")', to: '/products' },
-    { label: 'Gods & Devotional', to: '/products?category=Gods%20%26%20Devotional' },
-    { label: 'Cars & Supercars', to: '/products?category=Cars%20%26%20Supercars' },
-    { label: 'Anime & Manga', to: '/products?category=Anime%20%26%20Manga' },
-    { label: 'Movies & Cinema', to: '/products?category=Movies%20%26%20Cinema' },
-  ],
+const DROPDOWN_MENUS: Record<'combos' | 'custom' | 'about', DropdownItem[]> = {
   combos: [
     { label: 'Make Your Wall', to: '/make-your-wall' },
     { label: 'Gallery Wall', to: '/gallery-walls' },
     { label: 'Multi-Frame Sets', to: '/shop/multi-frame-sets' },
     { label: 'Mini Collections', to: '/gallery-walls' },
-  ],
-  gifts: [
-    { label: 'Birthday', to: '/gifts/category/birthday-gifts' },
-    { label: 'Anniversary', to: '/gifts/category/anniversary-gifts' },
-    { label: 'Couple', to: '/gifts/category/couple-gifts' },
-    { label: 'Family', to: '/gifts/category/family-gifts' },
-    { label: 'Friendship', to: '/gifts/category/friendship-gifts' },
-    { label: 'Baby Welcome', to: '/gifts/category/baby-welcome-gifts' },
-    { label: 'Papa & Father', to: '/gifts/category/fathers-day-gifts' },
-    { label: 'All Gifts', to: '/gifts' },
   ],
   custom: [
     { label: 'Custom Size', to: '/custom-frames' },
@@ -53,9 +36,9 @@ const DROPDOWN_MENUS: Record<'frames' | 'combos' | 'gifts' | 'custom' | 'about',
 };
 
 const Navbar = () => {
-  const [openDropdown, setOpenDropdown] = useState<'frames' | 'combos' | 'gifts' | 'custom' | 'about' | null>(null);
+  const [openDropdown, setOpenDropdown] = useState<'combos' | 'custom' | 'about' | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [mobileExpanded, setMobileExpanded] = useState<'frames' | 'combos' | 'gifts' | 'custom' | 'about' | null>(null);
+  const [mobileExpanded, setMobileExpanded] = useState<'combos' | 'custom' | 'about' | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [isScrolled, setIsScrolled] = useState(false);
@@ -101,11 +84,10 @@ const Navbar = () => {
   return (
     <>
       <header
-        className={`sticky top-0 z-40 w-full transition-colors duration-300 ${
-          isScrolled
+        className={`sticky top-0 z-40 w-full transition-colors duration-300 ${isScrolled
             ? 'bg-[#FFFFFF] border-b border-[#E9E5DF]'
             : 'bg-[#FFFFFF]/92 backdrop-blur-md border-b border-[#E9E5DF]/70'
-        }`}
+          }`}
       >
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10">
           <div className="flex items-center justify-between h-16 lg:h-18">
@@ -132,7 +114,6 @@ const Navbar = () => {
               </span>
             </Link>
 
-            {/* Desktop Navigation: Home | Frames | Wall Combos | Gifts | Custom | About */}
             <nav ref={navRef} className="hidden lg:flex items-center gap-8 xl:gap-10">
               <Link
                 to="/"
@@ -141,60 +122,77 @@ const Navbar = () => {
                 Home
               </Link>
 
+              <Link
+                to="/products"
+                onClick={() => setOpenDropdown(null)}
+                className="text-xs font-medium uppercase tracking-[0.16em] text-[#171717] hover:text-[#777777] transition-colors whitespace-nowrap py-4"
+              >
+                Category
+              </Link>
+
               {(
                 [
-                  { id: 'frames', label: 'Frames', to: '/products' },
-                  { id: 'combos', label: 'Wall Combos', to: '/gallery-walls' },
-                  { id: 'gifts', label: 'Gifts', to: '/gifts' },
-                  { id: 'custom', label: 'Custom', to: '/custom-frames' },
-                  { id: 'about', label: 'About', to: '/about' },
+                  { id: 'combos', label: 'Wall Combos', to: '/gallery-walls', hasDropdown: true },
+                  { id: 'gifts', label: 'Gifts', to: '/gifts', hasDropdown: false },
+                  { id: 'custom', label: 'Custom', to: '/custom-frames', hasDropdown: true },
+                  { id: 'about', label: 'About', to: '/about', hasDropdown: true },
                 ] as const
-              ).map((menu) => (
-                <div
-                  key={menu.id}
-                  className="relative"
-                  onMouseEnter={() => setOpenDropdown(menu.id)}
-                  onMouseLeave={() => setOpenDropdown(null)}
-                >
+              ).map((menu) =>
+                !menu.hasDropdown ? (
                   <Link
+                    key={menu.id}
                     to={menu.to}
                     onClick={() => setOpenDropdown(null)}
-                    className="text-xs font-medium uppercase tracking-[0.16em] text-[#171717] hover:text-[#777777] transition-colors inline-flex items-center gap-1 py-4 whitespace-nowrap"
+                    className="text-xs font-medium uppercase tracking-[0.16em] text-[#171717] hover:text-[#777777] transition-colors whitespace-nowrap py-4"
                   >
-                    <span>{menu.label}</span>
-                    <ChevronDown
-                      size={12}
-                      strokeWidth={1.7}
-                      className={`transition-transform duration-200 ${
-                        openDropdown === menu.id ? 'rotate-180' : ''
-                      }`}
-                    />
+                    {menu.label}
                   </Link>
+                ) : (
+                  <div
+                    key={menu.id}
+                    className="relative"
+                    onMouseEnter={() => setOpenDropdown(menu.id)}
+                    onMouseLeave={() => setOpenDropdown(null)}
+                  >
+                    <Link
+                      to={menu.to}
+                      onClick={() => setOpenDropdown(null)}
+                      className="text-xs font-medium uppercase tracking-[0.16em] text-[#171717] hover:text-[#777777] transition-colors inline-flex items-center gap-1 py-4 whitespace-nowrap"
+                    >
+                      <span>{menu.label}</span>
+                      <ChevronDown
+                        size={12}
+                        strokeWidth={1.7}
+                        className={`transition-transform duration-200 ${openDropdown === menu.id ? 'rotate-180' : ''
+                          }`}
+                      />
+                    </Link>
 
-                  <AnimatePresence>
-                    {openDropdown === menu.id && (
-                      <motion.div
-                        initial={{ opacity: 0, y: 4 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: 4 }}
-                        transition={{ duration: 0.14 }}
-                        className="absolute left-0 top-full w-52 bg-white border border-[#E9E5DF] rounded-[2px] shadow-[0_12px_30px_rgba(23,23,23,0.06)] py-2 z-50"
-                      >
-                        {DROPDOWN_MENUS[menu.id].map((sub) => (
-                          <Link
-                            key={sub.label}
-                            to={sub.to}
-                            onClick={() => setOpenDropdown(null)}
-                            className="block px-4 py-2 text-xs text-[#171717] hover:bg-[#F5F3EF] transition-colors"
-                          >
-                            {sub.label}
-                          </Link>
-                        ))}
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </div>
-              ))}
+                    <AnimatePresence>
+                      {openDropdown === menu.id && (
+                        <motion.div
+                          initial={{ opacity: 0, y: 4 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: 4 }}
+                          transition={{ duration: 0.14 }}
+                          className="absolute left-0 top-full w-52 bg-white border border-[#E9E5DF] rounded-[2px] shadow-[0_12px_30px_rgba(23,23,23,0.06)] py-2 z-50"
+                        >
+                          {DROPDOWN_MENUS[menu.id].map((sub) => (
+                            <Link
+                              key={sub.label}
+                              to={sub.to}
+                              onClick={() => setOpenDropdown(null)}
+                              className="block px-4 py-2 text-xs text-[#171717] hover:bg-[#F5F3EF] transition-colors"
+                            >
+                              {sub.label}
+                            </Link>
+                          ))}
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                )
+              )}
             </nav>
 
             {/* Right Minimal Icons: Search & Shopping Bag */}
@@ -297,15 +295,36 @@ const Navbar = () => {
                   <ArrowUpRight size={16} className="text-[#777777]" />
                 </Link>
 
+                <Link
+                  to="/products"
+                  onClick={() => setMobileOpen(false)}
+                  className="flex items-center justify-between py-4 text-lg font-medium text-[#171717]"
+                >
+                  <span>Category</span>
+                  <ArrowUpRight size={16} className="text-[#777777]" />
+                </Link>
+
                 {(
                   [
-                    { id: 'frames', label: 'Frames' },
-                    { id: 'combos', label: 'Wall Combos' },
-                    { id: 'gifts', label: 'Gifts' },
-                    { id: 'custom', label: 'Custom' },
-                    { id: 'about', label: 'About' },
+                    { id: 'combos', label: 'Wall Combos', hasDropdown: true },
+                    { id: 'gifts', label: 'Gifts', to: '/gifts', hasDropdown: false },
+                    { id: 'custom', label: 'Custom', hasDropdown: true },
+                    { id: 'about', label: 'About', hasDropdown: true },
                   ] as const
                 ).map((group) => {
+                  if (!group.hasDropdown) {
+                    return (
+                      <Link
+                        key={group.id}
+                        to={group.to}
+                        onClick={() => setMobileOpen(false)}
+                        className="flex items-center justify-between py-4 text-lg font-medium text-[#171717]"
+                      >
+                        <span>{group.label}</span>
+                        <ArrowUpRight size={16} className="text-[#777777]" />
+                      </Link>
+                    );
+                  }
                   const open = mobileExpanded === group.id;
                   return (
                     <div key={group.id} className="py-2">
@@ -317,9 +336,8 @@ const Navbar = () => {
                         <span>{group.label}</span>
                         <ChevronDown
                           size={18}
-                          className={`text-[#777777] transition-transform ${
-                            open ? 'rotate-180' : ''
-                          }`}
+                          className={`text-[#777777] transition-transform ${open ? 'rotate-180' : ''
+                            }`}
                         />
                       </button>
                       {open && (

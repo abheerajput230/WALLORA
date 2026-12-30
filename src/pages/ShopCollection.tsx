@@ -15,7 +15,7 @@ const ShopCollection = () => {
 
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [frameColor, setFrameColor] = useState<'black' | 'wood' | 'white' | 'gold'>('black');
-  const [borderWidth, setBorderWidth] = useState<BorderWidthId>('0.5');
+  const [borderWidth, setBorderWidth] = useState<BorderWidthId>('0.75');
   const [sheetType, setSheetType] = useState<SheetTypeId>('acrylic');
   const [searchQuery, setSearchQuery] = useState<string>(initialSearch);
   const [sortBy, setSortBy] = useState<'featured' | 'rating'>('featured');
@@ -56,7 +56,7 @@ const ShopCollection = () => {
 
           <div className="flex flex-wrap items-center gap-2 text-xs">
             <div className="inline-flex bg-white border border-[#E9E5DF] rounded-[2px] p-0.5">
-              {(['0.5', '0.75'] as BorderWidthId[]).map((bw) => (
+              {(['0.75', '1'] as BorderWidthId[]).map((bw) => (
                 <button
                   key={bw}
                   type="button"

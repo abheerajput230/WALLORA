@@ -151,29 +151,20 @@ export const DeskPosterCard = ({ product, index = 0 }: DeskPosterCardProps) => {
             ))}
           </div>
 
-          {/* Promo Callout (matching Image 4) */}
+          {/* Promo Callout */}
           <div className="text-[10px] text-neutral-900 font-semibold text-center py-0.5 bg-neutral-100 rounded border border-amber-200/60 mb-3">
-            Min order ₹259 • <strong className="text-neutral-950 font-bold">Buy 4 Get 3 FREE</strong>
+            Min order ₹349 • <strong className="text-neutral-950 font-bold">Single poster not sold individually</strong>
           </div>
         </div>
 
-        {/* 3. Primary Full-Width Action Button: Add to cart - ₹Price */}
-        <button
-          onClick={handleAddToCart}
+        {/* 3. Primary Full-Width Action Button */}
+        <Link
+          to={`/product/${product.id}`}
           className="w-full py-2.5 px-4 bg-neutral-950 hover:bg-neutral-800 text-white text-xs font-bold rounded-xl flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition-all"
         >
-          {addedToast ? (
-            <>
-              <Check size={14} className="text-emerald-400" />
-              <span>Added to Cart ✓</span>
-            </>
-          ) : (
-            <>
-              <ShoppingBag size={14} />
-              <span>Add to cart • ₹{priceInfo.price}</span>
-            </>
-          )}
-        </button>
+          <ShoppingBag size={14} />
+          <span>Select Frame • From ₹349</span>
+        </Link>
       </div>
     </div>
   );

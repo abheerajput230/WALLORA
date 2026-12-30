@@ -415,7 +415,7 @@ export const DEFAULT_ADMIN_COLLECTIONS: WalloraCollectionRecord[] = [
       'Fixed 5-piece bundle of 9×13 inch Acrylic frames (with 8×12" 300 GSM posters) for symmetric wall grids.',
     thumbnail: WALL_GALLERY_PHOTOS.balancedFiveLiving,
     roomMockupImage: WALL_GALLERY_PHOTOS.balancedFiveLiving,
-    material: 'Matte Black 0.5" Moulding',
+    material: 'Matte Black 0.75" Moulding',
     sheet: 'acrylic',
     published: true,
     active: true,

@@ -150,9 +150,7 @@ export const SIZES_LIST: PosterSize[] = ['9 × 13'];
 
 export const FRAME_OPTIONS: FrameOption[] = [
   { label: 'Matte Black', colorCode: '#111111', description: 'Deep satin black synthetic wood moulding' },
-  { label: 'Natural Oak Wood', colorCode: '#8B5E3C', description: 'Warm organic Scandinavian grain finish' },
   { label: 'Studio White', colorCode: '#FFFFFF', description: 'Clean architectural crisp white profile' },
-  { label: 'Champagne Gold', colorCode: '#C8A355', description: 'Brushed luxury metallic accent frame' },
 ];
 
 export const CATEGORIES_LIST = [
@@ -166,6 +164,9 @@ export const CATEGORIES_LIST = [
   'Gym & Motivational',
   'Gods & Devotional',
   'Aesthetic & Minimalist',
+  'Typography Art',
+  'Aesthetic Prints',
+  'Minimalist Collection',
   'Music & Pop Culture',
 ] as const;
 
@@ -231,6 +232,24 @@ export const CATEGORY_DETAILS: Record<CategoryName, { count: string; image: stri
     image: 'https://images.unsplash.com/photo-1507679799987-c73779587ccf?w=700&auto=format&fit=crop&q=80',
     tag: 'Bauhaus & Modern',
     description: 'Minimalist line art, Scandinavian abstracts, neutral warm palettes and geometry.',
+  },
+  'Typography Art': {
+    count: 'Curated Designs',
+    image: 'https://images.unsplash.com/photo-1513519245088-0e12902e5a38?w=700&auto=format&fit=crop&q=80',
+    tag: 'Bold Lettering',
+    description: 'Editorial quotes, bold graphic statements, and monochrome typographic wall prints.',
+  },
+  'Aesthetic Prints': {
+    count: 'Curated Designs',
+    image: 'https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?w=700&auto=format&fit=crop&q=80',
+    tag: 'Warm & Editorial',
+    description: 'Soft neutral compositions, architectural moodboards, and modern living room aesthetics.',
+  },
+  'Minimalist Collection': {
+    count: 'Curated Designs',
+    image: 'https://images.unsplash.com/photo-1549887534-1541e9326642?w=700&auto=format&fit=crop&q=80',
+    tag: 'Clean Geometry',
+    description: 'Refined monochrome forms, negative-space studies, and serene gallery wall frames.',
   },
   'Music & Pop Culture': {
     count: '30+ Designs',
@@ -742,8 +761,9 @@ export const calculateOriginalPrice = (
 
 // WhatsApp Integration Helpers
 export const STORE_WHATSAPP_NUMBER = '918278224150'; // Shop WhatsApp Number (with country code 91)
-export const FREE_SHIPPING_THRESHOLD = 699;
-export const STANDARD_SHIPPING_COST = 50;
+export const MINIMUM_ORDER_AMOUNT = 349;
+export const FREE_SHIPPING_THRESHOLD = 0;
+export const STANDARD_SHIPPING_COST = 0;
 
 export const generateProductWhatsAppUrl = (
   product: Product,
@@ -751,12 +771,17 @@ export const generateProductWhatsAppUrl = (
   isFramed: boolean,
   frameColor: string = 'Matte Black',
   quantity: number = 1,
-  withMat: boolean = false
+  withMat: boolean = false,
+  customUnitPrice?: number,
+  customSpecLabel?: string
 ): string => {
-  const unitPrice = calculatePrice(size, isFramed, withMat);
+  const unitPrice =
+    typeof customUnitPrice === 'number' && customUnitPrice > 0
+      ? customUnitPrice
+      : calculatePrice(size, isFramed, withMat);
   const totalPrice = unitPrice * quantity;
   const framingText = isFramed
-    ? `Framed (${frameColor}${withMat ? ' + Passe-Partout Mat' : ''})`
+    ? `Framed (${frameColor}${customSpecLabel ? ` • ${customSpecLabel}` : ''}${withMat ? ' + Passe-Partout Mat' : ''})`
     : 'Without Frame (Rolled Print)';
 
   const message = [
@@ -791,15 +816,13 @@ export const generateCartWhatsAppUrl = (
     .map((item, idx) => {
       const customLines = item.personalizationDetails
         ? Object.entries(item.personalizationDetails)
-            .filter(([, val]) => Boolean(val))
-            .map(([k, val]) => `   ${k}: ${val}`)
-            .join('\n')
+          .filter(([, val]) => Boolean(val))
+          .map(([k, val]) => `   ${k}: ${val}`)
+          .join('\n')
         : '';
-      return `${idx + 1}. *${item.product.title}*\n   Size: ${item.selectedSize} | ${
-        item.isFramed ? `Framed (${item.selectedFrameColor || 'Black'})` : 'Without Frame'
-      }${customLines ? `\n${customLines}` : ''}\n   Qty: ${item.quantity} × ₹${item.unitPrice} = ₹${
-        item.totalPrice
-      }`;
+      return `${idx + 1}. *${item.product.title}*\n   Size: ${item.selectedSize} | ${item.isFramed ? `Framed (${item.selectedFrameColor || 'Black'})` : 'Without Frame'
+        }${customLines ? `\n${customLines}` : ''}\n   Qty: ${item.quantity} × ₹${item.unitPrice} = ₹${item.totalPrice
+        }`;
     })
     .join('\n\n');
 

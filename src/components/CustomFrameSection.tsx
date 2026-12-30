@@ -13,9 +13,6 @@ type MeasureUnit = 'cm' | 'in';
 
 const CUSTOM_FINISHES = [
   { name: 'Matte Black', hex: '#171717' },
-  { name: 'Dark Walnut', hex: '#3B2316' },
-  { name: 'Natural Oak', hex: '#A6784B' },
-  { name: 'Brushed Brass', hex: '#B69A78' },
   { name: 'Studio White', hex: '#F5F3EF' },
 ];
 
@@ -146,8 +143,8 @@ export const CustomFrameSection: React.FC = () => {
                       selectedDesign.id === 'white-pati-museum'
                         ? '22px'
                         : selectedDesign.hasWhitePati
-                        ? '14px'
-                        : '0px',
+                          ? '14px'
+                          : '0px',
                   }}
                 >
                   <img
@@ -204,9 +201,8 @@ export const CustomFrameSection: React.FC = () => {
                       key={u}
                       type="button"
                       onClick={() => handleUnitChange(u)}
-                      className={`px-3 py-1 text-[11px] font-medium uppercase transition-colors ${
-                        unit === u ? 'bg-[#171717] text-white' : 'text-[#777777] hover:text-[#171717]'
-                      }`}
+                      className={`px-3 py-1 text-[11px] font-medium uppercase transition-colors ${unit === u ? 'bg-[#171717] text-white' : 'text-[#777777] hover:text-[#171717]'
+                        }`}
                     >
                       {u}
                     </button>
@@ -259,11 +255,10 @@ export const CustomFrameSection: React.FC = () => {
                       type="button"
                       onClick={() => setSelectedColor(c)}
                       title={c.name}
-                      className={`w-6 h-6 rounded-full border border-black/15 transition-transform ${
-                        selectedColor.name === c.name
-                          ? 'ring-2 ring-[#171717] ring-offset-2 scale-105'
-                          : 'opacity-80 hover:opacity-100'
-                      }`}
+                      className={`w-6 h-6 rounded-full border border-black/15 transition-transform ${selectedColor.name === c.name
+                        ? 'ring-2 ring-[#171717] ring-offset-2 scale-105'
+                        : 'opacity-80 hover:opacity-100'
+                        }`}
                       style={{ backgroundColor: c.hex }}
                     />
                   ))}

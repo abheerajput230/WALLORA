@@ -80,8 +80,8 @@ const FOLDER_TO_OCCASION: Record<
   friendship: {
     categoryId: 'occ-friendship',
     label: 'Friendship',
-    price: 299,
-    compare: 449,
+    price: 349,
+    compare: 499,
   },
   baby: {
     categoryId: 'occ-baby-welcome',
@@ -472,11 +472,11 @@ const ASSET_GIFT_TEMPLATES: GiftTemplateRecord[] = COLLECTED_GIFT_ASSETS.map((it
     slug: item.slug,
     name: item.title,
     categoryId: cfg.categoryId,
-    description: `Personalized ${cfg.label} framed keepsake crafted for 9 × 13" (Poster: A4 • 8 × 12 in) on 300 GSM archival stock.`,
+    description: `Personalized ${cfg.label} framed keepsake crafted for 9 × 13" (Poster: A4 • 8 × 12 in) & 13 × 19" (Poster: A3 • 12 × 18 in) on 300 GSM archival stock.`,
     previewImage: item.imageUrl,
     additionalPreviews: [],
     linkedProductId: 'wlr-9x13-acr-050',
-    availableSizes: ['9×13'],
+    availableSizes: ['9×13', '13×19'],
     material: 'Matte Black Engineered Wood',
     enableAcrylic: true,
     enableGlass: true,
@@ -498,7 +498,7 @@ const ASSET_GIFT_TEMPLATES: GiftTemplateRecord[] = COLLECTED_GIFT_ASSETS.map((it
 export const DEFAULT_GIFT_TEMPLATES: GiftTemplateRecord[] = ASSET_GIFT_TEMPLATES;
 
 const KEY_CATEGORIES = 'wallora_gift_categories_v2';
-const KEY_TEMPLATES = 'wallora_gift_templates_v3';
+const KEY_TEMPLATES = 'wallora_gift_templates_v7';
 const KEY_PACKAGING = 'wallora_gift_packaging_v1';
 const GIFT_UPDATED_EVENT = 'wallora-gift-studio-updated';
 

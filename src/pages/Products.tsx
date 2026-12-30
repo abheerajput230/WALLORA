@@ -1,10 +1,42 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { SlidersHorizontal, X, Search } from 'lucide-react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import ProductCard from '@/components/ProductCard';
-import { PosterSize } from '@/data/products';
+import RealisticFrame from '@/components/RealisticFrame';
+import { PosterSize, calculateOriginalPrice } from '@/data/products';
 import { getRawProducts, getRawCategories } from '@/data/rawPosters';
-import type { BorderWidthId, SheetTypeId } from '@/data/offlineRates';
+import {
+  useSignatureRates,
+  getOnlineFramePriceForSpec,
+  type BorderWidthId,
+  type SheetTypeId,
+} from '@/data/offlineRates';
+
+const matchesCategoryName = (
+  p: { category: string; subcategory?: string },
+  catName: string
+): boolean => {
+  const sel = catName.toLowerCase().trim();
+  const pCat = p.category.toLowerCase().trim();
+  const pSub = (p.subcategory || '').toLowerCase().trim();
+  return (
+    pCat === sel ||
+    pCat.includes(sel) ||
+    sel.includes(pCat) ||
+    pSub === sel ||
+    pSub.includes(sel) ||
+    (sel.includes('god') && (pCat.includes('devo') || pCat.includes('spirit'))) ||
+    (sel.includes('marvel') && pCat.includes('marvel') && !pCat.includes('car')) ||
+    (sel === 'dc' && pCat === 'dc') ||
+    (sel.includes('sport') && (pCat.includes('sport') || pCat.includes('football') || pCat.includes('cricket'))) ||
+    (sel.includes('car') && (pCat.includes('car') || pCat.includes('garage') || pCat.includes('auto'))) ||
+    (sel.includes('bike') && pCat.includes('bike')) ||
+    (sel.includes('anime') && pCat.includes('anime')) ||
+    (sel.includes('movie') && (pCat.includes('cinema') || pCat.includes('movie'))) ||
+    (sel.includes('gym') && (pCat.includes('gym') || pCat.includes('fit'))) ||
+    (sel.includes('india') && (pCat.includes('india') || pCat.includes('desi')))
+  );
+};
 
 const Products = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -13,19 +45,28 @@ const Products = () => {
   const searchQuery = searchParams.get('search');
 
   const [selectedCategory, setSelectedCategory] = useState<string | null>(categoryParam);
-  const [showFilters, setShowFilters] = useState<boolean>(false);
-  const [sortBy, setSortBy] = useState<string>('default');
   const [localSearch, setLocalSearch] = useState<string>(searchQuery || '');
-  const [globalFrameColor, setGlobalFrameColor] = useState<'black' | 'wood' | 'white' | 'gold'>('black');
-  const [globalSize] = useState<PosterSize>('9 × 13');
-  const [borderWidth, setBorderWidth] = useState<BorderWidthId>('0.5');
-  const [sheetType, setSheetType] = useState<SheetTypeId>('acrylic');
+  const globalFrameColor = 'black' as const;
+  const globalSize: PosterSize = '9 × 13';
+  const borderWidth: BorderWidthId = '0.75';
+  const sheetType: SheetTypeId = 'acrylic';
   const withMat = false;
+  const { sizeRates, extraRates } = useSignatureRates();
+
+  const currentUnitPrice =
+    getOnlineFramePriceForSpec(globalSize, borderWidth, sheetType, sizeRates, extraRates) ?? 349;
+  const compareUnitPrice = calculateOriginalPrice(globalSize, true, withMat);
 
   // Keep state synced with URL param changes
-  useMemo(() => {
+  useEffect(() => {
     setSelectedCategory(categoryParam);
   }, [categoryParam]);
+
+  useEffect(() => {
+    if (searchQuery !== null) {
+      setLocalSearch(searchQuery);
+    }
+  }, [searchQuery]);
 
   // Only show real artwork inside src/assets (Gods + raw_posters)
   const allCatalogProducts = useMemo(() => {
@@ -37,30 +78,21 @@ const Products = () => {
     return getRawCategories().filter(c => c !== 'All');
   }, []);
 
-  // Category counts across all catalog products
-  const getCategoryCount = (catName: string) => {
-    const sel = catName.toLowerCase().trim();
-    return allCatalogProducts.filter(p => {
-      const pCat = p.category.toLowerCase().trim();
-      const pSub = (p.subcategory || '').toLowerCase().trim();
-      return (
-        pCat === sel ||
-        pCat.includes(sel) ||
-        sel.includes(pCat) ||
-        pSub === sel ||
-        pSub.includes(sel) ||
-        (sel.includes('god') && (pCat.includes('devo') || pCat.includes('spirit'))) ||
-        (sel.includes('marvel') && (pCat.includes('super') || pCat.includes('marvel') || pCat.includes('dc'))) ||
-        (sel.includes('sport') && (pCat.includes('sport') || pCat.includes('football') || pCat.includes('cricket'))) ||
-        (sel.includes('car') && (pCat.includes('car') || pCat.includes('garage') || pCat.includes('auto'))) ||
-        (sel.includes('bike') && pCat.includes('bike')) ||
-        (sel.includes('anime') && pCat.includes('anime')) ||
-        (sel.includes('movie') && (pCat.includes('cinema') || pCat.includes('movie'))) ||
-        (sel.includes('gym') && (pCat.includes('gym') || pCat.includes('fit'))) ||
-        (sel.includes('india') && (pCat.includes('india') || pCat.includes('desi')))
-      );
-    }).length;
-  };
+  // Category cards metadata (cover artwork + design count)
+  const categoryCards = useMemo(() => {
+    return allAvailableCategories.map(catName => {
+      const items = allCatalogProducts.filter(p => matchesCategoryName(p, catName));
+      return {
+        name: catName,
+        count: items.length,
+        coverImage: items[0]?.image || '',
+      };
+    });
+  }, [allAvailableCategories, allCatalogProducts]);
+
+  const activeSearchQuery = (localSearch || searchQuery || '').trim();
+  const isShowingCategoryCards =
+    !selectedCategory && !filterParam && activeSearchQuery.length === 0;
 
   const filteredProducts = useMemo(() => {
     let result = [...allCatalogProducts];
@@ -72,29 +104,9 @@ const Products = () => {
       result = result.filter(p => p.isNew);
     }
 
-    // Filter by selected category (fuzzy matching across category and subcategory)
+    // Filter by selected category
     if (selectedCategory) {
-      const sel = selectedCategory.toLowerCase().trim();
-      result = result.filter(p => {
-        const pCat = p.category.toLowerCase().trim();
-        const pSub = (p.subcategory || '').toLowerCase().trim();
-        return (
-          pCat === sel ||
-          pCat.includes(sel) ||
-          sel.includes(pCat) ||
-          pSub === sel ||
-          pSub.includes(sel) ||
-          (sel.includes('god') && (pCat.includes('devo') || pCat.includes('spirit'))) ||
-          (sel.includes('marvel') && (pCat.includes('super') || pCat.includes('marvel') || pCat.includes('dc'))) ||
-          (sel.includes('sport') && (pCat.includes('sport') || pCat.includes('football') || pCat.includes('cricket'))) ||
-          (sel.includes('car') && (pCat.includes('car') || pCat.includes('garage') || pCat.includes('auto'))) ||
-          (sel.includes('bike') && pCat.includes('bike')) ||
-          (sel.includes('anime') && pCat.includes('anime')) ||
-          (sel.includes('movie') && (pCat.includes('cinema') || pCat.includes('movie'))) ||
-          (sel.includes('gym') && (pCat.includes('gym') || pCat.includes('fit'))) ||
-          (sel.includes('india') && (pCat.includes('india') || pCat.includes('desi')))
-        );
-      });
+      result = result.filter(p => matchesCategoryName(p, selectedCategory));
     }
 
     // Filter by search query
@@ -109,294 +121,145 @@ const Products = () => {
       );
     }
 
-    // Sort
-    if (sortBy === 'price-low') {
-      result.sort((a, b) => a.id.localeCompare(b.id));
-    } else if (sortBy === 'rating') {
-      result.sort((a, b) => b.rating - a.rating);
-    } else if (sortBy === 'reviews') {
-      result.sort((a, b) => b.reviews - a.reviews);
-    }
-
     return result;
-  }, [allCatalogProducts, filterParam, selectedCategory, localSearch, searchQuery, sortBy]);
+  }, [allCatalogProducts, filterParam, selectedCategory, localSearch, searchQuery]);
 
   const handleCategorySelect = (category: string | null) => {
     setSelectedCategory(category);
+    const nextParams = new URLSearchParams(searchParams);
     if (category) {
-      searchParams.set('category', category);
+      nextParams.set('category', category);
+      nextParams.delete('filter');
     } else {
-      searchParams.delete('category');
+      nextParams.delete('category');
     }
-    setSearchParams(searchParams);
-    setShowFilters(false);
+    setSearchParams(nextParams);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const clearAllFilters = () => {
     setSelectedCategory(null);
     setLocalSearch('');
-    setSortBy('default');
     setSearchParams({});
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const getPageTitle = () => {
     if (filterParam === 'bestseller') return 'Bestsellers';
     if (filterParam === 'new') return 'New Arrivals';
     if (selectedCategory) return selectedCategory;
-    if (searchQuery) return `"${searchQuery}"`;
-    return 'Framed Art';
+    if (activeSearchQuery) return `"${activeSearchQuery}"`;
+    return 'Framed Collections';
   };
 
   return (
-    <div className="pt-3 sm:pt-5 pb-16 bg-[#F5F3EF] min-h-screen">
+    <div className="pt-4 sm:pt-6 pb-16 bg-[#F5F3EF] min-h-screen">
       <div className="container mx-auto px-3 sm:px-4 lg:px-8">
-        {/* =========================================================================
-            ULTRA-SLIM TOP TOOLBAR (Zero Clutter - Focus 100% on Frames!)
-            ========================================================================= */}
-        <div className="flex items-center justify-between gap-2 mb-3">
-          <div className="flex items-baseline gap-2 min-w-0">
-            <h1 className="font-display text-xl sm:text-2xl font-bold text-neutral-900 truncate">
+        {/* Clean Back Bar when viewing inside a specific category/search */}
+        {!isShowingCategoryCards && (
+          <div className="flex items-center gap-2.5 mb-4">
+            <button
+              type="button"
+              onClick={clearAllFilters}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-[#E9E5DF] hover:border-neutral-900 rounded-lg text-xs font-semibold text-neutral-800 shrink-0 transition-colors"
+            >
+              <ArrowLeft size={14} />
+              <span>All Categories</span>
+            </button>
+            <h1 className="font-display text-lg sm:text-xl font-bold text-neutral-900 truncate">
               {getPageTitle()}
             </h1>
             <span className="text-xs font-semibold text-neutral-500 shrink-0">
               ({filteredProducts.length})
             </span>
           </div>
-
-          <button
-            type="button"
-            onClick={() => setShowFilters(true)}
-            className="px-3 py-1.5 bg-white border border-[#E9E5DF] hover:border-neutral-900 text-neutral-900 rounded-lg text-xs font-semibold flex items-center gap-1.5 shrink-0 transition-colors"
-          >
-            <SlidersHorizontal size={14} />
-            <span>Filter &amp; Sort</span>
-          </button>
-        </div>
-
-        {/* Single Compact Controls Strip: Finish Dots + Sizes + Mat */}
-        <div className="flex flex-wrap items-center justify-between gap-2 mb-3 bg-white border border-[#E9E5DF] rounded-xl px-2.5 py-2">
-          {/* 4 Color Swatch Dots (Compact) */}
-          <div className="flex items-center gap-1.5">
-            {[
-              { id: 'black', label: 'Black', color: '#171717' },
-              { id: 'wood', label: 'Oak', color: '#8B5E3C' },
-              { id: 'white', label: 'White', color: '#FFFFFF', border: true },
-              { id: 'gold', label: 'Gold', color: '#C69749' },
-            ].map(f => (
-              <button
-                key={f.id}
-                type="button"
-                title={f.label}
-                onClick={() => setGlobalFrameColor(f.id as any)}
-                className={`w-6 h-6 rounded-full flex items-center justify-center transition-transform ${
-                  globalFrameColor === f.id ? 'ring-2 ring-neutral-900 ring-offset-1 scale-105' : 'opacity-75 hover:opacity-100'
-                }`}
-                style={{
-                  backgroundColor: f.color,
-                  border: f.border ? '1px solid #E9E5DF' : 'none',
-                }}
-                aria-label={f.label}
-              />
-            ))}
-          </div>
-
-          {/* Only A4 / 9×13" Frame Available Notice */}
-          <div className="inline-flex items-center gap-2 bg-[#F5F3EF] border border-neutral-200 rounded-lg px-2.5 py-1">
-            <span className="text-[11px] font-bold text-neutral-900">
-              9×13&quot; Frame • A4 (8×12 in)
-            </span>
-            <span className="text-[10px] text-neutral-500 hidden sm:inline">
-              • Short / small sizes unavailable
-            </span>
-          </div>
-
-          {/* Border Width (0.5" vs 0.75") & Front Sheet (Acrylic vs Glass) */}
-          <div className="flex items-center gap-1.5 flex-wrap">
-            <div className="inline-flex bg-[#F5F3EF] border border-neutral-200 rounded-lg p-0.5 gap-0.5">
-              {(['0.5', '0.75'] as BorderWidthId[]).map(bw => (
-                <button
-                  key={bw}
-                  type="button"
-                  onClick={() => setBorderWidth(bw)}
-                  className={`px-2 py-1 rounded-md text-[11px] font-bold transition-colors ${
-                    borderWidth === bw ? 'bg-neutral-900 text-white' : 'text-neutral-700 hover:bg-white'
-                  }`}
-                >
-                  {bw}&quot;
-                </button>
-              ))}
-            </div>
-
-            <div className="inline-flex bg-[#F5F3EF] border border-neutral-200 rounded-lg p-0.5 gap-0.5">
-              {(['acrylic', 'glass'] as SheetTypeId[]).map(sh => (
-                <button
-                  key={sh}
-                  type="button"
-                  onClick={() => setSheetType(sh)}
-                  className={`px-2 py-1 rounded-md text-[11px] font-bold transition-colors ${
-                    sheetType === sh ? 'bg-neutral-900 text-white' : 'text-neutral-700 hover:bg-white'
-                  }`}
-                >
-                  {sh === 'acrylic' ? 'Acrylic' : 'Glass'}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Passe-Partout Mat Pill temporarily hidden
-          <button
-            type="button"
-            onClick={() => setWithMat(!withMat)}
-            className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-colors whitespace-nowrap ${
-              withMat
-                ? 'bg-[#171717] border-[#171717] text-white'
-                : 'bg-[#F5F3EF] border-neutral-200 text-neutral-700'
-            }`}
-          >
-            Mat {withMat ? 'ON +₹100' : '+₹100'}
-          </button>
-          */}
-        </div>
-
-        {/* Clean 1-Row Category Pills (Zero Duplicates) */}
-        <div className="mb-4 overflow-x-auto pb-1 no-scrollbar">
-          <div className="flex items-center gap-1.5 min-w-max">
-            <button
-              type="button"
-              onClick={() => handleCategorySelect(null)}
-              className={`px-3 py-1.5 rounded-full text-[11px] font-bold transition-colors ${!selectedCategory
-                ? 'bg-neutral-900 text-white'
-                : 'bg-white border border-[#E9E5DF] text-neutral-700 hover:border-neutral-400'
-                }`}
-            >
-              All
-            </button>
-            {allAvailableCategories.map(cat => {
-              const isSelected = selectedCategory === cat;
-              return (
-                <button
-                  key={cat}
-                  type="button"
-                  onClick={() => handleCategorySelect(cat)}
-                  className={`px-3 py-1.5 rounded-full text-[11px] font-semibold transition-colors ${isSelected
-                    ? 'bg-neutral-900 text-white font-bold'
-                    : 'bg-white border border-[#E9E5DF] text-neutral-700 hover:border-neutral-400'
-                    }`}
-                >
-                  {cat}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Search / Sort / Categories Slide-Over Drawer */}
-        {showFilters && (
-          <div className="fixed inset-0 z-50 flex">
-            <div
-              className="fixed inset-0 bg-neutral-900/50 backdrop-blur-xs"
-              onClick={() => setShowFilters(false)}
-            />
-            <div className="relative ml-auto w-full max-w-xs bg-white h-full p-5 overflow-y-auto z-10 flex flex-col gap-5 shadow-2xl">
-              <div className="flex items-center justify-between pb-3 border-b border-neutral-200">
-                <h3 className="font-display text-lg font-bold">Filter &amp; Sort</h3>
-                <button type="button" onClick={() => setShowFilters(false)}>
-                  <X size={20} />
-                </button>
-              </div>
-
-              <div className="relative">
-                <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400" />
-                <input
-                  type="text"
-                  value={localSearch}
-                  onChange={e => setLocalSearch(e.target.value)}
-                  placeholder="Search art..."
-                  className="w-full pl-9 pr-8 py-2 bg-[#F5F3EF] border border-neutral-300 rounded-lg text-xs focus:outline-none focus:border-neutral-900"
-                />
-                {localSearch && (
-                  <button
-                    type="button"
-                    onClick={() => setLocalSearch('')}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-neutral-400"
-                  >
-                    <X size={13} />
-                  </button>
-                )}
-              </div>
-
-              <div>
-                <label className="text-[11px] font-bold uppercase tracking-wider text-neutral-600 block mb-1.5">
-                  Sort By
-                </label>
-                <select
-                  value={sortBy}
-                  onChange={e => setSortBy(e.target.value)}
-                  className="w-full py-2 px-3 bg-[#F5F3EF] border border-neutral-300 rounded-lg text-xs font-semibold text-neutral-800"
-                >
-                  <option value="default">Featured</option>
-                  <option value="rating">Highest Rated</option>
-                  <option value="reviews">Most Popular</option>
-                </select>
-              </div>
-
-              <div className="flex-1 overflow-y-auto">
-                <label className="text-[11px] font-bold uppercase tracking-wider text-neutral-600 block mb-2">
-                  Themes
-                </label>
-                <div className="space-y-1">
-                  <button
-                    type="button"
-                    onClick={() => handleCategorySelect(null)}
-                    className={`w-full py-2 px-3 rounded-lg text-xs font-semibold text-left flex justify-between ${!selectedCategory ? 'bg-neutral-900 text-white' : 'text-neutral-700 hover:bg-neutral-100'}`}
-                  >
-                    <span>All Themes</span>
-                    <span>{allCatalogProducts.length}</span>
-                  </button>
-                  {allAvailableCategories.map(cat => (
-                    <button
-                      key={cat}
-                      type="button"
-                      onClick={() => handleCategorySelect(cat)}
-                      className={`w-full py-2 px-3 rounded-lg text-xs font-medium text-left flex justify-between ${selectedCategory === cat ? 'bg-neutral-900 text-white font-bold' : 'text-neutral-700 hover:bg-neutral-100'}`}
-                    >
-                      <span>{cat}</span>
-                      <span>{getCategoryCount(cat)}</span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {(selectedCategory || localSearch) && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    clearAllFilters();
-                    setShowFilters(false);
-                  }}
-                  className="w-full py-2.5 bg-[#F5F3EF] border border-neutral-300 rounded-lg text-xs font-bold"
-                >
-                  Reset All
-                </button>
-              )}
-            </div>
-          </div>
         )}
 
         {/* =========================================================================
-            FULL-WIDTH FRAMES SHOWCASE GRID (Maximum Focus on Frames!)
+            CATEGORY CARDS OVERVIEW OR SELECTED CATEGORY FRAMES GRID
             ========================================================================= */}
-        {filteredProducts.length === 0 ? (
+        {isShowingCategoryCards ? (
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-5">
+            {categoryCards.map(cat => (
+              <button
+                key={cat.name}
+                type="button"
+                onClick={() => handleCategorySelect(cat.name)}
+                className="group text-left bg-white border border-[#E9E5DF] hover:border-neutral-900 rounded-xl overflow-hidden transition-all duration-300 hover:shadow-md flex flex-col"
+              >
+                <div className="w-full bg-[#F8F6F2] p-4 sm:p-5 flex items-center justify-center border-b border-[#E9E5DF]/70">
+                  <div className="w-full max-w-[175px] transition-transform duration-500 group-hover:scale-[1.03]">
+                    {cat.coverImage ? (
+                      <RealisticFrame
+                        imageSrc={cat.coverImage}
+                        alt={cat.name}
+                        frameColor={globalFrameColor}
+                        aspectRatio="aspect-[9/13]"
+                        sizeLabel="9 × 13"
+                        showWallShadow={true}
+                      />
+                    ) : (
+                      <div className="aspect-[9/13] w-full border-[10px] border-[#171717] bg-white shadow-[0_14px_28px_rgba(0,0,0,0.16)] flex flex-col items-center justify-center p-4 text-center">
+                        <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#B69A78]">
+                          WALLORA
+                        </span>
+                        <span className="mt-2 font-display text-sm font-bold text-[#171717] leading-snug">
+                          {cat.name}
+                        </span>
+                        <span className="mt-1.5 text-[10px] text-neutral-400">
+                          9 × 13&quot; A4
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                </div>
+                <div className="p-3 sm:p-4 flex flex-col gap-2 w-full">
+                  <div className="flex items-start justify-between gap-2 w-full">
+                    <div className="min-w-0">
+                      <h2 className="font-display text-sm sm:text-base font-bold text-neutral-900 truncate">
+                        {cat.name}
+                      </h2>
+                      <p className="text-[11px] font-medium text-neutral-500 mt-0.5">
+                        {cat.count} {cat.count === 1 ? 'Frame' : 'Frames'} • 9×13&quot;
+                      </p>
+                    </div>
+                    <span className="w-7 h-7 rounded-full border border-[#E9E5DF] group-hover:bg-neutral-900 group-hover:border-neutral-900 group-hover:text-white flex items-center justify-center text-neutral-700 shrink-0 transition-colors">
+                      <ArrowRight size={13} />
+                    </span>
+                  </div>
+                  <div className="pt-2 border-t border-[#E9E5DF]/70 flex items-baseline justify-between gap-2">
+                    <div className="flex items-baseline gap-1.5">
+                      <span className="text-sm sm:text-base font-bold text-neutral-900">
+                        ₹{currentUnitPrice}
+                      </span>
+                      <span className="text-[11px] text-neutral-400 line-through">
+                        ₹{compareUnitPrice}
+                      </span>
+                    </div>
+                    <span className="text-[10px] font-medium text-neutral-500">
+                      {borderWidth}&quot; • {sheetType === 'acrylic' ? 'Acrylic' : 'Glass'}
+                    </span>
+                  </div>
+                </div>
+              </button>
+            ))}
+          </div>
+        ) : filteredProducts.length === 0 ? (
           <div className="p-12 text-center bg-white rounded-2xl border border-[#E9E5DF]">
             <h3 className="font-display text-xl font-bold text-neutral-900 mb-2">
-              No framed art found
+              {selectedCategory ? `${selectedCategory} — Artwork Coming Soon` : 'No framed art found'}
             </h3>
+            {selectedCategory && (
+              <p className="text-xs text-neutral-500 mb-3">
+                Add images inside <code className="text-neutral-800 font-mono">src/assets/{selectedCategory}</code> to show them here.
+              </p>
+            )}
             <button
               type="button"
               onClick={clearAllFilters}
               className="mt-2 px-5 py-2 bg-neutral-900 text-white rounded-lg text-xs font-semibold"
             >
-              Show All Frames
+              Back to All Categories
             </button>
           </div>
         ) : (

@@ -1,5 +1,6 @@
 import CustomFrameSection from '@/components/CustomFrameSection';
 import SignatureFrameAndAdminSection from '@/components/SignatureFrameAndAdminSection';
+import WebsitePriceListTable from '@/components/WebsitePriceListTable';
 import { Link } from 'react-router-dom';
 import { ShieldCheck, Sparkles, ArrowRight } from 'lucide-react';
 import { WALLORA_FRAME_SPECS } from '@/data/galleryWallCollections';
@@ -27,6 +28,11 @@ const CustomFramesPage = () => {
       </div>
 
       <SignatureFrameAndAdminSection publicOnly />
+      <section className="py-12 bg-[#F5F3EF]/60 border-b border-[#E9E5DF]">
+        <div className="container mx-auto px-4 lg:px-8 max-w-5xl">
+          <WebsitePriceListTable />
+        </div>
+      </section>
       <CustomFrameSection />
 
       {/* Standard WALLORA Dimensions Reference */}

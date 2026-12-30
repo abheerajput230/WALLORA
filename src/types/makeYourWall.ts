@@ -89,6 +89,8 @@ export interface WallDesignPricingSummary {
     total: number;
   }>;
   framesSubtotal: number;
+  discountPct: number;
+  discountAmount: number;
   packingCost: number;
   shippingCost: number;
   estimatedTotal: number;

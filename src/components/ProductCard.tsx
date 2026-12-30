@@ -44,12 +44,12 @@ export interface ProductCardProps {
 const ProductCard = ({
   product,
   index = 0,
-  framed = false,
+  framed = true,
   frameColor = 'black',
   withMat = false,
   size = '9 × 13',
-  borderWidth = '0.5',
-  sheetType = 'glass',
+  borderWidth = '0.75',
+  sheetType = 'acrylic',
 }: ProductCardProps) => {
   const { addItem } = useCart();
   const { sizeRates, extraRates } = useSignatureRates();
@@ -65,12 +65,9 @@ const ProductCard = ({
 
   const getFrameName = (color: 'black' | 'wood' | 'white' | 'gold') => {
     switch (color) {
-      case 'wood':
-        return 'Natural Oak Wood';
       case 'white':
         return 'Studio White';
-      case 'gold':
-        return 'Champagne Gold';
+
       case 'black':
       default:
         return 'Matte Black';
@@ -92,7 +89,7 @@ const ProductCard = ({
   const sizeScale = CARD_SIZE_SCALE[size] || CARD_SIZE_SCALE['A4'];
   const detailParams = new URLSearchParams();
   if (size !== 'A4') detailParams.set('size', size);
-  if (framed && borderWidth !== '0.5') detailParams.set('border', borderWidth);
+  if (framed && borderWidth !== '0.75') detailParams.set('border', borderWidth);
   if (framed && sheetType !== 'glass') detailParams.set('sheet', sheetType);
   if (framed && withMat) detailParams.set('mat', '1');
   const detailQuery = detailParams.toString();
@@ -125,7 +122,17 @@ const ProductCard = ({
     e.preventDefault();
     e.stopPropagation();
     const frameName = getFrameName(localFrameColor);
-    const url = generateProductWhatsAppUrl(product, size, framed, frameName, 1, withMat);
+    const sheetTxt = sheetType === 'acrylic' ? 'Acrylic Sheet' : 'Clear Glass';
+    const url = generateProductWhatsAppUrl(
+      product,
+      size,
+      framed,
+      frameName,
+      1,
+      withMat,
+      framed ? framedUnitPrice : undefined,
+      framed ? `${borderWidth}" Border • ${sheetTxt}` : undefined
+    );
     window.open(url, '_blank', 'noopener,noreferrer');
   };
 
@@ -176,13 +183,7 @@ const ProductCard = ({
               className={`w-3.5 h-3.5 rounded-full bg-neutral-950 transition-all ${localFrameColor === 'black' ? 'ring-2 ring-neutral-900 scale-110' : 'opacity-70 hover:opacity-100'
                 }`}
             />
-            <button
-              type="button"
-              title="Natural Warm Oak Wood Frame"
-              onClick={() => setLocalFrameColor('wood')}
-              className={`w-3.5 h-3.5 rounded-full bg-[#875c34] transition-all ${localFrameColor === 'wood' ? 'ring-2 ring-neutral-900 scale-110' : 'opacity-70 hover:opacity-100'
-                }`}
-            />
+
             <button
               type="button"
               title="Studio White Frame"
@@ -190,13 +191,7 @@ const ProductCard = ({
               className={`w-3.5 h-3.5 rounded-full bg-white border border-neutral-300 transition-all ${localFrameColor === 'white' ? 'ring-2 ring-neutral-900 scale-110' : 'opacity-70 hover:opacity-100'
                 }`}
             />
-            <button
-              type="button"
-              title="Champagne Gold Luxury Frame"
-              onClick={() => setLocalFrameColor('gold')}
-              className={`w-3.5 h-3.5 rounded-full bg-[#c4994d] transition-all ${localFrameColor === 'gold' ? 'ring-2 ring-neutral-900 scale-110' : 'opacity-70 hover:opacity-100'
-                }`}
-            />
+
           </div>
 
           {/* Hover Quick Actions Overlay */}
