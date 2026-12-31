@@ -297,7 +297,7 @@ const Hero = () => {
             else goToSlide(activeSlide - 1);
           }
         }}
-        className="relative w-full h-[440px] sm:h-[520px] lg:h-[600px] overflow-hidden bg-[#151515] select-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#B69A78]"
+        className="relative w-full h-[390px] sm:h-[520px] lg:h-[600px] overflow-hidden bg-[#151515] select-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#B69A78]"
       >
         {/* Render ONLY Current and Next Slide */}
         {HERO_SLIDES.map((slide, idx) => {
@@ -309,24 +309,25 @@ const Hero = () => {
             <div
               key={slide.id}
               aria-hidden={!isCurrent}
-              className={`absolute inset-0 ${
-                prefersReducedMotion
-                  ? ''
-                  : 'transition-opacity duration-700 ease-out'
-              } ${isCurrent ? 'opacity-100 z-[1]' : 'opacity-0 z-0 pointer-events-none'}`}
+              className={`absolute inset-0 ${prefersReducedMotion
+                ? ''
+                : 'transition-opacity duration-700 ease-out'
+                } ${isCurrent ? 'opacity-100 z-[1]' : 'opacity-0 z-0 pointer-events-none'}`}
             >
               {slide.kind === 'room' ? (
-                <img
-                  src={slide.image}
-                  alt={slide.alt}
-                  loading="eager"
-                  decoding={isCurrent ? 'sync' : 'async'}
-                  draggable={false}
-                  className="w-full h-full object-cover object-[center_42%] sm:object-center"
-                />
+                <div className="w-full h-full pt-16 pb-20 sm:p-0 bg-[#151515] flex items-center justify-center">
+                  <img
+                    src={slide.image}
+                    alt={slide.alt}
+                    loading="eager"
+                    decoding={isCurrent ? 'sync' : 'async'}
+                    draggable={false}
+                    className="w-full h-full object-contain sm:object-cover object-center"
+                  />
+                </div>
               ) : (
                 <div
-                  className="relative w-full h-full flex items-center justify-center pt-16 pb-16 px-4 sm:px-8 lg:px-12"
+                  className="relative w-full h-full flex items-center justify-center pt-16 pb-24 sm:py-16 px-3 sm:px-8 lg:px-12"
                   style={{
                     background:
                       'linear-gradient(180deg, #E8E2D7 0%, #EFEAE0 52%, #DFD7C8 100%)',
@@ -342,7 +343,7 @@ const Hero = () => {
                     }}
                   />
                   {/* 8 to 12 Mixed-Category Posters Inside Beveled Matte-Black Clear Glass Frames */}
-                  <div className="relative w-full max-w-[340px] sm:max-w-[680px] lg:max-w-[940px] grid grid-cols-4 sm:grid-cols-5 lg:grid-cols-6 gap-2 sm:gap-3 lg:gap-4 items-center">
+                  <div className="relative w-full max-w-[292px] sm:max-w-[680px] lg:max-w-[940px] grid grid-cols-4 sm:grid-cols-5 lg:grid-cols-6 gap-2 sm:gap-3 lg:gap-4 items-center">
                     {(
                       categorySlideFrames[slide.id] || [
                         { image: slide.image, categoryName: slide.label },
@@ -352,8 +353,8 @@ const Hero = () => {
                         frameIdx >= 10
                           ? 'hidden lg:block'
                           : frameIdx >= 8
-                          ? 'hidden sm:block'
-                          : '';
+                            ? 'hidden sm:block'
+                            : '';
                       const staggerClass =
                         frameIdx % 2 === 1
                           ? 'translate-y-1.5 sm:translate-y-2.5'
@@ -411,16 +412,16 @@ const Hero = () => {
         />
 
         {/* Minimal Text & Small Explore Link */}
-        <div className="relative z-[3] pointer-events-none h-full max-w-[1440px] mx-auto px-5 sm:px-10 lg:px-16 pb-8 sm:pb-10 flex flex-col justify-end">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <h1 className="font-display text-2xl sm:text-4xl lg:text-5xl font-semibold tracking-[-0.025em] leading-tight text-white">
+        <div className="relative z-[3] pointer-events-none h-full max-w-[1440px] mx-auto px-4 sm:px-10 lg:px-16 pb-5 sm:pb-10 flex flex-col justify-end">
+          <div className="flex flex-wrap items-end justify-between gap-3 sm:gap-4">
+            <h1 className="font-display text-xl sm:text-4xl lg:text-5xl font-semibold tracking-[-0.025em] leading-tight text-white">
               {currentSlide.label}
             </h1>
 
             <Link
               to={currentSlide.to}
               onClick={(e) => e.stopPropagation()}
-              className="pointer-events-auto inline-flex items-center gap-1.5 px-4 py-2 bg-white hover:bg-[#F5F3EF] text-[#171717] text-xs font-semibold uppercase tracking-[0.16em] rounded-[2px] transition-colors shrink-0"
+              className="pointer-events-auto inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 bg-white hover:bg-[#F5F3EF] text-[#171717] text-[11px] sm:text-xs font-semibold uppercase tracking-[0.16em] rounded-[2px] transition-colors shrink-0"
             >
               <span>Explore</span>
               <ArrowRight size={13} />
@@ -433,7 +434,7 @@ const Hero = () => {
           type="button"
           onClick={goPrev}
           aria-label="Previous slide"
-          className="flex absolute left-3 sm:left-5 top-1/2 -translate-y-1/2 z-[4] w-9 h-9 sm:w-10 sm:h-10 items-center justify-center rounded-full bg-[#151515]/55 hover:bg-[#151515]/85 text-white border border-white/20 backdrop-blur-sm transition-colors"
+          className="flex absolute left-2.5 sm:left-5 top-[44%] sm:top-1/2 -translate-y-1/2 z-[4] w-8 h-8 sm:w-10 sm:h-10 items-center justify-center rounded-full bg-[#151515]/55 hover:bg-[#151515]/85 text-white border border-white/20 backdrop-blur-sm transition-colors"
         >
           <ChevronLeft size={18} />
         </button>
@@ -441,7 +442,7 @@ const Hero = () => {
           type="button"
           onClick={goNext}
           aria-label="Next slide"
-          className="flex absolute right-3 sm:right-5 top-1/2 -translate-y-1/2 z-[4] w-9 h-9 sm:w-10 sm:h-10 items-center justify-center rounded-full bg-[#151515]/55 hover:bg-[#151515]/85 text-white border border-white/20 backdrop-blur-sm transition-colors"
+          className="flex absolute right-2.5 sm:right-5 top-[44%] sm:top-1/2 -translate-y-1/2 z-[4] w-8 h-8 sm:w-10 sm:h-10 items-center justify-center rounded-full bg-[#151515]/55 hover:bg-[#151515]/85 text-white border border-white/20 backdrop-blur-sm transition-colors"
         >
           <ChevronRight size={18} />
         </button>
@@ -452,9 +453,8 @@ const Hero = () => {
           className="absolute bottom-0 inset-x-0 h-[3px] bg-white/25 z-[5] pointer-events-none"
         >
           <div
-            className={`h-full bg-white ${
-              prefersReducedMotion ? '' : 'transition-[width] duration-500 ease-out'
-            }`}
+            className={`h-full bg-white ${prefersReducedMotion ? '' : 'transition-[width] duration-500 ease-out'
+              }`}
             style={{ width: `${progressPct}%` }}
           />
         </div>

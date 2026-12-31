@@ -20,15 +20,7 @@ interface TriptychPreset {
 }
 
 const TRIPTYCH_PRESETS: TriptychPreset[] = [
-  {
-    id: 'alpine-horizon-triptych',
-    title: 'Nordic Ridge — Quiet Horizon',
-    subtitle: 'Minimalist Living Room Trio',
-    category: 'Minimalist Wall Art',
-    image:
-      'https://images.unsplash.com/photo-1549887534-1541e9326642?w=1800&h=900&auto=format&fit=crop&q=85',
-    showTypeOverlay: false,
-  },
+
   {
     id: 'serene-peaks-triptych',
     title: 'Amber Valley — Three-Panel Dusk',
@@ -47,7 +39,7 @@ const TRIPTYCH_PRESETS: TriptychPreset[] = [
     subtitle: 'Modern Architectural Split',
     category: 'Architecture & Abstract',
     image:
-      'https://images.unsplash.com/photo-1513694203232-719a280e022f?w=1800&h=900&auto=format&fit=crop&q=85',
+      'https://i.pinimg.com/736x/ad/26/13/ad2613bdc2d7a2defcdf7ce4950a0e63.jpg',
     splitWord: 'WALLORA',
     splitSubword: 'ATELIER STUDY',
     accentBg: 'linear-gradient(180deg, rgba(23,23,23,0.38) 0%, rgba(23,23,23,0.18) 65%)',
@@ -66,9 +58,7 @@ const TRIPTYCH_PRESETS: TriptychPreset[] = [
 
 const FINISH_OPTIONS = [
   { name: 'Matte Black', frameBg: '#171717', innerEdge: '#0b0b0b', swatch: '#171717' },
-  { name: 'Natural Oak', frameBg: '#9E7348', innerEdge: '#7D5732', swatch: '#A6784B' },
   { name: 'Studio White', frameBg: '#F9F8F5', innerEdge: '#E2DDD5', swatch: '#F5F3EF' },
-  { name: 'Brushed Brass', frameBg: '#B69A78', innerEdge: '#8E7557', swatch: '#B69A78' },
 ] as const;
 
 const SIZE_SPECS: Record<

@@ -28,9 +28,15 @@ import {
   Palette,
 } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
-import { INSTAGRAM_URL } from '@/components/WalloraLogo';
-import { STORE_WHATSAPP_NUMBER } from '@/data/products';
+import { STORE_WHATSAPP_NUMBER, openInstagramOrderDM } from '@/data/products';
 import { getRawProducts, getRawCategories } from '@/data/rawPosters';
+import {
+  GALLERY_WALL_COLLECTIONS,
+  getPlacementDimsCm,
+  shuffleCollectionPlacements,
+  type GalleryWallCollection,
+  type WalloraFrameTier,
+} from '@/data/galleryWallCollections';
 import type { FrontSheetOption } from '@/types/pricingStudio';
 import type {
   SavedWallDesignEnquiry,
@@ -101,6 +107,74 @@ function buildInitialFrames(
   });
 }
 
+const WALL_TONE_HEX: Record<GalleryWallCollection['wallTone'], string> = {
+  ivory: '#FFFFFF',
+  'warm-white': '#F9F6EE',
+  'warm-beige': '#EAE4DA',
+  'soft-grey': '#B8BDC2',
+  taupe: '#D6CCC2',
+  charcoal: '#242424',
+};
+
+const TIER_TO_FRAME_SIZE: Record<WalloraFrameTier, string[]> = {
+  large: ['13×19', 'A3'],
+  medium: ['9×13', '9×11', 'A4'],
+  baby: ['7×9', '9×11'],
+  small: ['6×8', '7×9'],
+};
+
+function buildFramesFromCollection(
+  collection: GalleryWallCollection,
+  products: ReturnType<typeof useMakeYourWallStore>['products'],
+  seed: number = 0
+): WallCanvasFrameItem[] {
+  const activePlacements = shuffleCollectionPlacements(collection, seed);
+  const rects = activePlacements.map((p) => {
+    const dims = getPlacementDimsCm(p);
+    return { ...p, w: dims.w, h: dims.h };
+  });
+  const minX = Math.min(...rects.map((r) => r.xCm));
+  const minY = Math.min(...rects.map((r) => r.yCm));
+  const maxX = Math.max(...rects.map((r) => r.xCm + r.w));
+  const maxY = Math.max(...rects.map((r) => r.yCm + r.h));
+  const totalW = Math.max(1, maxX - minX);
+  const totalH = Math.max(1, maxY - minY);
+
+  return rects.map((p, idx) => {
+    const candidates = TIER_TO_FRAME_SIZE[p.tier] || ['9×13'];
+    const matchedProduct =
+      products.find((prod) => candidates.includes(prod.frameSize)) || products[0];
+    const centerX = p.xCm + p.w / 2 - minX;
+    const centerY = p.yCm + p.h / 2 - minY;
+    const xPct = Math.round((16 + (centerX / totalW) * 68) * 10) / 10;
+    const yPct = Math.round((20 + (centerY / totalH) * 58) * 10) / 10;
+
+    const rawAspect = parseFrameAspectRatio(matchedProduct?.frameSize || candidates[0]);
+    const aspectRatio =
+      p.orientation === 'landscape' && rawAspect < 1
+        ? Number((1 / rawAspect).toFixed(3))
+        : rawAspect;
+
+    return {
+      id: `wf-col-${p.slotNumber}-${Date.now()}-${idx}`,
+      productId: matchedProduct?.id || 'prod-9x13',
+      sizeLabel: matchedProduct?.frameSize || candidates[0],
+      dimensionsLabel: matchedProduct?.dimensions || '',
+      aspectRatio,
+      colorId: p.frameColor === 'white' ? 'studio-white' : 'matte-black',
+      sheet: 'glass',
+      withPoster: true,
+      artworkImage: p.artworkImage,
+      artworkTitle: p.artworkTitle || `${collection.name} #${p.slotNumber}`,
+      xPct,
+      yPct,
+      scaleMultiplier: 1,
+      rotationDeg: 0,
+      zIndex: idx + 1,
+    };
+  });
+}
+
 const MakeYourWallPage: React.FC = () => {
   const [searchParams] = useSearchParams();
   const { addItem } = useCart();
@@ -116,20 +190,38 @@ const MakeYourWallPage: React.FC = () => {
     return loadWallEnquiries().find((e) => e.designId === qId) || null;
   }, [searchParams]);
 
+  // Load curated gallery wall collection if ?collection=<slug> provided
+  const initialCollection = useMemo(() => {
+    const colSlug = searchParams.get('collection');
+    if (!colSlug || initialSaved) return null;
+    return GALLERY_WALL_COLLECTIONS.find((c) => c.slug === colSlug) || null;
+  }, [searchParams, initialSaved]);
+
   const [background, setBackground] = useState<WallBackgroundState>(
     () =>
       initialSaved?.background || {
-        templateId: 'solid-white',
+        templateId: initialCollection ? `col-${initialCollection.wallTone}` : 'solid-white',
         imageUrl: '',
-        solidColorHex: '#FFFFFF',
+        solidColorHex: initialCollection
+          ? WALL_TONE_HEX[initialCollection.wallTone]
+          : '#FFFFFF',
         zoomPct: 100,
         panXPct: 50,
         panYPct: 50,
       }
   );
 
+  const initialCollectionSeed = useMemo(() => {
+    const raw = Number(searchParams.get('seed') || '0');
+    return Number.isFinite(raw) && raw > 0 ? raw : 0;
+  }, [searchParams]);
+
   const [frames, setFrames] = useState<WallCanvasFrameItem[]>(
-    () => initialSaved?.frames || buildInitialFrames(products, artworkLibrary)
+    () =>
+      initialSaved?.frames ||
+      (initialCollection
+        ? buildFramesFromCollection(initialCollection, products, initialCollectionSeed)
+        : buildInitialFrames(products, artworkLibrary))
   );
   const [history, setHistory] = useState<WallCanvasFrameItem[][]>([]);
   const [future, setFuture] = useState<WallCanvasFrameItem[][]>([]);
@@ -510,11 +602,18 @@ const MakeYourWallPage: React.FC = () => {
     const id = await saveAndCreateEnquiry('whatsapp');
     const summary = buildDesignSummaryText(id);
     const fullMsg = `${summary}\n\n(Note: I will manually attach the exported wall preview PNG in this chat.)`;
-    window.open(
+    const popup = window.open(
       `https://wa.me/${STORE_WHATSAPP_NUMBER}?text=${encodeURIComponent(fullMsg)}`,
       '_blank',
       'noopener,noreferrer'
     );
+    if (!popup) {
+      await openInstagramOrderDM(summary);
+      setStatusBanner(
+        `WhatsApp didn't open — Design ID ${id} & summary copied! Paste directly in @bywallora Instagram DM.`
+      );
+      return;
+    }
     setStatusBanner(
       `Saved Design ${id}. Please attach your downloaded PNG manually inside WhatsApp.`
     );
@@ -524,10 +623,9 @@ const MakeYourWallPage: React.FC = () => {
     if (!pricing.isValid) return;
     const id = await saveAndCreateEnquiry('instagram');
     const summary = buildDesignSummaryText(id);
-    await navigator.clipboard?.writeText(summary);
-    window.open(INSTAGRAM_URL, '_blank', 'noopener,noreferrer');
+    await openInstagramOrderDM(summary);
     setStatusBanner(
-      `Design ID ${id} & summary copied to clipboard! Paste into @WALLORA Instagram DM and attach your downloaded preview.`
+      `Design ID ${id} & summary copied! Paste into @bywallora Instagram DM and attach your downloaded preview.`
     );
   };
 

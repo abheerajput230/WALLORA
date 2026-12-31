@@ -1,7 +1,7 @@
 import blackBorderlessImg from '@/assets/Black Frame PNG 2.png';
-import acrylicBorderlessImg from '@/assets/Group 454.png';
-import whitePatiClassicImg from '@/assets/Group 122.png';
-import whitePatiMuseumImg from '@/assets/Group 123.png';
+import acrylicBorderlessImg from '@/assets/Group 454.webp';
+import whitePatiClassicImg from '@/assets/Group 122.webp';
+import whitePatiMuseumImg from '@/assets/Group 123.webp';
 
 export type FrameDesignId =
   | 'classic-borderless'

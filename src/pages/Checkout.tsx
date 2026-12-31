@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { useCart } from '@/context/CartContext';
 import { motion } from 'framer-motion';
-import { Check, MessageCircle, ArrowLeft, Truck, Tag, X, Camera } from 'lucide-react';
+import { Check, MessageCircle, ArrowLeft, Truck, Tag, X, Camera, Instagram } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import {
   generateCartWhatsAppUrl,
   calculateCartDeliveryFee,
+  extractMessageFromWhatsAppUrl,
+  openInstagramOrderDM,
 } from '@/data/products';
 import { markCouponRedeemed, recordCompletedOrder } from '@/utils/wallStoriesStore';
 
@@ -81,12 +83,9 @@ const Checkout = () => {
     return record.orderId;
   };
 
-  const handleWhatsAppCheckout = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (items.length === 0 || !isMinimumOrderMet) return;
-
-    const orderId = finalizeOrderRecord('whatsapp');
-    const url = generateCartWhatsAppUrl(
+  const buildOrderWaUrl = (mode: string) => {
+    const orderId = finalizeOrderRecord(mode);
+    return generateCartWhatsAppUrl(
       items,
       form,
       appliedCoupon
@@ -99,7 +98,29 @@ const Checkout = () => {
         : { code: '', discountAmount: 0, orderId },
       effectiveShippingFee
     );
-    window.open(url, '_blank', 'noopener,noreferrer');
+  };
+
+  const handleWhatsAppCheckout = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (items.length === 0 || !isMinimumOrderMet) return;
+
+    const url = buildOrderWaUrl('whatsapp');
+    const popup = window.open(url, '_blank', 'noopener,noreferrer');
+    if (!popup) {
+      void openInstagramOrderDM(extractMessageFromWhatsAppUrl(url));
+    }
+    setStep('success');
+    clearCart();
+  };
+
+  const handleInstagramCheckout = async () => {
+    if (items.length === 0 || !isMinimumOrderMet) return;
+    if (!form.name.trim() || !form.phone.trim() || !form.address.trim() || !form.city.trim()) {
+      window.alert('Please fill your Name, Phone, Address, and City first.');
+      return;
+    }
+    const url = buildOrderWaUrl('instagram');
+    await openInstagramOrderDM(extractMessageFromWhatsAppUrl(url));
     setStep('success');
     clearCart();
   };
@@ -421,6 +442,15 @@ const Checkout = () => {
               ) : (
                 <span>Confirm Order Online (₹{checkoutFinalPrice})</span>
               )}
+            </button>
+
+            <button
+              type="button"
+              onClick={handleInstagramCheckout}
+              className="w-full py-3 rounded-xl bg-white hover:bg-[#FAF8F4] border border-[#E9E5DF] text-neutral-900 text-xs font-semibold flex items-center justify-center gap-2 transition-colors"
+            >
+              <Instagram size={15} className="text-pink-600" />
+              <span>Send Complete Order via Instagram DM</span>
             </button>
           </form>
 

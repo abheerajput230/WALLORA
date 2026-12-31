@@ -52,7 +52,7 @@ export const RESERVED_ASSET_CATEGORY_FOLDERS = [
   'Sports & Legends',
   'Movies & Cinema',
   'Gods & Devotional',
-  'India Graphic',
+  'Desi Aesthetics',
   'Music & Legends',
 
   'Anime & Gaming',
@@ -73,7 +73,7 @@ export const formatCategoryName = (folder: string): string => {
   if (lower === 'bikes' || lower === 'bike') return 'Bikes & Superbikes';
   if (lower === 'cars & automotive' || lower === 'automotive') return 'Cars & Automotive';
   if (lower === 'movie poster' || lower === 'movies' || lower === 'cinema') return 'Movies & Cinema';
-  if (lower === 'india graphic' || lower === 'indian' || lower === 'desi') return 'India Graphic';
+  if (lower === 'india graphic' || lower === 'indian' || lower === 'desi' || lower === 'desi aesthetics') return 'Desi Aesthetics';
   if (lower === 'gym' || lower === 'fitness') return 'Gym & Motivational';
   if (lower === 'music' || lower === 'bands' || lower === 'music & legends') return 'Music & Legends';
   if (lower === 'gaming' || lower === 'games' || lower === 'anime & gaming') return 'Anime & Gaming';
@@ -449,7 +449,7 @@ export const matchesCategoryName = (
     (sel.includes('car') && (pCat.includes('car') || pCat.includes('auto'))) ||
     (sel.includes('movie') && (pCat.includes('cinema') || pCat.includes('movie'))) ||
     (sel.includes('gym') && (pCat.includes('gym') || pCat.includes('fit'))) ||
-    (sel.includes('india') && (pCat.includes('india') || pCat.includes('desi'))) ||
+    ((sel.includes('india') || sel.includes('desi')) && (pCat.includes('india') || pCat.includes('desi'))) ||
     (sel.includes('music') && pCat.includes('music')) ||
     (sel.includes('gaming') && (pCat.includes('gaming') || pCat.includes('anime')))
   );

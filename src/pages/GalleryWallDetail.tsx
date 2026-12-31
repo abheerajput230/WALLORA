@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import {
   Minus,
@@ -9,12 +9,18 @@ import {
   ShieldCheck,
   Hammer,
   PackageCheck,
+  SlidersHorizontal,
+  ExternalLink,
+  RefreshCw,
 } from 'lucide-react';
 import GalleryLayoutMockup from '@/components/GalleryLayoutMockup';
 import {
   GALLERY_WALL_COLLECTIONS,
   WALLORA_FRAME_SPECS,
   getSizeBreakdown,
+  shuffleCollectionPlacements,
+  cycleSlotPoster,
+  type GalleryFramePlacement,
 } from '@/data/galleryWallCollections';
 import { useCart } from '@/context/CartContext';
 import { useWishlist } from '@/context/WishlistContext';
@@ -29,12 +35,35 @@ const GalleryWallDetail = () => {
 
   const collection = GALLERY_WALL_COLLECTIONS.find((c) => c.slug === slug);
 
-  const [selectedFinish, setSelectedFinish] = useState<string>(
-    collection?.availableFinishes[0] || 'Matte Black'
-  );
-  const [previewTab, setPreviewTab] = useState<PreviewTab>('interior-photo-1');
+  const [selectedFinish, setSelectedFinish] = useState<string>('Curated Mix');
+  const [previewTab, setPreviewTab] = useState<PreviewTab>('room-mockup');
   const [quantity, setQuantity] = useState<number>(1);
   const [addedToast, setAddedToast] = useState<boolean>(false);
+  const [shuffleSeed, setShuffleSeed] = useState<number>(0);
+  const [slotClickCounts, setSlotClickCounts] = useState<Record<number, number>>({});
+  const [placements, setPlacements] = useState<GalleryFramePlacement[]>(
+    () => collection?.placements || []
+  );
+
+  useEffect(() => {
+    setPlacements(collection?.placements || []);
+    setShuffleSeed(0);
+    setSlotClickCounts({});
+  }, [collection?.id]);
+
+  const handleShuffleAllPosters = () => {
+    if (!collection) return;
+    const nextSeed = shuffleSeed + 1;
+    setShuffleSeed(nextSeed);
+    setPlacements(shuffleCollectionPlacements(collection, nextSeed));
+  };
+
+  const handleCycleSlotPoster = (slotNumber: number) => {
+    if (!collection) return;
+    const nextStep = (slotClickCounts[slotNumber] || 0) + 1;
+    setSlotClickCounts((prev) => ({ ...prev, [slotNumber]: nextStep }));
+    setPlacements((prev) => cycleSlotPoster(collection, prev, slotNumber, 1));
+  };
 
   if (!collection) {
     return (
@@ -119,6 +148,8 @@ const GalleryWallDetail = () => {
               {previewTab === 'room-mockup' && (
                 <GalleryLayoutMockup
                   collection={collection}
+                  placementsOverride={placements}
+                  onSlotClick={handleCycleSlotPoster}
                   finish={selectedFinish}
                   showRoomSofa={true}
                 />
@@ -126,6 +157,7 @@ const GalleryWallDetail = () => {
               {previewTab === 'dimensions-blueprint' && (
                 <GalleryLayoutMockup
                   collection={collection}
+                  placementsOverride={placements}
                   finish={selectedFinish}
                   showDimensionsOverlay={true}
                   showRoomSofa={false}
@@ -151,13 +183,28 @@ const GalleryWallDetail = () => {
               )}
             </div>
 
+            {/* Interactive Change Posters Bar */}
+            <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2.5 bg-[#F5F3EF] border border-[#E9E5DF]">
+              <p className="text-[11px] text-[#555555]">
+                Click any frame above or click <strong className="text-[#171717]">Change Posters</strong> to swap artworks inside the frames.
+              </p>
+              <button
+                type="button"
+                onClick={handleShuffleAllPosters}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#171717] hover:bg-[#2E2E2E] text-white text-[11px] font-semibold uppercase tracking-wider transition-colors shrink-0"
+              >
+                <RefreshCw size={12} />
+                <span>Change Posters</span>
+              </button>
+            </div>
+
             {/* Thumbnail Preview Selector */}
-            <div className="grid grid-cols-4 gap-3">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               {[
-                { id: 'interior-photo-1', label: 'Room Photo' },
-                { id: 'interior-photo-2', label: 'Room View 2' },
-                { id: 'room-mockup', label: 'Interactive Mockup' },
+                { id: 'room-mockup', label: 'Framed Wall View' },
                 { id: 'dimensions-blueprint', label: 'Dimensions Map' },
+                { id: 'interior-photo-1', label: 'Room Style Ref 1' },
+                { id: 'interior-photo-2', label: 'Room Style Ref 2' },
               ].map((tab) => (
                 <button
                   key={tab.id}
@@ -172,6 +219,87 @@ const GalleryWallDetail = () => {
                   {tab.label}
                 </button>
               ))}
+            </div>
+
+            {/* Included Posters & Slot Arrangement */}
+            <div className="bg-white border border-[#E9E5DF] p-6 mt-6 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 className="font-display text-xl font-semibold text-[#171717]">
+                    Included Posters &amp; Frame Arrangement ({placements.length})
+                  </h2>
+                  <p className="text-xs text-[#777777]">
+                    Click Change on any frame card to rotate a different poster into that opening.
+                  </p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={handleShuffleAllPosters}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-[#E9E5DF] bg-[#F5F3EF] hover:border-[#171717] text-[11px] font-semibold uppercase tracking-wider transition-colors"
+                  >
+                    <RefreshCw size={12} />
+                    <span>Change All</span>
+                  </button>
+                  <Link
+                    to={`/make-your-wall?collection=${collection.slug}${shuffleSeed > 0 ? `&seed=${shuffleSeed}` : ''}`}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-[#171717] text-[11px] font-semibold uppercase tracking-wider hover:bg-[#171717] hover:text-white transition-colors"
+                  >
+                    <SlidersHorizontal size={12} />
+                    <span>Customize Posters</span>
+                  </Link>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+                {placements.map((p) => {
+                  const spec = WALLORA_FRAME_SPECS[p.tier];
+                  return (
+                    <div
+                      key={p.slotNumber}
+                      className="border border-[#E9E5DF] bg-[#FAF9F6] p-2.5 flex flex-col justify-between gap-2"
+                    >
+                      <div className="aspect-[3/4] bg-white border border-[#E9E5DF] overflow-hidden flex items-center justify-center p-1.5">
+                        <img
+                          src={p.artworkImage}
+                          alt={p.artworkTitle || `Slot ${p.slotNumber}`}
+                          loading="lazy"
+                          decoding="async"
+                          className="w-full h-full object-contain"
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <div className="flex items-center justify-between text-[10px] font-bold text-[#171717] uppercase tracking-wider">
+                          <span>Slot #{p.slotNumber}</span>
+                          <span className="text-[#777777] font-medium">{spec.name}</span>
+                        </div>
+                        <p className="text-xs font-medium text-[#171717] truncate" title={p.artworkTitle}>
+                          {p.artworkTitle || `WALLORA Poster #${p.slotNumber}`}
+                        </p>
+                        <div className="flex items-center justify-between gap-1 text-[10px] text-[#777777] pt-0.5">
+                          <button
+                            type="button"
+                            onClick={() => handleCycleSlotPoster(p.slotNumber)}
+                            className="inline-flex items-center gap-1 px-1.5 py-0.5 border border-[#E9E5DF] bg-white hover:border-[#171717] text-[#171717] font-semibold transition-colors"
+                          >
+                            <RefreshCw size={9} />
+                            <span>Change</span>
+                          </button>
+                          {p.artworkId && (
+                            <Link
+                              to={`/product/${p.artworkId}`}
+                              className="inline-flex items-center gap-0.5 text-[#171717] font-semibold hover:underline shrink-0"
+                            >
+                              <span>View</span>
+                              <ExternalLink size={9} />
+                            </Link>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
             </div>
 
             {/* Authoritative Individual Frame Dimensions Table */}
@@ -224,8 +352,8 @@ const GalleryWallDetail = () => {
           {/* Right: Configuration & Purchase Panel */}
           <div className="lg:col-span-5 bg-white border border-[#E9E5DF] p-6 sm:p-8 space-y-6 lg:sticky lg:top-24">
             <div>
-              <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#171717]">
-                {collection.totalFrames}-Frame Complete Collection
+              <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#777777]">
+                {collection.level} · {collection.theme} · {collection.totalFrames} Frames
               </span>
               <h1 className="font-display text-3xl sm:text-4xl font-semibold text-[#171717] mt-1">
                 {collection.name}
@@ -252,13 +380,13 @@ const GalleryWallDetail = () => {
               <label className="text-xs font-semibold uppercase tracking-wider text-[#171717] block mb-2.5">
                 Frame Finish: <span className="text-[#171717]">{selectedFinish}</span>
               </label>
-              <div className="grid grid-cols-2 gap-2">
-                {collection.availableFinishes.map((finish) => (
+              <div className="grid grid-cols-3 gap-2">
+                {['Curated Mix', 'Matte Black', 'Studio White'].map((finish) => (
                   <button
                     key={finish}
                     type="button"
                     onClick={() => setSelectedFinish(finish)}
-                    className={`py-2.5 px-3 border text-xs font-semibold text-left transition-all ${
+                    className={`py-2.5 px-3 border text-xs font-semibold text-center transition-all ${
                       selectedFinish === finish
                         ? 'border-[#171717] bg-[#171717] text-white'
                         : 'border-[#E9E5DF] bg-[#FFFFFF] text-[#171717] hover:border-[#171717]'
@@ -363,6 +491,14 @@ const GalleryWallDetail = () => {
               </button>
             </div>
 
+            <Link
+              to={`/make-your-wall?collection=${collection.slug}`}
+              className="w-full py-3 px-5 border border-[#E9E5DF] bg-[#F5F3EF] hover:border-[#171717] text-[#171717] text-xs font-semibold uppercase tracking-[0.14em] flex items-center justify-center gap-2 transition-colors"
+            >
+              <SlidersHorizontal size={14} />
+              <span>Customize Layout &amp; Posters in Make Your Wall</span>
+            </Link>
+
             <div className="pt-4 border-t border-[#E9E5DF] space-y-2 text-xs text-[#777777]">
               <p className="flex items-center gap-2">
                 <ShieldCheck size={15} className="text-[#171717]" />
@@ -392,12 +528,12 @@ const GalleryWallDetail = () => {
                 to={`/gallery-walls/${c.slug}`}
                 className="group bg-white border border-[#E9E5DF] hover:border-[#171717] transition-colors block"
               >
-                <div className="aspect-[4/3] bg-[#F5F3EF] overflow-hidden border-b border-[#E9E5DF]">
-                  <img
-                    src={c.previewPhotos[0]}
-                    alt={`${c.name} Gallery Wall`}
-                    loading="lazy"
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+                <div className="overflow-hidden border-b border-[#E9E5DF]">
+                  <GalleryLayoutMockup
+                    collection={c}
+                    finish="Curated Mix"
+                    showRoomSofa={true}
+                    compact={true}
                   />
                 </div>
                 <div className="p-4 flex justify-between items-center">

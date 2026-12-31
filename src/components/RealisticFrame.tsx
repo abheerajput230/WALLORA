@@ -373,6 +373,7 @@ export const RealisticFrame: React.FC<RealisticFrameProps> = ({
             src={imageSrc}
             alt={alt}
             loading="lazy"
+            decoding="async"
             className="w-full h-full object-cover transition-transform duration-700 ease-out"
           />
         </div>

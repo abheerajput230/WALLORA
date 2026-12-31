@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import Hero from '@/components/Hero';
 import HomeSizeFramesSection from '@/components/HomeSizeFramesSection';
+import ThreeLayerFrameSection from '@/components/ThreeLayerFrameSection';
 import { WALL_GALLERY_PHOTOS } from '@/data/wallGalleryPhotos';
 import { INSTAGRAM_URL } from '@/components/WalloraLogo';
 
@@ -259,6 +260,9 @@ const Index = () => {
           </div>
         </div>
       </section>
+
+      {/* 3-Layer Split Panoramic Frames */}
+      <ThreeLayerFrameSection />
 
       {/* 4. Shop By Frame Size */}
       <HomeSizeFramesSection />

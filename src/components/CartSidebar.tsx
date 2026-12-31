@@ -1,10 +1,13 @@
-import { X, Plus, Minus, ShoppingBag, MessageCircle, ArrowRight, Truck } from 'lucide-react';
+import { useState } from 'react';
+import { X, Plus, Minus, ShoppingBag, MessageCircle, ArrowRight, Truck, Instagram } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useCart } from '@/context/CartContext';
 import { Link } from 'react-router-dom';
 import {
   generateCartWhatsAppUrl,
   calculateCartDeliveryFee,
+  extractMessageFromWhatsAppUrl,
+  openInstagramOrderDM,
 } from '@/data/products';
 
 const CartSidebar = () => {
@@ -25,10 +28,10 @@ const CartSidebar = () => {
 
   const haryanaFee = calculateCartDeliveryFee(items, 'Haryana').fee;
   const outsideFee = calculateCartDeliveryFee(items, 'Other Indian State').fee;
+  const [dmToast, setDmToast] = useState(false);
 
-  const handleWhatsAppOrder = () => {
-    if (items.length === 0 || !isMinimumOrderMet) return;
-    const url = generateCartWhatsAppUrl(
+  const buildCartWaUrl = () =>
+    generateCartWhatsAppUrl(
       items,
       undefined,
       appliedCoupon
@@ -39,7 +42,20 @@ const CartSidebar = () => {
           }
         : undefined
     );
-    window.open(url, '_blank', 'noopener,noreferrer');
+
+  const handleInstagramOrder = async () => {
+    if (items.length === 0 || !isMinimumOrderMet) return;
+    await openInstagramOrderDM(extractMessageFromWhatsAppUrl(buildCartWaUrl()));
+    setDmToast(true);
+    window.setTimeout(() => setDmToast(false), 4000);
+  };
+
+  const handleWhatsAppOrder = () => {
+    if (items.length === 0 || !isMinimumOrderMet) return;
+    const popup = window.open(buildCartWaUrl(), '_blank', 'noopener,noreferrer');
+    if (!popup) {
+      void handleInstagramOrder();
+    }
   };
 
   return (
@@ -284,6 +300,21 @@ const CartSidebar = () => {
                       : `Add ₹${minimumOrderRemaining} more (Min ₹${minimumOrderAmount})`}
                   </span>
                 </button>
+
+                {isMinimumOrderMet && (
+                  <button
+                    type="button"
+                    onClick={handleInstagramOrder}
+                    className="w-full py-2.5 px-4 bg-white hover:bg-[#FAF8F4] border border-[#E9E5DF] text-neutral-900 font-semibold rounded-xl flex items-center justify-center gap-2 transition-colors text-xs"
+                  >
+                    <Instagram size={14} className="text-pink-600" />
+                    <span>
+                      {dmToast
+                        ? 'Order details copied! Paste & send in @bywallora DM'
+                        : 'Order Entire Cart via Instagram DM'}
+                    </span>
+                  </button>
+                )}
 
                 {/* Secondary Action 2: Online Checkout */}
                 {isMinimumOrderMet ? (

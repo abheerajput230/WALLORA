@@ -8,6 +8,7 @@ import {
   Plus,
   ChevronRight,
   MessageCircle,
+  Instagram,
   ShieldCheck,
   Truck,
   Package,
@@ -22,6 +23,8 @@ import {
   PosterSize,
   calculateOriginalPrice,
   generateProductWhatsAppUrl,
+  extractMessageFromWhatsAppUrl,
+  openInstagramOrderDM,
   SINGLE_SMALL_HARYANA_SHIPPING,
   SINGLE_SMALL_OUTSIDE_SHIPPING,
   SINGLE_13X19_HARYANA_SHIPPING,
@@ -186,9 +189,10 @@ const ProductDetail = () => {
     navigate('/checkout');
   };
 
-  const handleWhatsAppOrder = () => {
-    if (!meetsMinimumOrder) return;
-    const url = generateProductWhatsAppUrl(
+  const [instaCopiedToast, setInstaCopiedToast] = useState(false);
+
+  const buildProductWaUrl = () =>
+    generateProductWhatsAppUrl(
       product,
       selectedSize,
       true,
@@ -198,7 +202,20 @@ const ProductDetail = () => {
       unitPrice,
       `${packLabelText} • ${borderWidth}" Border • Clear Glass • 300 GSM Poster Included`
     );
-    window.open(url, '_blank', 'noopener,noreferrer');
+
+  const handleInstagramOrder = async () => {
+    if (!meetsMinimumOrder) return;
+    await openInstagramOrderDM(extractMessageFromWhatsAppUrl(buildProductWaUrl()));
+    setInstaCopiedToast(true);
+    window.setTimeout(() => setInstaCopiedToast(false), 4000);
+  };
+
+  const handleWhatsAppOrder = () => {
+    if (!meetsMinimumOrder) return;
+    const popup = window.open(buildProductWaUrl(), '_blank', 'noopener,noreferrer');
+    if (!popup) {
+      void handleInstagramOrder();
+    }
   };
 
   // Find frame color styling
@@ -585,6 +602,21 @@ const ProductDetail = () => {
                     : `Minimum Order ₹${MINIMUM_ORDER_AMOUNT} Required`}
                 </span>
               </button>
+
+              {meetsMinimumOrder && (
+                <button
+                  type="button"
+                  onClick={handleInstagramOrder}
+                  className="w-full py-3 px-5 bg-white hover:bg-[#FAF8F4] border border-neutral-300 text-neutral-900 font-semibold rounded-xl text-xs flex items-center justify-center gap-2 transition-colors"
+                >
+                  <Instagram size={15} className="text-pink-600" />
+                  <span>
+                    {instaCopiedToast
+                      ? 'Order details copied! Paste & send in @bywallora Instagram DM'
+                      : 'Order via Instagram DM'}
+                  </span>
+                </button>
+              )}
 
               {/* Action 2: Add to Cart & Buy Now */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

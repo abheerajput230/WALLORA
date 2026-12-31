@@ -39,7 +39,7 @@ const THEME_TABS: ThemeTab[] = [
   { id: 'sports', label: 'Sports & Legends', matchKey: 'Sports & Legends' },
   { id: 'movies', label: 'Movies & Cinema', matchKey: 'Movies & Cinema' },
   { id: 'gods', label: 'Gods & Devotional', matchKey: 'Gods & Devotional' },
-  { id: 'india', label: 'India Graphic', matchKey: 'India Graphic' },
+  { id: 'india', label: 'Desi Aesthetics', matchKey: 'Desi Aesthetics' },
   { id: 'music', label: 'Music & Legends', matchKey: 'Music & Legends' },
   { id: 'gaming', label: 'Anime & Gaming', matchKey: 'Anime & Gaming' },
   { id: 'kids', label: 'Kids & Nursery', matchKey: 'Kids & Nursery' },

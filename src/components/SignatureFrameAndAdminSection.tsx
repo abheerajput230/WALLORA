@@ -42,9 +42,7 @@ interface SignatureFrameAndAdminSectionProps {
 
 const FRAME_FINISHES = [
   { name: 'Matte Black', moulding: '#171717', inner: '#0B0B0B', swatch: '#171717' },
-  { name: 'Natural Oak', moulding: '#9E7348', inner: '#7A5531', swatch: '#A6784B' },
   { name: 'Studio White', moulding: '#F9F8F5', inner: '#DED9D0', swatch: '#F5F3EF' },
-  { name: 'Brushed Brass', moulding: '#B69A78', inner: '#8C7254', swatch: '#B69A78' },
 ] as const;
 
 const SAMPLE_FRAME_POSTER =

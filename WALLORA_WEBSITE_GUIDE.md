@@ -56,7 +56,7 @@
 - Opening `/products` displays visual **Category Cards** derived from licensed folders in `src/assets/` (`Gods`, `raw_posters/`, plus `Typography Art`, `Aesthetic Prints`, `Minimalist Collection`).
 - Each Category Card previews a realistic black frame (`9 × 13"`), total frame count, and pricing (**From ₹159**, `9×13 ₹220 • Clear Glass`).
 - Clicking any Category Card displays **only** the framed designs in that category, with a **All Categories** back bar at the top.
-- **Categories Supported:** `Gods & Devotional`, `Typography Art`, `Aesthetic Prints`, `Minimalist Collection`, `Bikes & Superbikes`, `Movies & Cinema`, `Sports & Legends`, `Gym & Motivational`, `Gaming & Cyberpunk`, `Music & Pop Culture`, `India Graphic`, `Quotes & Typography`, `Vintage & Retro`, `Aesthetic & Minimalist`. *(Unlicensed third-party Marvel, DC, anime, and branded car posters are excluded from the storefront catalog.)*
+- **Categories Supported:** `Gods & Devotional`, `Typography Art`, `Aesthetic Prints`, `Minimalist Collection`, `Bikes & Superbikes`, `Movies & Cinema`, `Sports & Legends`, `Gym & Motivational`, `Gaming & Cyberpunk`, `Music & Pop Culture`, `Desi Aesthetics`, `Quotes & Typography`, `Vintage & Retro`, `Aesthetic & Minimalist`. *(Unlicensed third-party Marvel, DC, anime, and branded car posters are excluded from the storefront catalog.)*
 - **Automatic Asset Filename Sanitizer (`vite.config.ts`)**: `walloraAssetSanitizerPlugin` automatically strips `#`, `?`, `%` from filenames inside `src/assets/` during server start, file drops, and production builds so social/Pinterest downloads never cause Vite import errors.
 
 ### B. Product Detail Page (`/product/:id` — `src/pages/ProductDetail.tsx`)

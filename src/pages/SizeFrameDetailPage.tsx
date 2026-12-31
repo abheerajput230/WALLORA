@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { Heart, Plus, Minus, ShoppingBag, MessageCircle, Check } from 'lucide-react';
+import { Heart, Plus, Minus, ShoppingBag, MessageCircle, Check, Instagram } from 'lucide-react';
 import {
   getSizeFrameBySlug,
   SIZE_FRAME_CATALOG,
@@ -13,7 +13,7 @@ import {
   type PricePackKey,
   type WebsiteBorderKey,
 } from '@/data/websitePriceList';
-import { STORE_WHATSAPP_NUMBER } from '@/data/products';
+import { STORE_WHATSAPP_NUMBER, openInstagramOrderDM } from '@/data/products';
 import { useCart } from '@/context/CartContext';
 import { useWishlist } from '@/context/WishlistContext';
 
@@ -45,6 +45,7 @@ export const SizeFrameDetailPage: React.FC = () => {
   const [selectedFinish, setSelectedFinish] = useState<FrameMockupFinish>(item.defaultFinish);
   const [activeThumbIdx, setActiveThumbIdx] = useState<number>(0);
   const [addedToast, setAddedToast] = useState(false);
+  const [dmToast, setDmToast] = useState(false);
   const [openAccordion, setOpenAccordion] = useState<'desc' | 'ship' | 'return' | null>('desc');
 
   const singleUnitPrice = getNormalSinglePrice(item.sizeKey, borderWidth);
@@ -110,9 +111,9 @@ export const SizeFrameDetailPage: React.FC = () => {
     setTimeout(() => setAddedToast(false), 2200);
   };
 
-  const handleWhatsAppOrder = () => {
+  const buildSizeOrderMessage = () => {
     const packDesc = activePack.count === 1 ? 'Single (1 pc)' : `Pack of ${activePack.count}`;
-    const msg = [
+    return [
       `*WALLORA - Photo Frame Order* 🖼️`,
       `• *Product:* ${item.title}`,
       `• *Pack:* ${packDesc}`,
@@ -120,11 +121,23 @@ export const SizeFrameDetailPage: React.FC = () => {
       `• *Includes:* ${item.posterSpec}`,
       `• *Total Price:* ₹${activePack.totalPrice.toLocaleString('en-IN')} (+ Delivery)`,
     ].join('\n');
-    window.open(
-      `https://wa.me/${STORE_WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`,
+  };
+
+  const handleInstagramOrder = async () => {
+    await openInstagramOrderDM(buildSizeOrderMessage());
+    setDmToast(true);
+    window.setTimeout(() => setDmToast(false), 4000);
+  };
+
+  const handleWhatsAppOrder = () => {
+    const popup = window.open(
+      `https://wa.me/${STORE_WHATSAPP_NUMBER}?text=${encodeURIComponent(buildSizeOrderMessage())}`,
       '_blank',
       'noopener,noreferrer'
     );
+    if (!popup) {
+      void handleInstagramOrder();
+    }
   };
 
   return (
@@ -153,11 +166,10 @@ export const SizeFrameDetailPage: React.FC = () => {
                     key={thumb.id}
                     type="button"
                     onClick={() => setActiveThumbIdx(idx)}
-                    className={`aspect-square rounded-xl overflow-hidden border-2 transition-all ${
-                      isSelected
+                    className={`aspect-square rounded-xl overflow-hidden border-2 transition-all ${isSelected
                         ? 'border-[#171717] ring-1 ring-[#171717]'
                         : 'border-[#E9E5DF] hover:border-neutral-400'
-                    }`}
+                      }`}
                     title={thumb.label}
                   >
                     <img
@@ -224,11 +236,10 @@ export const SizeFrameDetailPage: React.FC = () => {
                         setBorderWidth(bw);
                         setActiveThumbIdx(bw === '1' ? 1 : 0);
                       }}
-                      className={`py-2 px-3 rounded-lg border text-xs font-semibold transition-all ${
-                        borderWidth === bw
+                      className={`py-2 px-3 rounded-lg border text-xs font-semibold transition-all ${borderWidth === bw
                           ? 'border-[#171717] bg-[#171717] text-white'
                           : 'border-[#E9E5DF] bg-white text-[#171717] hover:border-neutral-400'
-                      }`}
+                        }`}
                     >
                       {bw}&quot; Clear Glass
                     </button>
@@ -246,11 +257,10 @@ export const SizeFrameDetailPage: React.FC = () => {
                       key={fin}
                       type="button"
                       onClick={() => setSelectedFinish(fin)}
-                      className={`py-2 px-2 rounded-lg border text-xs font-semibold transition-all ${
-                        selectedFinish === fin
+                      className={`py-2 px-2 rounded-lg border text-xs font-semibold transition-all ${selectedFinish === fin
                           ? 'border-[#171717] bg-[#171717] text-white'
                           : 'border-[#E9E5DF] bg-white text-[#171717] hover:border-neutral-400'
-                      }`}
+                        }`}
                     >
                       {FINISH_LABELS[fin]}
                     </button>
@@ -272,11 +282,10 @@ export const SizeFrameDetailPage: React.FC = () => {
                       key={pk.key}
                       type="button"
                       onClick={() => setSelectedPack(pk.key)}
-                      className={`p-3 rounded-xl border text-center transition-all flex flex-col items-center justify-center ${
-                        active
+                      className={`p-3 rounded-xl border text-center transition-all flex flex-col items-center justify-center ${active
                           ? 'border-[#171717] bg-[#F8F6F2] ring-1 ring-[#171717]'
                           : 'border-[#E9E5DF] bg-white hover:border-neutral-400'
-                      }`}
+                        }`}
                     >
                       <span className="text-xs font-bold text-[#171717]">{pk.label}</span>
                       <span className="text-xs font-semibold text-[#171717] mt-0.5 tabular-nums">
@@ -318,6 +327,19 @@ export const SizeFrameDetailPage: React.FC = () => {
               >
                 <MessageCircle size={15} />
                 <span>Order via WhatsApp</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleInstagramOrder}
+                className="sm:col-span-2 py-3 px-5 bg-white hover:bg-[#FAF8F4] border border-[#E9E5DF] hover:border-[#171717] text-[#171717] text-xs font-semibold uppercase tracking-[0.14em] rounded-xl inline-flex items-center justify-center gap-2 transition-colors"
+              >
+                <Instagram size={15} className="text-pink-600" />
+                <span>
+                  {dmToast
+                    ? 'Order details copied! Paste & send in @bywallora Instagram DM'
+                    : 'Order via Instagram DM'}
+                </span>
               </button>
             </div>
 

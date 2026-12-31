@@ -15,10 +15,7 @@ import { useWishlist } from '@/context/WishlistContext';
 
 const FINISH_OPTIONS = [
   { label: 'Matte Black', hex: '#171717' },
-  { label: 'Dark Chocolate', hex: '#3B2316' },
-  { label: 'Warm Oak', hex: '#A6784B' },
-  { label: 'Champagne Gold', hex: '#B69A78' },
-  { label: 'Ivory White', hex: '#F5F3EF' },
+  { label: 'Studio White', hex: '#F5F3EF' },
 ];
 
 type GalleryAngle = 'product' | 'lifestyle' | 'closeup' | 'dimensions';
@@ -32,7 +29,9 @@ const FrameProductDetail = () => {
   const item = FRAME_CATALOG.find((f) => f.id === id);
 
   const [activeAngle, setActiveAngle] = useState<GalleryAngle>('product');
-  const [selectedColor, setSelectedColor] = useState<string>(item?.color || 'Matte Black');
+  const [selectedColor, setSelectedColor] = useState<string>(
+    item?.color?.toLowerCase().includes('white') ? 'Studio White' : 'Matte Black'
+  );
   const [selectedDesignId, setSelectedDesignId] = useState<FrameDesignId>(
     item?.frameDesignId || (item?.hasWhitePati ? 'white-pati-classic' : 'classic-borderless')
   );

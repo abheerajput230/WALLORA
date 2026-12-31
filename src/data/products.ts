@@ -171,7 +171,7 @@ export const CATEGORIES_LIST = [
   'Sports & Legends',
   'Movies & Cinema',
   'Gods & Devotional',
-  'India Graphic',
+  'Desi Aesthetics',
   'Music & Legends',
 
   'Anime & Gaming',
@@ -278,7 +278,7 @@ export const CATEGORY_DETAILS: Record<CategoryName, { count: string; image: stri
     tag: 'Divine & Peace',
     description: 'Sacred Hindu deities, serene Buddha art, and transcendent spiritual designs.',
   },
-  'India Graphic': {
+  'Desi Aesthetics': {
     count: '17+ Designs',
     image: 'https://images.unsplash.com/photo-1524492412937-b28074a5d7da?w=700&auto=format&fit=crop&q=80',
     tag: 'Indian Heritage',
@@ -675,8 +675,60 @@ export const calculateOriginalPrice = (
   return cfg.originalFramedPrice + (withMat ? PASSE_PARTOUT_MAT_EXTRA : 0);
 };
 
-// WhatsApp Integration Helpers
+// WhatsApp & Instagram DM Integration Helpers
 export const STORE_WHATSAPP_NUMBER = '918278224150'; // Shop WhatsApp Number (with country code 91)
+export const STORE_INSTAGRAM_HANDLE = 'bywallora';
+export const STORE_INSTAGRAM_DM_URL = `https://ig.me/m/${STORE_INSTAGRAM_HANDLE}`;
+
+/**
+ * Copies the formatted order summary and opens WALLORA's Instagram DM chat
+ * directly when WhatsApp is unavailable or the user chooses Instagram.
+ */
+export const openInstagramOrderDM = async (message: string): Promise<boolean> => {
+  const cleanMessage = message.replace(/\*/g, '').trim();
+  let copied = false;
+
+  if (typeof document !== 'undefined') {
+    try {
+      const textarea = document.createElement('textarea');
+      textarea.value = cleanMessage;
+      textarea.setAttribute('readonly', '');
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      textarea.style.pointerEvents = 'none';
+      document.body.appendChild(textarea);
+      textarea.select();
+      copied = document.execCommand('copy');
+      document.body.removeChild(textarea);
+    } catch {
+      copied = false;
+    }
+  }
+
+  if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+    navigator.clipboard.writeText(cleanMessage).catch(() => undefined);
+    copied = true;
+  }
+
+  if (typeof window !== 'undefined') {
+    window.open(STORE_INSTAGRAM_DM_URL, '_blank', 'noopener,noreferrer');
+  }
+  return copied;
+};
+
+/**
+ * Extracts readable message text from a wa.me URL (`?text=...`) so cart/product
+ * flows can reuse the exact same summary for direct Instagram DM fallback.
+ */
+export const extractMessageFromWhatsAppUrl = (waUrl: string): string => {
+  try {
+    const parsed = new URL(waUrl);
+    return parsed.searchParams.get('text') || '';
+  } catch {
+    const qIdx = waUrl.indexOf('?text=');
+    return qIdx >= 0 ? decodeURIComponent(waUrl.slice(qIdx + 6)) : '';
+  }
+};
 export const MINIMUM_ORDER_AMOUNT = 159;
 export const SINGLE_SMALL_HARYANA_SHIPPING = 80;
 export const SINGLE_SMALL_OUTSIDE_SHIPPING = 120;

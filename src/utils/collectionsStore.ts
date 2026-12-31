@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
-import godKrishnaImg from '@/assets/Gods/Baby Krishna and the Butter Pot.png';
-import godRamaImg from '@/assets/Gods/Blue Deity with Ornate Bow and Crown.png';
-import godHanumanMaceImg from '@/assets/Gods/Devotion Before the Golden Mace.png';
-import godHanumanGoldImg from '@/assets/Gods/Devotional Hanuman in Golden Splendor.png';
+import godKrishnaImg from '@/assets/Gods/Baby Krishna and the Butter Pot.webp';
+import godRamaImg from '@/assets/Gods/Blue Deity with Ornate Bow and Crown.webp';
+import godHanumanMaceImg from '@/assets/Gods/Devotion Before the Golden Mace.webp';
+import godHanumanGoldImg from '@/assets/Gods/Devotional Hanuman in Golden Splendor.webp';
 import { WALL_GALLERY_PHOTOS } from '@/data/wallGalleryPhotos';
 import type {
   CollectionCategory,

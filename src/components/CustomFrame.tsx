@@ -22,14 +22,16 @@ import {
   Loader2,
   Camera,
 } from 'lucide-react';
-import { STORE_WHATSAPP_NUMBER } from '@/data/products';
+import {
+  STORE_WHATSAPP_NUMBER,
+  openInstagramOrderDM,
+} from '@/data/products';
 import { getRawPosters, getRawCategories } from '@/data/rawPosters';
 import {
   getWebsitePrice,
   PACK_FRAME_COUNTS,
   type PricePackKey,
 } from '@/data/websitePriceList';
-import { INSTAGRAM_URL } from '@/components/WalloraLogo';
 import FrameAssetMockup from '@/components/FrameAssetMockup';
 import { BeveledFrameShell } from '@/components/RealisticFrame';
 import {
@@ -383,6 +385,7 @@ export default function FramePreview() {
   // Interactive states
   const [isProcessingUpload, setIsProcessingUpload] = useState(false);
   const [stageError, setStageError] = useState<string>('');
+  const [dmNotice, setDmNotice] = useState<string>('');
   const [isDraggingPhoto, setIsDraggingPhoto] = useState(false);
   const [isDraggingRoom, setIsDraggingRoom] = useState(false);
   const [isMovingStage, setIsMovingStage] = useState(false);
@@ -1188,7 +1191,7 @@ export default function FramePreview() {
     }
   };
 
-  const handleWhatsAppOrder = () => {
+  const buildCustomOrderMessage = () => {
     const customUploadsCount =
       studioMode === 'gallery'
         ? wallSlots.filter((s) => s.source === 'upload').length
@@ -1216,12 +1219,29 @@ export default function FramePreview() {
     lines.push(
       `• *Price*: ₹${pricingSummary.totalPrice} (+ Delivery: ₹150 Haryana / ₹250 Other States)`
     );
+    return lines.join('\n');
+  };
 
-    window.open(
-      `https://wa.me/${STORE_WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join('\n'))}`,
+  const handleInstagramOrder = async () => {
+    const copied = await openInstagramOrderDM(buildCustomOrderMessage());
+    setDmNotice(
+      copied
+        ? 'Order details copied! Paste & send in @bywallora Instagram DM.'
+        : 'Opening @bywallora Instagram DM...'
+    );
+    window.setTimeout(() => setDmNotice(''), 4500);
+  };
+
+  const handleWhatsAppOrder = () => {
+    const msg = buildCustomOrderMessage();
+    const popup = window.open(
+      `https://wa.me/${STORE_WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`,
       '_blank',
       'noopener,noreferrer'
     );
+    if (!popup) {
+      void handleInstagramOrder();
+    }
   };
 
   const frameBorderPx = Math.max(4, Math.round(1.35 * stageMetrics.pxPerCm));
@@ -1424,11 +1444,20 @@ export default function FramePreview() {
             />
           )}
 
-          {/* Error Pill (only shown if error occurs) */}
+          {/* Error / DM Confirmation Pills */}
           {stageError && (
             <div className="absolute top-2.5 inset-x-3 z-30 px-3 py-2 rounded-xl bg-red-600 text-white text-xs font-semibold flex items-center justify-between gap-2 shadow-lg">
               <span>{stageError}</span>
               <button type="button" onClick={() => setStageError('')}>
+                <X size={14} />
+              </button>
+            </div>
+          )}
+
+          {dmNotice && (
+            <div className="absolute top-2.5 inset-x-3 z-30 px-3 py-2 rounded-xl bg-neutral-900 text-white text-xs font-semibold flex items-center justify-between gap-2 shadow-lg">
+              <span>{dmNotice}</span>
+              <button type="button" onClick={() => setDmNotice('')}>
                 <X size={14} />
               </button>
             </div>
@@ -1912,15 +1941,16 @@ export default function FramePreview() {
                 <Download size={15} />
               </button>
 
-              <a
-                href={INSTAGRAM_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Instagram"
-                className="p-2 rounded-xl bg-gradient-to-r from-purple-600 via-pink-600 to-amber-600 text-white"
+              <button
+                type="button"
+                onClick={handleInstagramOrder}
+                aria-label="Send Order via Instagram DM"
+                title="Send Order via Instagram DM"
+                className="px-2.5 py-2 rounded-xl bg-gradient-to-r from-purple-600 via-pink-600 to-amber-600 active:scale-95 text-white text-[11px] font-bold inline-flex items-center gap-1 shadow-sm transition-transform"
               >
-                <Instagram size={15} />
-              </a>
+                <Instagram size={14} />
+                <span>Insta DM</span>
+              </button>
 
               <button
                 type="button"
@@ -2735,27 +2765,37 @@ export default function FramePreview() {
                 )}
 
                 {/* -----------------------------------------------------------
-                    SHEET 5: SAVE PREVIEW
+                    SHEET 5: SAVE & DIRECT ORDER
                     ----------------------------------------------------------- */}
                 {activeSheet === 'save' && (
-                  <div className="grid grid-cols-2 gap-2.5">
+                  <div className="space-y-2.5">
+                    <div className="grid grid-cols-2 gap-2.5">
+                      <button
+                        type="button"
+                        disabled={isExporting}
+                        onClick={() => handleDownloadPreview(true)}
+                        className="py-3 rounded-xl bg-neutral-900 text-white text-xs font-bold flex items-center justify-center gap-1.5"
+                      >
+                        <Download size={14} />
+                        <span>Save Wall View</span>
+                      </button>
+                      <button
+                        type="button"
+                        disabled={isExporting}
+                        onClick={() => handleDownloadPreview(false)}
+                        className="py-3 rounded-xl bg-[#FAFAFA] border border-neutral-300 text-neutral-900 text-xs font-bold flex items-center justify-center gap-1.5"
+                      >
+                        <Download size={14} />
+                        <span>Save Frame Only</span>
+                      </button>
+                    </div>
                     <button
                       type="button"
-                      disabled={isExporting}
-                      onClick={() => handleDownloadPreview(true)}
-                      className="py-3 rounded-xl bg-neutral-900 text-white text-xs font-bold flex items-center justify-center gap-1.5"
+                      onClick={handleInstagramOrder}
+                      className="w-full py-3 rounded-xl bg-gradient-to-r from-purple-600 via-pink-600 to-amber-600 text-white text-xs font-bold flex items-center justify-center gap-1.5"
                     >
-                      <Download size={14} />
-                      <span>Save Wall View</span>
-                    </button>
-                    <button
-                      type="button"
-                      disabled={isExporting}
-                      onClick={() => handleDownloadPreview(false)}
-                      className="py-3 rounded-xl bg-[#FAFAFA] border border-neutral-300 text-neutral-900 text-xs font-bold flex items-center justify-center gap-1.5"
-                    >
-                      <Download size={14} />
-                      <span>Save Frame Only</span>
+                      <Instagram size={14} />
+                      <span>Send Order via Instagram DM</span>
                     </button>
                   </div>
                 )}
